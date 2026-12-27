@@ -1,0 +1,1 @@
+{"name":"terrain-studio","version":"0.1.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"setup":"node scripts/bootstrap-engine.mjs","start":"node server.mjs","test":"node --test tests/*.test.mjs","test:browser":"node scripts/check-browser.mjs"},"license":"UNLICENSED"}
