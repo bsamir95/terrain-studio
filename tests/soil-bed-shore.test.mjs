@@ -40,6 +40,13 @@ test('versioned native pair graph and single-substrate water component',async t=
   // V1 still explicitly rejects diagonal soil-water contacts.
   const bad=await req('preview',{document:{...split.document,schema:V1,roles:{soil:[],water:[]}}},400);assert.match(bad.error,/grass buffer/)
  })
+ await t.test('soil-bed water at map edge rejected; grass-bed edge remains supported',async()=>{
+  const rows=Array.from({length:8},()=>Array(8).fill('g'));rows[0][2]='w';rows[1][2]='w';rows[1][3]='w'
+  const a=await req('preview',{document:{...upgraded.document,grid:rows.map(r=>r.join(''))}})
+  assert.equal(a.waterBodies[0].substrate,'grass');assert.equal(a.validation.mapJoins.mismatches,0)
+  const bad=await req('bank',{document:a.document,bank:{x:2,y:0,substrate:'soil'}},400);assert.match(bad.error,/touches the map edge.*Leave one dry cell/)
+  assert.equal((await req('preview',{document:a.document})).data,a.data)
+ })
  await t.test('adjacent components sharing a one-cell perimeter: no partial ring mutation',async()=>{
   const rows=Array.from({length:8},()=>Array(8).fill('g'));rows[3][2]='w';rows[3][4]='w'
   const a=await req('preview',{document:{...upgraded.document,grid:rows.map(r=>r.join(''))}})

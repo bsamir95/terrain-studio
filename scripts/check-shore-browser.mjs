@@ -17,11 +17,13 @@ try{
  let lake=[14,8],shore=[14,5]
  if(companion){await p.locator('#openFile').setInputFiles(resolve(companion));await p.waitForFunction(()=>document.querySelector('#mapTitle').textContent.includes('Rural Craft'));await idle(p);lake=[7,12];shore=[7,9]}
  const v1=await hash(p);await p.locator('#shoreUpgrade').click();await idle(p);assert.equal(await hash(p),v1);assert.equal(await p.locator('#rolesCount').innerText(),'141')
+ let beforeBank=v1
+ if(companion){await p.locator('#bankSoil').click();await cell(p,...lake).click();await idle(p);assert.equal(await hash(p),v1);assert.match(await p.locator('#status').innerText(),/touches the map edge/);await p.locator('.material-card[data-material=grass] [data-action=paint]').click();await cell(p,8,15).click();await idle(p);beforeBank=await hash(p);assert.notEqual(beforeBank,v1)}
  await p.locator('#bankSoil').click();await cell(p,...lake).click();await idle(p)
- const converted=await hash(p);assert.notEqual(converted,v1);assert.match(await p.locator('#bodyInfo').innerText(),/1 torpaq sahili/)
+ const converted=await hash(p);assert.notEqual(converted,beforeBank);assert.match(await p.locator('#bodyInfo').innerText(),/1 torpaq sahili/)
  assert.match(await p.locator('#seams').innerText(),/\/ 0$/);assert.match(await p.locator('#pairCount').innerText(),/\/ 0$/)
  await p.locator('#pair').selectOption('water-soil');await p.waitForFunction(()=>document.querySelector('#roleOccurrences').textContent.includes('Su–torpaq'));assert.equal(await p.locator('#roleGrid button').count(),47)
- await p.locator('#undo').click();assert.equal(await hash(p),v1);await p.locator('#redo').click();assert.equal(await hash(p),converted)
+ await p.locator('#undo').click();assert.equal(await hash(p),beforeBank);await p.locator('#redo').click();assert.equal(await hash(p),converted)
  // Atomic mixed-ring rejection via actual UI. Find a canonical dry perimeter
  // cell because the companion shape differs from the demo and verify rejection.
  const perimeter=await p.evaluate(()=>{const cells=[...document.querySelectorAll('.map-cell')],lookup=new Map(cells.map(c=>[c.dataset.x+','+c.dataset.y,c.dataset.material]));return cells.filter(c=>c.dataset.material==='soil').map(c=>[+c.dataset.x,+c.dataset.y]).find(([x,y])=>[-1,0,1].some(dx=>[-1,0,1].some(dy=>lookup.get((x+dx)+','+(y+dy))==='water')))})

@@ -30,6 +30,8 @@ export function waterComponents(grid,{strict=true}={}){
   for(let i=0;i<cells.length;i++){const [cx,cy]=cells[i];for(const [dx,dy] of around){const nx=cx+dx,ny=cy+dy;if(!inside(nx,ny))continue;const k=ny*w+nx,c=grid[ny][nx];if(c==='w'){if(!seen.has(k)){seen.add(k);cells.push([nx,ny])}}else perimeter.set(k,{x:nx,y:ny,code:c})}}
   const rim=[...perimeter.values()],grass=rim.find(p=>p.code==='g'),soil=rim.find(p=>p.code==='s')
   if(strict&&grass&&soil)throw Error('Mixed water perimeter at body '+point(x,y)+': grass '+point(grass.x,grass.y)+' and soil '+point(soil.x,soil.y)+'. Use one shore substrate for the whole 8-connected water body.')
+  const edge=cells.find(([a,b])=>a===0||a===w-1||b===0||b===h-1)
+  if(strict&&soil&&!grass&&edge)throw Error('Soil-bed water body '+point(x,y)+' touches the map edge at '+point(...edge)+'. Leave one dry cell around the water or retain a grass shore.')
   out.push({id:point(x,y),cells,perimeter:rim,substrate:grass&&soil?'mixed':soil?'soil':'grass'})
  }
  return out
