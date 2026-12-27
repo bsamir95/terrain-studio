@@ -72,7 +72,8 @@ export async function openAtlasWorkspace(engine){
   const d=normalized(document),w=d.grid[0].length,h=d.grid.length,maps={},atlases={}
   for(const pair of PAIRS){const a=await atlasFor(d,pair),grid=d.grid.map(row=>[...row].map(c=>c===CODE[pair]?'1':'0').join(''))
    maps[pair]=renderMap(grid,a.atlas,a.info,a.info.profile)
-   atlases[pair]={sourceData:a.source,...a.meta}
+   const roleCounts={};for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(grid[y][x]==='1'){const mask=blob.masks[blob.lookup[maskAt(grid,x,y,false)]];roleCounts[mask]=(roleCounts[mask]??0)+1}
+   atlases[pair]={sourceData:a.source,...a.meta,roleCounts}
   }
   const image=bitmap(w*SIZE,h*SIZE)
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tile=region(maps[d.grid[y][x]==='w'?'water':'soil'],x*SIZE,y*SIZE,SIZE,SIZE);blit(image,tile,x*SIZE,y*SIZE)}
