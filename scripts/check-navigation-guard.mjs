@@ -13,6 +13,11 @@ let b;try{
  await p.locator('.material-card[data-material="soil"] [data-action="paint"]').click();await p.locator('.map-cell[data-x="1"][data-y="0"]').click();await ready('mapGrid')
  const atlas=await atlasHash();assert.match(await p.locator('#mapTitle').innerText(),/\*$/)
  let dialogs=0;p.once('dialog',async d=>{dialogs++;assert.equal(d.type(),'confirm');await d.dismiss()});await p.locator('a.mode-link').click();assert.equal(dialogs,1);assert.equal(await atlasHash(),atlas);assert.equal(new URL(p.url()).pathname,'/atlas')
+ // Modifier navigation opens a new page without abandoning the current one;
+ // a subsequent reload of the original page must still warn.
+ const [other]=await Promise.all([p.context().waitForEvent('page'),p.locator('a.mode-link').click({modifiers:['Control']})])
+ await other.waitForLoadState();await other.close();assert.equal(await atlasHash(),atlas)
+ let atlasReload=false;p.once('dialog',async d=>{atlasReload=d.type()==='beforeunload';await d.dismiss()});await p.reload({timeout:3000}).catch(()=>{});assert.equal(atlasReload,true);assert.equal(await atlasHash(),atlas)
  // Intentional discard must proceed after explicit approval only.
  p.once('dialog',async d=>{dialogs++;assert.equal(d.type(),'confirm');await d.accept()});await Promise.all([p.waitForURL(app.baseURL+'/'),p.locator('a.mode-link').click()]);await ready('plan');assert.equal(dialogs,2)
  // Existing world editor has the same data-loss guard.

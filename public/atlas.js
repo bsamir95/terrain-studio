@@ -103,7 +103,13 @@ controls();perform(async()=>{const r=await req('example');$('engine').textConten
 
 // Losing the current project during mode changes/reload is never implicit.
 for(const link of document.querySelectorAll('a.mode-link'))link.addEventListener('click',e=>{
- if(s.busy||!projectLeave()){e.preventDefault();return}navigating=true
+ // Modifier clicks/new-tab links leave this document alive and must never
+ // suppress its unload protection.
+ if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(link.target&&link.target!=='_self'))return
+ e.preventDefault()
+ if(s.busy||!projectLeave())return
+ navigating=true
+ try{location.assign(link.href)}finally{setTimeout(()=>{navigating=false},1000)}
 })
 window.addEventListener('beforeunload',e=>{
  if(!navigating&&(dirty()||s.editor.dirty)){e.preventDefault();e.returnValue=''}

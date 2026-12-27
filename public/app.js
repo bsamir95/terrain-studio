@@ -80,7 +80,13 @@ controls();perform(async()=>{const i=await req('info');s.engine=i.engine;$('engi
 
 let modeNavigating=false
 for(const link of document.querySelectorAll('a.mode-link'))link.addEventListener('click',e=>{
- if(s.busy||!canLeave()){e.preventDefault();return}modeNavigating=true
+ // Modifier clicks/new-tab links leave this document alive and must never
+ // suppress its unload protection.
+ if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||(link.target&&link.target!=='_self'))return
+ e.preventDefault()
+ if(s.busy||!canLeave())return
+ modeNavigating=true
+ try{location.assign(link.href)}finally{setTimeout(()=>{modeNavigating=false},1000)}
 })
 window.addEventListener('beforeunload',e=>{
  if(!modeNavigating&&dirty()){e.preventDefault();e.returnValue=''}
