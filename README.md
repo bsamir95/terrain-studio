@@ -285,3 +285,41 @@ was not tested. Exports retain core licensing for bundled runtime code.
 # Requires actual Godot binary; CHROMIUM_EXECUTABLE may point to Chromium.
 node scripts/check-world-export-browser.mjs
 ```
+
+## Material Atlas · actual native tilemap export
+
+**Tilemap ZIP** exports a true orthogonal 32px tile layer, separate from
+the World projected-raster export. Its reusable pair atlases are the
+actual pinned SpriteForge rendered atlases, not a flattened image split
+into arbitrary crops. Every placement resolves the core's canonical
+Blob47 role and chosen native variant; the exporter reconstructs the
+whole map from the referenced atlas IDs and rejects any RGBA mismatch.
+No new terrain rasterizer is introduced.
+
+Contents:
+- `terrain.tmj`: Tiled map with inline tilesets and a native tile layer.
+  Pair GID ranges are distinct; per-tile pair, material, mask and native
+  variant metadata are included. The local IDs remain canonical within
+  each pair and deterministic for the same source/seed; global offsets can
+  change when the atlas definition grows.
+- `atlas-PAIR.png` and corresponding reusable `.tsj` definitions,
+  plus the original normalized pair source PNGs.
+- `terrain-map.json`: full resolved placements and pair atlas hashes.
+- `terrain-source.json`: complete editable source, imported PNGs and
+  overrides; reopens in Terrain Studio. `terrain.png`: exact preview.
+- No automatic generic multi-pair Wang rules: author verified transitions
+  in Terrain Studio. Tiled can manually place the actual tiles. No inferred
+  collision, navigation, or unsupported cross-pair junction claims.
+
+V1 deterministic exact re-export, original user-like Q42 custom V2
+textures with all three pairs and four variant indices, 384 placements,
+52 distinct used native GIDs, 768×512 output. Actual Phaser Canvas loaded
+the emitted Tiled map through its tilemap loader, built the native tile
+layer from the three atlases, and produced pixel-exact RGBA with every
+GID matching. Tiled application and native Godot TileMapLayer importer
+have not yet been tested; the exported Tiled JSON is inspectable and
+usable as tilemap rather than World raster graph data.
+
+```sh
+node scripts/check-native-tilemap-browser.mjs /path/to/v2-editable.json
+```
