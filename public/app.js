@@ -77,3 +77,11 @@ $('newMap').onclick=()=>{if(canLeave())$('newDialog').showModal()};$('closeDialo
 $('newForm').onsubmit=e=>{e.preventDefault();if(!$('newForm').reportValidity())return;const p={width:+$('newWidth').value,height:+$('newHeight').value,seed:+$('newSeed').value},title=$('mapName').value.trim()||'Yeni xəritə';$('newDialog').close();perform(async()=>reset(await req('new',p),title),'Yeni xəritə yaradıldı.')}
 $('exampleMap').onclick=()=>{if(canLeave())perform(async()=>reset(await req('example'),'Nümunə vadi'),'Nümunə xəritə açıldı.')}
 controls();perform(async()=>{const i=await req('info');s.engine=i.engine;$('engineInfo').textContent='SpriteForge · '+i.engine.slice(0,7);reset(await req('example'),'Nümunə vadi')},'Hazır · plan üzərində fırça və ya nəzarət nöqtələrini sınayın.')
+
+let modeNavigating=false
+for(const link of document.querySelectorAll('a.mode-link'))link.addEventListener('click',e=>{
+ if(s.busy||!canLeave()){e.preventDefault();return}modeNavigating=true
+})
+window.addEventListener('beforeunload',e=>{
+ if(!modeNavigating&&dirty()){e.preventDefault();e.returnValue=''}
+})

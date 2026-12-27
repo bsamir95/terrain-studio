@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id),NAMES={grass:'Ot',soil:'Torpaq',water:'Su'},CODE={g:'grass',s:'soil',w:'water'}
 const s={current:null,busy:false,tool:'grass',past:[],future:[],saved:null,focus:[0,0],drag:null,grid:[],upload:null,editor:{mode:'role',pair:'soil',mask:255,dirty:false,x:0,y:0},generation:0}
+let navigating=false
 const copy=x=>structuredClone(x),dirty=()=>s.current&&JSON.stringify(s.current.document)!==s.saved
 const canvas=$('pixelEditor'),ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false
 function status(msg,kind='ok'){$('status').textContent=msg;$('statusDot').className='dot '+kind}
@@ -99,3 +100,11 @@ $('openMap').onclick=()=>{if(projectLeave())$('openFile').click()};$('openFile')
 $('newMap').onclick=()=>{if(projectLeave())$('newDialog').showModal()};$('closeDialog').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();if(!$('newForm').reportValidity())return;const d=copy(s.current.document);d.title=$('name').value.trim()||'Yeni xəritə';d.grid=Array.from({length:+$('height').value},()=> 'g'.repeat(+$('width').value));$('newDialog').close();perform(async()=>reset(await req('preview',{document:d})),'Baza materialları ilə yeni xəritə hazırdır.')}
 $('exampleMap').onclick=()=>{if(projectLeave())perform(async()=>reset(await req('example')),'Orijinal nümunə xəritəsi hazırdır.')}
 controls();perform(async()=>{const r=await req('example');$('engine').textContent='SpriteForge · '+r.document.engine.slice(0,7);reset(r)},'Hazır · öz native materiallarınızı import edin və xəritə çəkin.')
+
+// Losing the current project during mode changes/reload is never implicit.
+for(const link of document.querySelectorAll('a.mode-link'))link.addEventListener('click',e=>{
+ if(s.busy||!projectLeave()){e.preventDefault();return}navigating=true
+})
+window.addEventListener('beforeunload',e=>{
+ if(!navigating&&(dirty()||s.editor.dirty)){e.preventDefault();e.returnValue=''}
+})
