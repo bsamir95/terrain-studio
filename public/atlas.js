@@ -16,7 +16,7 @@ function download(bytes,name,type){const b=typeof bytes==='string'?Uint8Array.fr
 const filename=()=>s.current.document.title.replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,64)||'material-map'
 function controls(){
  for(const id of ['newMap','exampleMap','openMap','saveMap','exportPNG','settingsApply','pair','atlasPNG','replaceRole','draftPNG','applyRole','cancelRole','resetRole'])$(id).disabled=s.busy||!s.current
- $('undo').disabled=s.busy||!s.past.length;$('redo').disabled=s.busy||!s.future.length
+ $('exportTiles').disabled=s.busy||!s.current||s.editor.dirty;$('undo').disabled=s.busy||!s.past.length;$('redo').disabled=s.busy||!s.future.length
  $('applyRole').disabled=s.busy||s.editor.loading||!s.current||!s.editor.dirty;$('cancelRole').disabled=s.busy||!s.current||!s.editor.dirty
  $('resetRole').disabled=s.busy||!s.current||s.editor.mode!=='role'||!s.current.document.roles[s.editor.pair].some(r=>r.mask===s.editor.mask)
  $('radius').disabled=s.busy||$('fill').checked
@@ -97,6 +97,7 @@ function undo(){if(s.busy||!s.past.length||!editorLeave())return;s.future.push(s
 function redo(){if(s.busy||!s.future.length||!editorLeave())return;s.past.push(s.current);accept(s.future.pop(),false);status('Dəyişiklik təkrar tətbiq edildi.')}
 $('undo').onclick=undo;$('redo').onclick=redo;document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||e.target===canvas)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}})
 $('saveMap').onclick=()=>{if(!editorLeave())return;download(new TextEncoder().encode(JSON.stringify(s.current.document,null,2)+'\n'),filename()+'.json','application/json');s.saved=JSON.stringify(s.current.document);$('mapTitle').textContent=s.current.document.title;status('Mənbələri ilə birlikdə JSON endirməyə verildi.')}
+$('exportTiles').onclick=()=>{if(s.busy||!s.current||s.editor.dirty)return;perform(async()=>{const out=await req('export',{document:s.current.document});if(out.fingerprint!==s.current.fingerprint)throw Error('Xəritə renderi dəyişib');download(out.data,filename()+'-tilemap.zip','application/zip')},'Native Tiled tilemap və mənbə ZIP endirməyə verildi.')}
 $('exportPNG').onclick=()=>{if(!editorLeave())return;download(s.current.data,filename()+'.png','image/png');status('Yoxlanmış native PNG endirməyə verildi.')}
 $('openMap').onclick=()=>{if(projectLeave())$('openFile').click()};$('openFile').onchange=()=>{const f=$('openFile').files[0];$('openFile').value='';if(!f)return;perform(async()=>{if(f.size>1000000)throw Error('JSON maksimum 1 MB.');reset(await req('preview',{document:JSON.parse(await f.text())}))},'Mənbələr və plan yenidən quruldu.')}
 $('newMap').onclick=()=>{if(projectLeave())$('newDialog').showModal()};$('closeDialog').onclick=()=>$('newDialog').close();$('newForm').onsubmit=e=>{e.preventDefault();if(!$('newForm').reportValidity())return;const d=copy(s.current.document);d.title=$('name').value.trim()||'Yeni xəritə';d.grid=Array.from({length:+$('height').value},()=> 'g'.repeat(+$('width').value));$('newDialog').close();perform(async()=>reset(await req('preview',{document:d})),'Baza materialları ilə yeni xəritə hazırdır.')}

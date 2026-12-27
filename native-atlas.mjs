@@ -12,7 +12,7 @@ const pngString=p=>typeof p==='string'&&p.length>32&&p.length<=16000&&/^[A-Za-z0
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
 export async function openAtlasWorkspace(engine){
  const imp=p=>import(pathToFileURL(join(enginePath,'core',p)).href)
- const [{bitmap,png,decode,blit,region,set,color},{decodeAuthoredPng},{layout,renderMap,maskAt,authoredTerrainChoice}]=await Promise.all([imp('raster.js'),imp('authored-tileset.js'),imp('terrain.js')])
+ const [{bitmap,png,decode,blit,region,set,color},{decodeAuthoredPng},{layout,renderMap,maskAt,authoredTerrainChoice},{tilesetTiledFiles},{zip,jsonFile}]=await Promise.all([imp('raster.js'),imp('authored-tileset.js'),imp('terrain.js'),imp('tileset-tiled.js'),imp('pack.js')])
  const blob=layout('blob47'),cache=new Map()
  const b64=b=>png(b).toString('base64')
  const native=(s,label)=>{assert(pngString(s),label+': PNG size/encoding');const t=decodeAuthoredPng(s,SIZE,SIZE,label).source;for(let i=3;i<t.data.length;i+=4)assert(t.data[i]===255,label+': opaque PNG required');return t}
@@ -57,7 +57,7 @@ export async function openAtlasWorkspace(engine){
   }
   assert(a.validation.status==='Passed'&&a.validation.seams===0,'Role or atlas seam validation failed: '+JSON.stringify(a.validation.examples??[]).slice(0,250))
   const t=a.tileset,info={...t.recipe,...blob,seed:d.seed,authored:t.authored}
-  const result={atlas:decode(Buffer.from(a.atlasData,'base64')),info,source:a.sourceAtlasData,meta:{masks:t.authored.assignments.map(({mask,tileId})=>({mask,tileId})),backgroundTileId:t.authored.backgroundTileId,variants:t.authored.variants??[],validation:a.validation,repaired}}
+  const result={atlas:decode(Buffer.from(a.atlasData,'base64')),info,tileset:t,source:a.sourceAtlasData,meta:{masks:t.authored.assignments.map(({mask,tileId})=>({mask,tileId})),backgroundTileId:t.authored.backgroundTileId,variants:t.authored.variants??[],validation:a.validation,repaired}}
   cache.set(key,result);while(cache.size>8)cache.delete(cache.keys().next().value);return result
  }
  function seams(image,w,h){
@@ -116,5 +116,45 @@ export async function openAtlasWorkspace(engine){
   return preview({schema:V1,engine:lock.commit,title:'Nümunə material xəritəsi',seed:81,strength:2,repairEdges:false,contacts:true,grid:grid.map(r=>r.join('')),materials,roles:{soil:[],water:[]}})
  }
  async function bank(document,input){const d=normalized(document);assert(d.schema===V2,'Enable soil-bank mode first');assert(input&&typeof input==='object','Invalid bank operation');return preview({...d,grid:replaceWaterPerimeter(d.grid,input.x,input.y,input.substrate)})}
- return {preview,stroke,example,bank}
+ // Export the same actual rendered pair atlases and core-authored variant
+ // selection, not one crop per map cell. Reject any placement that cannot
+ // independently reconstruct the accepted composite.
+ async function exportTiles(document){
+  const accepted=await preview(document),d=accepted.document,w=d.grid[0].length,h=d.grid.length
+  const pairs=Object.keys(graphFor(d.schema)),soilWet=soilBedCells(d.schema===V2?waterComponents(d.grid):[],w),files={},tables={},tilesets=[],cells=[],recomposed=bitmap(w*SIZE,h*SIZE)
+  let firstgid=1,template
+  for(const pair of pairs){
+   const a=await atlasFor(d,pair),t=a.tileset,grid=pairMask(d.grid,pair,soilWet),roles=new Map(),entries=new Map(t.tiles.map(e=>[e.id,e]))
+   const bg=Math.ceil(a.info.masks.length/a.info.columns)*a.info.columns
+   roles.set(bg,[bg])
+   for(const [idx,v] of (a.info.authored.variants??[]).entries()){
+    const role=v.mask===null?bg:a.info.lookup[v.mask];if(!roles.has(role))roles.set(role,[role]);roles.get(role).push(bg+1+idx)
+   }
+   const filename='atlas-'+pair+'.png',actual=png(a.atlas)
+   files[filename]=actual;files['source-'+pair+'.png']=Buffer.from(a.source,'base64')
+   const local=JSON.parse(Buffer.from(tilesetTiledFiles({...t,image:filename},{width:1,height:1,cells:[bg]})['tiled.tmj']))
+   const ts=local.tilesets[0];delete ts.firstgid;delete ts.wangsets // no unsupported cross-pair Wang editing
+   ts.name=pair;ts.type='tileset';ts.version='1.10'
+   const semantics=graphFor(d.schema)[pair]
+   for(const tile of ts.tiles){const entry=entries.get(tile.id),base=entry.mask===null?bg:a.info.lookup[entry.mask];tile.properties=[{name:'pair',type:'string',value:pair},{name:'material',type:'string',value:entry.mask===null?semantics.background:semantics.foreground},{name:'mask',type:'int',value:entry.mask===null?-1:entry.mask},{name:'variant',type:'int',value:(roles.get(base)??[base]).indexOf(entry.id)}]}
+   files['atlas-'+pair+'.tsj']=jsonFile(ts);tilesets.push({...ts,firstgid})
+   tables[pair]={a,t,entries,roles,bg,grid,firstgid,atlas:filename,sha256:digest(actual),tilecount:ts.tilecount}
+   firstgid+=ts.tilecount;template??=local
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const pair=cellPair(d.grid,x,y,soilWet),{a,entries,roles,bg,grid,firstgid}=tables[pair]
+   const base=grid[y][x]==='1'?a.info.lookup[maskAt(grid,x,y,a.info.extend)]:bg,ids=roles.get(base)??[base]
+   const variant=ids.length===1?0:authoredTerrainChoice(a.info,base,x,y,ids.length),id=ids[variant],entry=entries.get(id)
+   assert(entry,'Resolved atlas tile is missing')
+   const tile=region(a.atlas,entry.col*SIZE,entry.row*SIZE,SIZE,SIZE);blit(recomposed,tile,x*SIZE,y*SIZE)
+   cells.push({x,y,pair,material:d.grid[y][x],mask:entry.mask,variant,id,gid:firstgid+id})
+  }
+  const expected=decode(Buffer.from(accepted.data,'base64'));assert(recomposed.data.equals(expected.data),'Resolved native tiles do not reproduce the accepted composite')
+  const nativeMap={...template,width:w,height:h,tilesets,layers:[{...template.layers[0],width:w,height:h,data:cells.map(c=>c.gid)}]}
+  files['terrain.tmj']=jsonFile(nativeMap);files['terrain.png']=Buffer.from(accepted.data,'base64');files['terrain-source.json']=jsonFile(d)
+  files['terrain-map.json']=jsonFile({schema:'terrain-studio.tilemap.v1',engine:lock.commit,width:w,height:h,tileSize:SIZE,seed:d.seed,renderSha256:accepted.fingerprint,atlasPairs:pairs.map(pair=>({pair,firstgid:tables[pair].firstgid,tilecount:tables[pair].tilecount,image:tables[pair].atlas,sha256:tables[pair].sha256})),cells})
+  files['README.txt']=Buffer.from('Native orthogonal 32px tile layer. terrain.tmj embeds its pair tilesets; TSJ files are reusable standalone definitions. Pair IDs, mask and variant are in terrain-map.json. terrain-source.json is the editable Terrain Studio source including all PNGs and role overrides. No automatic multi-pair Wang brush, collision shapes or navigation data. Import and edit individual tiles; use Terrain Studio for verified material topology and seams.\n')
+  return {data:zip(files).toString('base64'),mimeType:'application/zip',fileName:'terrain-tilemap.zip',fingerprint:accepted.fingerprint,cells:cells.length,atlasPairs:pairs.length}
+ }
+ return {preview,stroke,example,bank,exportTiles}
 }
