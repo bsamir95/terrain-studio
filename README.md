@@ -66,3 +66,81 @@ Playwright SpriteForge checkout-un dev asılılığından istifadə edir. Chromi
 ## English quick start
 
 Terrain Studio is a separate mapping workspace, not a copied renderer. Run `npm run setup` (Node 24, Git, npm), then `npm start`, and open the loopback URL. A compatible existing pinned SpriteForge checkout can be supplied in `SPRITEFORGE_CORE_PATH`. Current output is the rendered world PNG plus its editable recipe JSON, not a native multi-material tileset or scene export. The existing SpriteForge project database is never opened by this adapter.
+
+## Material Atlas · milestone 0.2 (experimental)
+
+Open **Material Atlas** in the header, or navigate to `/atlas`. The original
+relief/world workspace remains unchanged. This route edits native pairwise
+tilemaps directly on the rendered canvas, rather than the projected elevation
+recipe. These are two separate workspaces; a native atlas cannot yet be applied
+as a texture pack to the projected organic world renderer.
+
+- Add fully opaque 32×32 grass, soil and water PNG bases. Add up to 3
+  distinct alternatives per material, each with the same exact borders
+  as its primary. Both opposing sides must also match. All sources and
+  manually edited tiles combined may contain no more than 64 colors.
+  "Kənar təmiri" explicitly uses SpriteForge's base border repair and reports
+  changed pair-pixel counts; source PNG bytes stay untouched. Alt texture
+  border incompatibilities are rejected rather than modified.
+- Paint the actual native render with pointer/keyboard, radius or connected
+  fill. The current safety rule requires one grass buffer cell (including
+  diagonals) between soil and water. This is **two pairwise Blob47 sets**, not
+  general three-terrain Wang synthesis. No direct soil–water crossing yet.
+- The core's 47 canonical roles per pair are visible in the inspector.
+  Select a role and paint its native 32×32 pixels, upload a replacement PNG,
+  download it, or restore automatic generation. Only the selected canonical
+  role's actual occurrences update together; alternative tile variants are
+  independent. The inspector shows canonical and alternate occurrence
+  counts. A border/seam violation rejects the whole edit, never silently
+  repairs a role. Editable base inputs can also be painted; replacing a
+  base explicitly confirms clearing its dependent authored roles and
+  incompatible alternate textures (undoable).
+- Seed controls boundary geometry and deterministic material variation
+  selection via the pinned core. Optional material contact tint picks a
+  source-palette darker soil contact or lighter water contact with NW light;
+  this is not physical simulation. No source image generator, model, AI
+  credential, or automatic palette recoloring is required.
+- JSON format `terrain-studio.atlas.v1` contains the three base/alternate
+  source PNG payloads, authored role replacement PNGs, grid, settings and
+  exact engine commit. Map PNG export is the actual native validated raster,
+  and pair source atlases can be exported from the inspector. 1× and 2×
+  visual zooms use nearest/pixelated rendering; fit can downscale on small
+  screens but never changes the native export. Width and height are 4–24
+  cells. The app does not claim native engine map import/export in this pilot.
+
+The adapter calls `tileset.preview` for each source family, verifies the
+engine's actual 47-role generated/edited source atlas, then uses the same
+`renderMap`, `maskAt` and `authoredTerrainChoice` with the selected seed.
+There is no separate autotile algorithm. Pairwise tile composition copies
+the resulting native pixels and checks every neighboring tile boundary,
+rejecting any failed join. Native base and role PNG editing remains
+non-destructive until review/apply. All portable source edits and the last
+20 accepted snapshots are undoable. The independent original terrain pack
+is **not** hardcoded into the application.
+
+### Workflow references (ideas only, no copied art or implementations)
+- [Aseprite tilemaps](https://aseprite.org/docs/tilemap/): indexed tile sources
+  and re-usable tiles rather than flattening their editing relation.
+- [Pyxel Edit features](https://pyxeledit.com/features.php): shared source
+  editing with synchronized occurrences.
+- [Tilesetter tiles and sources](https://www.tilesetter.org/docs/tiles_and_sources)
+  and [generated tilesets](https://www.tilesetter.org/docs/generating_tilesets):
+  separate base art, reusable border/corner roles and automatic generation.
+  Full mixed Wang and edge-source compositing are **not** implemented here.
+
+### Verification
+Run `npm test` and `npm run test:atlas-browser` with the pinned checkout.
+Independent unseen original test textures are in `tests/fixtures/`;
+they cover all three source families, deterministic seed, exact source
+role synchronization, rejected bad seams, explicit edge repair, native
+brush and JSON replay. Real Chromium desktop/mobile acceptance also
+tests actual PNG import/export, source-pencil editing, keyboard, undo/redo,
+and full-source JSON reopen.
+For separately supplied Q42 material pack files:
+```sh
+node scripts/check-companion-browser.mjs /path/to/native-source-directory
+```
+This optional test loads the three named primary files and three
+`-alt-1`, `-alt-2`, `-alt-3` PNGs each through the browser's actual import
+controls; it draws the 24×16 native sample by actual brush actions, exports
+and reopens the portable document. The pack is never copied into the repo.
