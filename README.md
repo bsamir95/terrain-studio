@@ -178,8 +178,11 @@ body atomically, leaving water coverage and other map objects untouched.
 V2 permits a grass-bordered river and a soil-bordered lake on the same map.
 Every dry perimeter cell around a connected water component, including
 diagonals, must use the same substrate. Soil-bed water must be fully inside
-the map with one dry ring; an edge-reaching grass-bed river is supported
-unchanged. Body coordinates and conflicting materials are reported when an
+the map with one dry ring; an edge-reaching grass-bed logical water cell is supported
+unchanged. Logical eight-neighbor membership does not prove visually
+continuous water: Blob47 diagonal-only contacts can appear as disconnected
+islands, and a border wet cell may not visually exit the map. V1/V2 atlas
+outputs have not been silently changed to hide this limitation. Body coordinates and conflicting materials are reported when an
 operation would introduce a mixed perimeter. If two nearby water bodies
 share incompatible perimeter cells, the whole operation is rejected.
 Do not change this safety rule to a claim of arbitrary three-way junctions.
@@ -207,4 +210,43 @@ band. Continuous water and paths remain in the existing World workspace.
 node scripts/check-shore-browser.mjs
 # Or use the separately exported companion document:
 node scripts/check-shore-browser.mjs /path/to/companion-editable.json
+```
+
+
+## World · native-pixel curve controls
+
+This is the projected-raster workspace, distinct from Material Atlas.
+Select a path or river and **Sərbəst xətt** to draw a freehand stroke.
+An input-only deterministic Ramer–Douglas–Peucker simplifier makes native
+integer control points (path ≤32; river ≤16); it does not replace the
+SpriteForge renderer. Select **Piksel nöqtəsi**, click for explicit controls,
+drag a point, or enter its native X/Y and individual path/river width in
+the point inspector. The **Xana mərkəzi** option and keyboard grid input
+remain available. Existing paths, rivers, lakes and bridges can be selected
+and edited without recreating the entire map. Lakes take 3–16 outline
+points; bridges take two endpoints and one width. Existing ramp endpoint
+metadata is preserved; the core validates its geometry. Freehand replacement
+is disabled for a ramp-connected path.
+
+The logical plan now fits its viewport vertically as well as horizontally
+so both opposite-edge controls are accessible. The plan is the editing
+coordinate space, not the projected PNG (which includes transparent
+elevation headroom). Drawing is previewed against the existing verified
+core; an invalid feature is rejected without changing the last good render.
+Pending feature drafts must be applied or canceled before saving/exporting;
+mode switch, undo and reload guards cover unapplied drafts.
+
+Browser QA: actual native freehand path, individual width 30, moving an
+existing point, freehand river, precise lake, native PNG export and exact
+JSON reopen. The actual core wet-pixel mask for the resulting 640×512 world
+has exactly two four-connected components: river (20,469 wet pixels,
+37 top and 35 bottom edge contacts), lake (12,057 wet pixels, no edge
+contact). This verifies the demonstrated continuous river, not arbitrary
+water geometry. The existing World example reproduces its original
+fingerprint exactly; native atlas tests retain their independent semantics.
+Custom Material Atlas textures are **not** applied to World rendering.
+No arbitrary tilemap, layered art, or native engine integration claim.
+
+```sh
+node scripts/check-organic-world-browser.mjs
 ```
