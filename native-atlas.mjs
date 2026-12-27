@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {enginePath,lock} from './engine.mjs'
 import {V1,V2,MATERIALS,CODE,graphFor,waterComponents,soilBedCells,pairMask,cellPair,replaceWaterPerimeter} from './material-registry.mjs'
-const SIZE=32,MAX=24
+const SIZE=32,MAX=64
 const assert=(v,m)=>{if(!v)throw Error(m)}
 const digest=b=>createHash('sha256').update(b).digest('hex')
 const pngString=p=>typeof p==='string'&&p.length>32&&p.length<=16000&&/^[A-Za-z0-9+/]+={0,2}$/.test(p)
@@ -23,7 +23,7 @@ export async function openAtlasWorkspace(engine){
   assert(Number.isInteger(d.seed)&&d.seed>=0&&d.seed<=2147483647,'Invalid seed')
   assert(Number.isInteger(d.strength)&&d.strength>=1&&d.strength<=3,'Boundary strength must be 1–3')
   assert(typeof d.repairEdges==='boolean'&&typeof d.contacts==='boolean','Invalid material settings')
-  assert(Array.isArray(d.grid)&&d.grid.length>=4&&d.grid.length<=MAX&&typeof d.grid[0]==='string'&&d.grid[0].length>=4&&d.grid[0].length<=MAX&&d.grid.every(r=>typeof r==='string'&&r.length===d.grid[0].length&&/^[gsw]+$/.test(r)),'Grid must be 4–24 cells, with equal row lengths')
+  assert(Array.isArray(d.grid)&&d.grid.length>=4&&d.grid.length<=MAX&&typeof d.grid[0]==='string'&&d.grid[0].length>=4&&d.grid[0].length<=MAX&&d.grid.every(r=>typeof r==='string'&&r.length===d.grid[0].length&&/^[gsw]+$/.test(r)),'Grid must be 4–64 cells, with equal row lengths')
   const materials={},roles={},allColors=new Set()
   for(const m of MATERIALS){
    const item=d.materials?.[m];assert(item&&Array.isArray(item.alternates)&&item.alternates.length<=3,m+': maximum 3 alternate textures')
@@ -70,15 +70,16 @@ export async function openAtlasWorkspace(engine){
   return {checked,mismatches}
  }
  async function preview(document){
-  const d=normalized(document),w=d.grid[0].length,h=d.grid.length,maps={},atlases={},pairs=Object.keys(graphFor(d.schema))
-  const bodies=d.schema===V2?waterComponents(d.grid):[],soilWet=soilBedCells(bodies,w)
+  const d=normalized(document),w=d.grid[0].length,h=d.grid.length,atlases={},pairs=Object.keys(graphFor(d.schema))
+  const bodies=d.schema===V2?waterComponents(d.grid):[],soilWet=soilBedCells(bodies,w),image=bitmap(w*SIZE,h*SIZE),placements=Object.fromEntries(pairs.map(p=>[p,[]]))
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)placements[cellPair(d.grid,x,y,soilWet)].push(y*w+x)
   for(const pair of pairs){const a=await atlasFor(d,pair),grid=pairMask(d.grid,pair,soilWet)
-   maps[pair]=renderMap(grid,a.atlas,a.info,a.info.profile)
+   // Existing core supports rendering selected cells into a shared target.
+   // Pair ownership is disjoint; no redundant 2–3 full-size images.
+   renderMap(grid,a.atlas,a.info,a.info.profile,image,placements[pair])
    const roleCounts={},roleVariantCounts={};for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(grid[y][x]==='1'&&cellPair(d.grid,x,y,soilWet)===pair){const id=blob.lookup[maskAt(grid,x,y,false)],mask=blob.masks[id],count=1+(a.info.authored.variants??[]).filter(v=>v.mask===mask).length,variant=count>1?authoredTerrainChoice(a.info,id,x,y,count):0,target=variant?roleVariantCounts:roleCounts;target[mask]=(target[mask]??0)+1}
    atlases[pair]={sourceData:a.source,...a.meta,roleCounts,roleVariantCounts}
   }
-  const image=bitmap(w*SIZE,h*SIZE)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tile=region(maps[cellPair(d.grid,x,y,soilWet)],x*SIZE,y*SIZE,SIZE,SIZE);blit(image,tile,x*SIZE,y*SIZE)}
   const joins=seams(image,w,h);assert(joins.mismatches===0,'Composite map contains '+joins.mismatches+' unsatisfied joins')
   for(const pair of pairs)assert(atlases[pair].masks.length===47,'Missing canonical Blob47 role')
   const bytes=png(image)
