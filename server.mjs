@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {openEngine,lock,blankRecipe} from './engine.mjs'
 import {openAtlasWorkspace} from './native-atlas.mjs'
 const here=dirname(fileURLToPath(import.meta.url))
-const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/atlas':['atlas.html','text/html; charset=utf-8'],'/atlas.js':['atlas.js','text/javascript; charset=utf-8'],'/atlas.css':['atlas.css','text/css; charset=utf-8']}
+const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/atlas':['atlas.html','text/html; charset=utf-8'],'/atlas.js':['atlas.js','text/javascript; charset=utf-8'],'/atlas.css':['atlas.css','text/css; charset=utf-8'],'/curve-controls.js':['curve-controls.js','text/javascript; charset=utf-8']}
 function send(res,status,value,type='application/json; charset=utf-8'){res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"});res.end(type.startsWith('application/json')?JSON.stringify(value):value)}
 async function body(req,max=200000){if(req.headers['content-type']?.split(';')[0]!=='application/json')throw Error('Expected JSON');const chunks=[];let len=0;for await(const c of req){len+=c.length;if(len>max)throw Error('Request exceeds size limit');chunks.push(c)}return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
 export async function startServer(port=4174){
