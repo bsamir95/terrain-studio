@@ -144,3 +144,23 @@ This optional test loads the three named primary files and three
 `-alt-1`, `-alt-2`, `-alt-3` PNGs each through the browser's actual import
 controls; it draws the 24×16 native sample by actual brush actions, exports
 and reopens the portable document. The pack is never copied into the repo.
+
+**Verified milestone (native atlas + navigation):** actual Node 24/pinned SDK
+HTTP tests 12/12 passed. Chromium desktop 1440 tested six unseen PNG
+imports, brush/keyboard/undo/redo, native pixel role edits and rejected
+incompatible seams, exact native PNG, full-source JSON re-open. Chromium
+mobile emulation 390 tested touch brush. The separate hand tool supports
+desktop mouse drag and mobile CDP single-finger pan at native size with an
+unchanged image fingerprint. Unsaved map and pixel drafts are guarded across
+mode switching and browser reload; modifier/new-tab navigation does not
+disable protection on the original tab. Independent Q42 twelve-PNG
+companion import produced a 24×16 map with 94 roles, 840/0 pair seam checks and
+728/0 composed neighbor joins; PNG and saved JSON replay matched exactly.
+Its native art is a technical proof, not a finished terrain-quality claim:
+grid stepping, repeated texture motifs, and flat water remain visible.
+
+Reproduce the UX regression checks:
+```sh
+node scripts/check-navigation-guard.mjs
+node scripts/check-pan-browser.mjs
+```
