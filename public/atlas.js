@@ -1,6 +1,8 @@
 const $=id=>document.getElementById(id),NAMES={grass:'Ot',soil:'Torpaq',water:'Su'},CODE={g:'grass',s:'soil',w:'water'}
 const s={current:null,busy:false,tool:'grass',past:[],future:[],saved:null,focus:[0,0],drag:null,grid:[],upload:null,editor:{mode:'role',pair:'soil',mask:255,dirty:false,x:0,y:0},generation:0,pan:false}
 let navigating=false
+const V2='terrain-studio.atlas.v2',PAIR_NAMES={soil:'Torpaq–ot',water:'Su–ot','water-soil':'Su–torpaq'},affectedPairs=m=>m==='grass'?['soil','water']:m==='soil'?['soil','water-soil']:['water','water-soil']
+const isV2=()=>s.current?.document.schema===V2,bankMode=()=>s.tool==='bankGrass'||s.tool==='bankSoil'
 const copy=x=>structuredClone(x),dirty=()=>s.current&&JSON.stringify(s.current.document)!==s.saved
 const canvas=$('pixelEditor'),ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false
 function status(msg,kind='ok'){$('status').textContent=msg;$('statusDot').className='dot '+kind}
@@ -19,9 +21,9 @@ function controls(){
  $('resetRole').disabled=s.busy||!s.current||s.editor.mode!=='role'||!s.current.document.roles[s.editor.pair].some(r=>r.mask===s.editor.mask)
  $('radius').disabled=s.busy||$('fill').checked
  for(const b of document.querySelectorAll('#materials button,#roleGrid button'))b.disabled=s.busy
- $('mapGrid').setAttribute('aria-busy',String(s.busy))
+ $('shoreUpgrade').disabled=s.busy||!s.current||isV2();$('bankTools').hidden=!isV2();$('bankGrass').disabled=s.busy||!isV2();$('bankSoil').disabled=s.busy||!isV2();$('mapGrid').setAttribute('aria-busy',String(s.busy))
 }
-function selectTool(m){s.tool=m;setPan(false);for(const a of $('materials').children){a.classList.toggle('active',a.dataset.material===m);const b=a.querySelector('[data-action=paint]');b.classList.toggle('selected',a.dataset.material===m);b.setAttribute('aria-pressed',String(a.dataset.material===m))}status(NAMES[m]+' fırçası seçildi.')}
+function selectTool(m){s.tool=m;setPan(false);for(const a of $('materials').children){a.classList.toggle('active',a.dataset.material===m);const b=a.querySelector('[data-action=paint]');b.classList.toggle('selected',a.dataset.material===m);b.setAttribute('aria-pressed',String(a.dataset.material===m))}for(const id of ['bankGrass','bankSoil']){$(id).classList.toggle('active',m===id);$(id).setAttribute('aria-pressed',String(m===id))}status(bankMode()?'Bütöv su komponentinin sahili üçün su xanasını seçin.':NAMES[m]+' fırçası seçildi.')}
 function makeButton(label,action,handler){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.onclick=handler;return b}
 function drawMaterials(){
  const holder=$('materials');holder.replaceChildren()
@@ -36,8 +38,8 @@ function drawMaterials(){
  selectTool(s.tool)
 }
 function chooseMaterial(m,type){if(s.busy)return;if(!editorLeave())return;if(type==='alt'&&s.current.document.materials[m].alternates.length>=3)return status('Maksimum 3 alternativ PNG.','error');s.upload={m,type};$('materialFile').click()}
-function replaceBase(d,m,png){d.materials[m]={base:png,alternates:[]};if(m==='grass')d.roles={soil:[],water:[]};else d.roles[m]=[]}
-function replacementAllowed(m){const d=s.current.document,affected=d.materials[m].alternates.length+(m==='grass'?d.roles.soil.length+d.roles.water.length:d.roles[m].length);return !affected||window.confirm('Yeni baza əvvəlki alternativləri və bu materialın əl ilə dəyişdirilmiş rollarını sıfırlayacaq. Geri almaq mümkündür. Davam?')}
+function replaceBase(d,m,png){d.materials[m]={base:png,alternates:[]};for(const pair of affectedPairs(m))if(Object.hasOwn(d.roles,pair))d.roles[pair]=[]}
+function replacementAllowed(m){const d=s.current.document,affected=d.materials[m].alternates.length+affectedPairs(m).reduce((sum,p)=>sum+(d.roles[p]?.length??0),0);return !affected||window.confirm('Yeni baza əvvəlki alternativləri və bu materialın əl ilə dəyişdirilmiş rollarını sıfırlayacaq. Geri almaq mümkündür. Davam?')}
 async function readPNG(file){if(!file||file.size>12000)throw Error('Mənbə PNG maksimum 12 KB olmalıdır.');const bytes=new Uint8Array(await file.arrayBuffer()),png=Array.from(bytes,b=>String.fromCharCode(b)).join('');const encoded=btoa(png),i=await image(encoded);if(i.naturalWidth!==32||i.naturalHeight!==32)throw Error('PNG dəqiq 32×32 olmalıdır.');return encoded}
 $('materialFile').onchange=()=>{const f=$('materialFile').files[0],u=s.upload;$('materialFile').value='';if(!f||!u)return;if(u.type==='base'&&!replacementAllowed(u.m))return;perform(async()=>{const png=await readPNG(f),d=copy(s.current.document);if(u.type==='base')replaceBase(d,u.m,png);else d.materials[u.m].alternates.push(png);accept(await req('preview',{document:d}))},'PNG yoxlanıldı, atlaslar və xəritə yeniləndi.')}
 function focus([x,y]){const old=s.grid[s.focus[1]]?.[s.focus[0]],next=s.grid[y]?.[x];if(old)old.tabIndex=-1;if(next)next.tabIndex=0;s.focus=[x,y];$('coords').textContent='X '+(x+1)+' · Y '+(y+1)}
@@ -55,22 +57,22 @@ function pixelCursor(x,y){s.editor.x=x;s.editor.y=y;$('pixelCoord').textContent=
 async function loadEditor(){
  if(!s.current)return;const e=s.editor,r=s.current;e.loading=true;controls()
  if(e.mode==='base'){const i=await image(r.document.materials[e.material].base);if(s.editor!==e||s.current!==r)return;ctx.clearRect(0,0,32,32);ctx.drawImage(i,0,0);$('editorTitle').textContent=NAMES[e.material]+' · baza';$('roleMask').textContent='BASE';$('roleOccurrences').textContent='Bütün uyğun atlaslar yenidən hesablanacaq.'}
- else{const a=r.atlases[e.pair],m=a.masks.find(x=>x.mask===e.mask);const i=await image(a.sourceData);if(s.editor!==e||s.current!==r)return;ctx.clearRect(0,0,32,32);ctx.drawImage(i,m.tileId%8*32,Math.floor(m.tileId/8)*32,32,32,0,0,32,32);$('editorTitle').textContent=roleLabel(e.mask);$('roleMask').textContent='MASK '+e.mask;$('roleOccurrences').textContent=(a.roleCounts[e.mask]??0)+' əsas rol xanası · '+(a.roleVariantCounts[e.mask]??0)+' alternativ · '+NAMES[e.pair]+'–ot'}
+ else{const a=r.atlases[e.pair],m=a.masks.find(x=>x.mask===e.mask);const i=await image(a.sourceData);if(s.editor!==e||s.current!==r)return;ctx.clearRect(0,0,32,32);ctx.drawImage(i,m.tileId%8*32,Math.floor(m.tileId/8)*32,32,32,0,0,32,32);$('editorTitle').textContent=roleLabel(e.mask);$('roleMask').textContent='MASK '+e.mask;$('roleOccurrences').textContent=(a.roleCounts[e.mask]??0)+' əsas rol xanası · '+(a.roleVariantCounts[e.mask]??0)+' alternativ · '+PAIR_NAMES[e.pair]}
  e.dirty=false;e.loading=false;pixelCursor(e.x??0,e.y??0);await drawRoles();controls()
 }
 function selectEditor(e){if(s.busy||!editorLeave())return;s.editor={...e,x:0,y:0,dirty:false};if(e.mode==='role')$('pair').value=e.pair;loadEditor().catch(err=>status(err.message,'error'))}
 $('pair').onchange=()=>{if(!editorLeave()){$('pair').value=s.editor.pair??'soil';return}s.editor={mode:'role',pair:$('pair').value,mask:255,dirty:false,x:0,y:0};loadEditor().catch(e=>status(e.message,'error'))}
 function accept(next,record=true){
  if(record&&s.current&&JSON.stringify(next.document)!==JSON.stringify(s.current.document)){s.past.push(s.current);if(s.past.length>20)s.past.shift();s.future=[]}
- s.current=next;s.editor.dirty=false;s.drag=null;drawMaterials();drawMap();loadEditor().catch(e=>status(e.message,'error'));controls()
+ s.current=next;s.editor.dirty=false;s.drag=null;if(!isV2()){if(bankMode())s.tool='grass';if(s.editor.mode==='role'&&s.editor.pair==='water-soil'){s.editor={mode:'role',pair:'soil',mask:255,dirty:false,x:0,y:0};$('pair').value='soil'}}const option=$('pair').querySelector('[value=water-soil]');option.hidden=option.disabled=!isV2();$('shoreUpgrade').textContent=isV2()?'Torpaq sahili aktivdir':'Torpaq sahilini aktiv et';$('bodyInfo').textContent=(next.waterBodies??[]).length+' su komponenti · '+(next.waterBodies??[]).filter(b=>b.substrate==='soil').length+' torpaq sahili';$('shoreInfo').textContent=isV2()?'V2 · hər bağlı su komponentinə yalnız bir sahil substratı.':'V1 · su və torpaq arasında ot buferi.';$('limitsNote').textContent=isV2()?'Üç pairwise Blob47 atlas. Su komponentinin bütün 8-qonşu quru perimetri bir material olmalıdır. Qarışıq ot–torpaq–su qovşağı rədd edilir, universal Wang deyil.':'Torpaq və su arasında ot buferi. İki pairwise Blob47 atlas, universal Wang deyil.';drawMaterials();drawMap();loadEditor().catch(e=>status(e.message,'error'));controls()
 }
 function reset(next){s.past=[];s.future=[];s.saved=JSON.stringify(next.document);s.focus=[0,0];s.editor={mode:'role',pair:'soil',mask:255,dirty:false,x:0,y:0};$('pair').value='soil';accept(next,false)}
 async function perform(fn,msg){if(s.busy)return;s.busy=true;controls();status('Mühərrik yoxlayır…','busy');try{await fn();status(msg||'Tətbiq edildi.')}catch(e){s.drag=null;highlight();status('Dəyişiklik rədd edildi: '+e.message,'error')}finally{s.busy=false;controls()}}
 function mapPoint(e){const a=$('mapGrid').getBoundingClientRect(),w=s.grid[0]?.length,h=s.grid.length,x=Math.floor((e.clientX-a.left)/a.width*w),y=Math.floor((e.clientY-a.top)/a.height*h);return x>=0&&x<w&&y>=0&&y<h?[x,y]:null}
 function highlight(){for(const b of $('mapGrid').querySelectorAll('.pending'))b.classList.remove('pending');for(const [x,y] of s.drag??[])s.grid[y]?.[x]?.classList.add('pending')}
-function paint(points){if(s.busy||!s.current||!points.length)return;const fill=$('fill').checked;perform(async()=>accept(await req('stroke',{document:s.current.document,stroke:{material:s.tool,points:fill?points.slice(0,1):points,radius:fill?0:+$('radius').value,fill}})),'Material fırçası tətbiq edildi; 8 qonşuluq maskaları yeniləndi.')}
+function paint(points){if(s.busy||!s.current||!points.length)return;if(bankMode()){const [x,y]=points[0];perform(async()=>accept(await req('bank',{document:s.current.document,bank:{x,y,substrate:s.tool==='bankSoil'?'soil':'grass'}})),'Su komponentinin bütün sahili yoxlanıldı və yeniləndi.');return}const fill=$('fill').checked;perform(async()=>accept(await req('stroke',{document:s.current.document,stroke:{material:s.tool,points:fill?points.slice(0,1):points,radius:fill?0:+$('radius').value,fill}})),'Material fırçası tətbiq edildi; 8 qonşuluq maskaları yeniləndi.')}
 const grid=$('mapGrid')
-grid.onpointerdown=e=>{if(s.pan||s.busy||!s.current||e.button!==0||!editorLeave())return;const p=mapPoint(e);if(!p)return;e.preventDefault();focus(p);s.grid[p[1]][p[0]].focus({preventScroll:true});s.drag=[p];grid.setPointerCapture(e.pointerId);highlight()}
+grid.onpointerdown=e=>{if(s.pan||s.busy||!s.current||e.button!==0||!editorLeave())return;const p=mapPoint(e);if(!p)return;e.preventDefault();focus(p);s.grid[p[1]][p[0]].focus({preventScroll:true});if(bankMode()){paint([p]);return}s.drag=[p];grid.setPointerCapture(e.pointerId);highlight()}
 grid.onpointermove=e=>{const p=mapPoint(e);if(!p)return;$('coords').textContent='X '+(p[0]+1)+' · Y '+(p[1]+1);if(!s.drag||$('fill').checked||s.busy)return;const last=s.drag.at(-1);if(s.drag.length<576&&(p[0]!==last[0]||p[1]!==last[1])){s.drag.push(p);highlight()}}
 grid.onpointerup=e=>{if(!s.drag)return;const p=s.drag;s.drag=null;if(grid.hasPointerCapture(e.pointerId))grid.releasePointerCapture(e.pointerId);highlight();paint(p)}
 grid.onpointercancel=()=>{s.drag=null;highlight()};grid.addEventListener('focusin',e=>{const c=e.target.closest('.map-cell');if(c)focus([+c.dataset.x,+c.dataset.y])})
@@ -137,3 +139,7 @@ viewport.addEventListener('pointerdown',e=>{
 viewport.addEventListener('pointermove',e=>{if(!panDrag||!s.pan)return;viewport.scrollLeft=panDrag.left+panDrag.x-e.clientX;viewport.scrollTop=panDrag.top+panDrag.y-e.clientY})
 function stopPan(e){panDrag=null;viewport.classList.remove('dragging');if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId)}
 viewport.addEventListener('pointerup',stopPan);viewport.addEventListener('pointercancel',stopPan)
+
+$('shoreUpgrade').onclick=()=>{if(s.busy||!s.current||isV2()||!editorLeave())return;const d=copy(s.current.document);d.schema=V2;d.roles['water-soil']=[];perform(async()=>accept(await req('preview',{document:d})),'Üçüncü su–torpaq atlası hazırdır. Su komponentinin sahilini seçə bilərsiniz.')}
+$('bankGrass').onclick=()=>selectTool('bankGrass')
+$('bankSoil').onclick=()=>selectTool('bankSoil')
