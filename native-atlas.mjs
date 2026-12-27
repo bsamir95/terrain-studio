@@ -100,7 +100,7 @@ export async function openAtlasWorkspace(engine){
   const ramps={grass:['#53734b','#607f50','#6b8958','#7b9661'],soil:['#8e7049','#9f8054','#ab8a5c','#b79769'],water:['#376879','#40798a','#4d8795','#6b9fa7']}[kind].map(color),b=bitmap(32,32)
   for(let y=0;y<32;y++)for(let x=0;x<32;x++)set(b,x,y,ramps[1])
   const marks=kind==='water'?[[3,5,7],[17,8,5],[20,12,6],[8,20,8],[4,25,4],[23,26,4]]:[[5,6,3],[12,4,2],[20,9,2],[11,17,3],[19,19,4],[25,23,2],[6,26,3],[17,27,2]]
-  for(const [x,y,n] of marks){const xx=clamp(x+(variant?3:-1),2,27),yy=clamp(y+(variant?-2:0),2,28)
+  for(const [x,y,n] of marks){const xx=clamp(x+(variant?3:-1),2,27),yy=clamp(y+(variant?-2:0),3,28)
    if(kind==='water'){for(let i=0;i<n&&xx+i<30;i++)set(b,xx+i,yy,ramps[2]);for(let i=1;i<n-1&&xx+i<30;i++)set(b,xx+i,yy+1,ramps[0])}
    else {for(let i=0;i<n&&xx+i<30;i++)set(b,xx+i,yy,ramps[0]);set(b,xx+1,yy-1,ramps[kind==='grass'?2:3]);if(kind==='grass'){set(b,xx,yy-2,ramps[2]);set(b,xx+2,yy-1,ramps[2])}else if(n>=3)set(b,xx+2,yy+1,ramps[2])}
   }return b64(b)
