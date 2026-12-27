@@ -164,3 +164,47 @@ Reproduce the UX regression checks:
 node scripts/check-navigation-guard.mjs
 node scripts/check-pan-browser.mjs
 ```
+
+## Bounded soil-bank shoreline · V2 research milestone
+
+The explicit registry in `material-registry.mjs` defines canonical material
+IDs, logical codes and supported pair graph. V1 documents and their output
+remain unchanged; V2 adds the third validated Blob47 pair (water–soil), not
+an unrestricted Wang junction system. Enable **Torpaq sahilini aktiv et**,
+choose **Torpaq sahili** or **Ot sahili**, then select a water cell. The
+operation converts the dry perimeter of its complete eight-connected water
+body atomically, leaving water coverage and other map objects untouched.
+
+V2 permits a grass-bordered river and a soil-bordered lake on the same map.
+Every dry perimeter cell around a connected water component, including
+diagonals, must use the same substrate. Soil-bed water must be fully inside
+the map with one dry ring; an edge-reaching grass-bed river is supported
+unchanged. Body coordinates and conflicting materials are reported when an
+operation would introduce a mixed perimeter. If two nearby water bodies
+share incompatible perimeter cells, the whole operation is rejected.
+Do not change this safety rule to a claim of arbitrary three-way junctions.
+
+The shared soil/grass mask includes soil-bed water, and the water/soil
+renderer sees the same source soil tile at the dry border. The three pair
+maps use SpriteForge's pinned native renderer and source-role rules; the
+final composite verifies actual RGBA joins. The initial upgrade of a V1
+document with grass-only shores reproduces its original PNG byte for byte.
+Undo restores the prior V1 state; JSON V2 records the third pair's authored
+roles and canonical source textures.
+
+Verified: 19/19 deterministic HTTP/SDK tests; V1 fingerprint remains
+`886022ba614e92131c522a8aea1be2b895d9460b17bca6f0065d9a72959b4a70`,
+mixed and shared-perimeter rejection, convex/concave/diagonal water
+components and edge guard. Actual browser companion-map test upgraded
+V1 exactly, correctly rejected an edge-touch soil bed, used the existing
+grass brush to move the lake one cell inward, then converted its shore
+through the new whole-body brush. 141 roles, 0 source/map joins, exact PNG
+and V2 JSON reopen. Both older 1440/390 browser acceptance suites pass again.
+The broad one-cell ring is still tile-based, not a freeform natural sand
+band. Continuous water and paths remain in the existing World workspace.
+
+```sh
+node scripts/check-shore-browser.mjs
+# Or use the separately exported companion document:
+node scripts/check-shore-browser.mjs /path/to/companion-editable.json
+```
