@@ -3,13 +3,15 @@ import {readFile} from 'node:fs/promises'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {openEngine,lock,blankRecipe} from './engine.mjs'
+import {openAtlasWorkspace} from './native-atlas.mjs'
 const here=dirname(fileURLToPath(import.meta.url))
-const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']}
+const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/atlas':['atlas.html','text/html; charset=utf-8'],'/atlas.js':['atlas.js','text/javascript; charset=utf-8'],'/atlas.css':['atlas.css','text/css; charset=utf-8']}
 function send(res,status,value,type='application/json; charset=utf-8'){res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"});res.end(type.startsWith('application/json')?JSON.stringify(value):value)}
-async function body(req){if(req.headers['content-type']?.split(';')[0]!=='application/json')throw Error('Expected JSON');const chunks=[];let len=0;for await(const c of req){len+=c.length;if(len>200000)throw Error('Request exceeds 200 KB limit');chunks.push(c)}return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
+async function body(req,max=200000){if(req.headers['content-type']?.split(';')[0]!=='application/json')throw Error('Expected JSON');const chunks=[];let len=0;for await(const c of req){len+=c.length;if(len>max)throw Error('Request exceeds size limit');chunks.push(c)}return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
 export async function startServer(port=4174){
  if(!Number.isInteger(port)||port<0||port>65535)throw Error('Invalid port')
  const engine=await openEngine()
+ const atlas=await openAtlasWorkspace(engine)
  const server=createServer(async(req,res)=>{try{
   const actual=server.address()?.port,allowed=['localhost:'+actual,'127.0.0.1:'+actual]
   if(!allowed.includes(req.headers.host)||(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host))return send(res,403,{error:'Local origin required'})
@@ -17,10 +19,13 @@ export async function startServer(port=4174){
   if(req.method==='GET'&&Object.hasOwn(staticFiles,path)){const [f,type]=staticFiles[path];return send(res,200,await readFile(join(here,'public',f)),type)}
   if(req.method==='GET'&&path==='/api/info')return send(res,200,{version:'0.1.0',engine:lock.commit,tileSize:32,maxCells:24})
   if(req.method==='GET'&&path==='/api/example'){const recipe=await engine.example();recipe.elevation.artRevision=4;recipe.pathArt='natural';recipe.materialArt='landscape';return send(res,200,await engine.render(recipe))}
-  if(req.method==='POST'){const o=await body(req);let result
+  if(req.method==='GET'&&path==='/api/atlas/example')return send(res,200,await atlas.example())
+  if(req.method==='POST'){const o=await body(req,path.startsWith('/api/atlas/')?1000000:200000);let result
    if(path==='/api/new')result=await engine.render(blankRecipe(o.width,o.height,o.seed))
    else if(path==='/api/render')result=await engine.render(o.recipe)
    else if(path==='/api/stroke')result=await engine.stroke(o.recipe,o.stroke,o.mode)
+   else if(path==='/api/atlas/preview')result=await atlas.preview(o.document)
+   else if(path==='/api/atlas/stroke')result=await atlas.stroke(o.document,o.stroke)
    else return send(res,404,{error:'Not found'})
    return send(res,200,result)}
   return send(res,404,{error:'Not found'})
