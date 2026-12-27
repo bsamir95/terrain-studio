@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),NAMES={grass:'Ot',soil:'Torpaq',water:'Su'},CODE={g:'grass',s:'soil',w:'water'}
-const s={current:null,busy:false,tool:'grass',past:[],future:[],saved:null,focus:[0,0],drag:null,grid:[],upload:null,editor:{mode:'role',pair:'soil',mask:255,dirty:false,x:0,y:0},generation:0}
+const s={current:null,busy:false,tool:'grass',past:[],future:[],saved:null,focus:[0,0],drag:null,grid:[],upload:null,editor:{mode:'role',pair:'soil',mask:255,dirty:false,x:0,y:0},generation:0,pan:false}
 let navigating=false
 const copy=x=>structuredClone(x),dirty=()=>s.current&&JSON.stringify(s.current.document)!==s.saved
 const canvas=$('pixelEditor'),ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false
@@ -21,7 +21,7 @@ function controls(){
  for(const b of document.querySelectorAll('#materials button,#roleGrid button'))b.disabled=s.busy
  $('mapGrid').setAttribute('aria-busy',String(s.busy))
 }
-function selectTool(m){s.tool=m;for(const a of $('materials').children){a.classList.toggle('active',a.dataset.material===m);const b=a.querySelector('[data-action=paint]');b.classList.toggle('selected',a.dataset.material===m);b.setAttribute('aria-pressed',String(a.dataset.material===m))}status(NAMES[m]+' fırçası seçildi.')}
+function selectTool(m){s.tool=m;setPan(false);for(const a of $('materials').children){a.classList.toggle('active',a.dataset.material===m);const b=a.querySelector('[data-action=paint]');b.classList.toggle('selected',a.dataset.material===m);b.setAttribute('aria-pressed',String(a.dataset.material===m))}status(NAMES[m]+' fırçası seçildi.')}
 function makeButton(label,action,handler){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.onclick=handler;return b}
 function drawMaterials(){
  const holder=$('materials');holder.replaceChildren()
@@ -70,11 +70,11 @@ function mapPoint(e){const a=$('mapGrid').getBoundingClientRect(),w=s.grid[0]?.l
 function highlight(){for(const b of $('mapGrid').querySelectorAll('.pending'))b.classList.remove('pending');for(const [x,y] of s.drag??[])s.grid[y]?.[x]?.classList.add('pending')}
 function paint(points){if(s.busy||!s.current||!points.length)return;const fill=$('fill').checked;perform(async()=>accept(await req('stroke',{document:s.current.document,stroke:{material:s.tool,points:fill?points.slice(0,1):points,radius:fill?0:+$('radius').value,fill}})),'Material fırçası tətbiq edildi; 8 qonşuluq maskaları yeniləndi.')}
 const grid=$('mapGrid')
-grid.onpointerdown=e=>{if(s.busy||!s.current||e.button!==0||!editorLeave())return;const p=mapPoint(e);if(!p)return;e.preventDefault();focus(p);s.grid[p[1]][p[0]].focus({preventScroll:true});s.drag=[p];grid.setPointerCapture(e.pointerId);highlight()}
+grid.onpointerdown=e=>{if(s.pan||s.busy||!s.current||e.button!==0||!editorLeave())return;const p=mapPoint(e);if(!p)return;e.preventDefault();focus(p);s.grid[p[1]][p[0]].focus({preventScroll:true});s.drag=[p];grid.setPointerCapture(e.pointerId);highlight()}
 grid.onpointermove=e=>{const p=mapPoint(e);if(!p)return;$('coords').textContent='X '+(p[0]+1)+' · Y '+(p[1]+1);if(!s.drag||$('fill').checked||s.busy)return;const last=s.drag.at(-1);if(s.drag.length<576&&(p[0]!==last[0]||p[1]!==last[1])){s.drag.push(p);highlight()}}
 grid.onpointerup=e=>{if(!s.drag)return;const p=s.drag;s.drag=null;if(grid.hasPointerCapture(e.pointerId))grid.releasePointerCapture(e.pointerId);highlight();paint(p)}
 grid.onpointercancel=()=>{s.drag=null;highlight()};grid.addEventListener('focusin',e=>{const c=e.target.closest('.map-cell');if(c)focus([+c.dataset.x,+c.dataset.y])})
-grid.onkeydown=e=>{if(s.busy||!s.current)return;let [x,y]=s.focus;switch(e.key){case'ArrowLeft':x--;break;case'ArrowRight':x++;break;case'ArrowUp':y--;break;case'ArrowDown':y++;break;case'Enter':case' ':e.preventDefault();if(editorLeave())paint([[x,y]]);return;default:return}e.preventDefault();x=Math.max(0,Math.min(s.grid[0].length-1,x));y=Math.max(0,Math.min(s.grid.length-1,y));focus([x,y]);s.grid[y][x].focus()}
+grid.onkeydown=e=>{if(s.pan||s.busy||!s.current)return;let [x,y]=s.focus;switch(e.key){case'ArrowLeft':x--;break;case'ArrowRight':x++;break;case'ArrowUp':y--;break;case'ArrowDown':y++;break;case'Enter':case' ':e.preventDefault();if(editorLeave())paint([[x,y]]);return;default:return}e.preventDefault();x=Math.max(0,Math.min(s.grid[0].length-1,x));y=Math.max(0,Math.min(s.grid.length-1,y));focus([x,y]);s.grid[y][x].focus()}
 $('zoom').onchange=zoom;$('gridToggle').onchange=()=>grid.classList.toggle('no-grid',!$('gridToggle').checked);$('fill').onchange=controls;window.addEventListener('resize',zoom)
 function pixelPoint(e){const a=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-a.left)/a.width*32),y=Math.floor((e.clientY-a.top)/a.height*32);return x>=0&&x<32&&y>=0&&y<32?[x,y]:null}
 function dot(x,y){ctx.fillStyle=$('ink').value;ctx.fillRect(x,y,1,1);s.editor.dirty=true;pixelCursor(x,y);controls()}
@@ -114,3 +114,26 @@ for(const link of document.querySelectorAll('a.mode-link'))link.addEventListener
 window.addEventListener('beforeunload',e=>{
  if(!navigating&&(dirty()||s.editor.dirty)){e.preventDefault();e.returnValue=''}
 })
+
+// A real hand tool separates view navigation from painting. Native mobile
+// scrolling works via browser touch-action; mouse drag scrolls the viewport.
+const viewport=$('mapViewport')
+let panDrag=null
+function setPan(value){
+ s.pan=Boolean(value);viewport.classList.toggle('panning',s.pan)
+ $('panMode').classList.toggle('active',s.pan);$('panMode').setAttribute('aria-pressed',String(s.pan))
+ $('panMode').textContent=s.pan?'Sürüşdür ✓':'Sürüşdür'
+ if(!s.pan)panDrag=null
+}
+$('panMode').onclick=()=>{
+ if(s.busy||!s.current)return
+ setPan(!s.pan);status(s.pan?'Sürüşdürmə rejimi: barmaq və ya siçanla xəritəni sürüşdürün. Fırça söndürülüb.':'Fırça rejimi aktivdir.')
+}
+viewport.addEventListener('pointerdown',e=>{
+ if(!s.pan||e.pointerType==='touch'||e.button!==0)return
+ e.preventDefault();panDrag={x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop}
+ viewport.classList.add('dragging');viewport.setPointerCapture(e.pointerId)
+})
+viewport.addEventListener('pointermove',e=>{if(!panDrag||!s.pan)return;viewport.scrollLeft=panDrag.left+panDrag.x-e.clientX;viewport.scrollTop=panDrag.top+panDrag.y-e.clientY})
+function stopPan(e){panDrag=null;viewport.classList.remove('dragging');if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId)}
+viewport.addEventListener('pointerup',stopPan);viewport.addEventListener('pointercancel',stopPan)
