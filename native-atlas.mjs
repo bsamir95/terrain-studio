@@ -12,7 +12,7 @@ const pngString=p=>typeof p==='string'&&p.length>32&&p.length<=16000&&/^[A-Za-z0
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
 export async function openAtlasWorkspace(engine){
  const imp=p=>import(pathToFileURL(join(enginePath,'core',p)).href)
- const [{bitmap,png,decode,blit,region,set,color},{decodeAuthoredPng},{layout,renderMap,maskAt}]=await Promise.all([imp('raster.js'),imp('authored-tileset.js'),imp('terrain.js')])
+ const [{bitmap,png,decode,blit,region,set,color},{decodeAuthoredPng},{layout,renderMap,maskAt,authoredTerrainChoice}]=await Promise.all([imp('raster.js'),imp('authored-tileset.js'),imp('terrain.js')])
  const blob=layout('blob47'),cache=new Map()
  const b64=b=>png(b).toString('base64')
  const native=(s,label)=>{assert(pngString(s),label+': PNG size/encoding');const t=decodeAuthoredPng(s,SIZE,SIZE,label).source;for(let i=3;i<t.data.length;i+=4)assert(t.data[i]===255,label+': opaque PNG required');return t}
@@ -72,8 +72,8 @@ export async function openAtlasWorkspace(engine){
   const d=normalized(document),w=d.grid[0].length,h=d.grid.length,maps={},atlases={}
   for(const pair of PAIRS){const a=await atlasFor(d,pair),grid=d.grid.map(row=>[...row].map(c=>c===CODE[pair]?'1':'0').join(''))
    maps[pair]=renderMap(grid,a.atlas,a.info,a.info.profile)
-   const roleCounts={};for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(grid[y][x]==='1'){const mask=blob.masks[blob.lookup[maskAt(grid,x,y,false)]];roleCounts[mask]=(roleCounts[mask]??0)+1}
-   atlases[pair]={sourceData:a.source,...a.meta,roleCounts}
+   const roleCounts={},roleVariantCounts={};for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(grid[y][x]==='1'){const id=blob.lookup[maskAt(grid,x,y,false)],mask=blob.masks[id],count=1+(a.info.authored.variants??[]).filter(v=>v.mask===mask).length,variant=count>1?authoredTerrainChoice(a.info,id,x,y,count):0,target=variant?roleVariantCounts:roleCounts;target[mask]=(target[mask]??0)+1}
+   atlases[pair]={sourceData:a.source,...a.meta,roleCounts,roleVariantCounts}
   }
   const image=bitmap(w*SIZE,h*SIZE)
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tile=region(maps[d.grid[y][x]==='w'?'water':'soil'],x*SIZE,y*SIZE,SIZE,SIZE);blit(image,tile,x*SIZE,y*SIZE)}
@@ -99,10 +99,10 @@ export async function openAtlasWorkspace(engine){
   // Original small, flat native demo textures; no borrowed/generated AI art.
   const ramps={grass:['#53734b','#607f50','#6b8958','#7b9661'],soil:['#8e7049','#9f8054','#ab8a5c','#b79769'],water:['#376879','#40798a','#4d8795','#6b9fa7']}[kind].map(color),b=bitmap(32,32)
   for(let y=0;y<32;y++)for(let x=0;x<32;x++)set(b,x,y,ramps[1])
-  const marks=kind==='water'?[[3,5,7],[20,12,6],[8,20,8],[23,26,4]]:[[5,6,3],[20,9,2],[11,17,3],[25,23,2],[6,26,3]]
+  const marks=kind==='water'?[[3,5,7],[17,8,5],[20,12,6],[8,20,8],[4,25,4],[23,26,4]]:[[5,6,3],[12,4,2],[20,9,2],[11,17,3],[19,19,4],[25,23,2],[6,26,3],[17,27,2]]
   for(const [x,y,n] of marks){const xx=clamp(x+(variant?3:-1),2,27),yy=clamp(y+(variant?-2:0),2,28)
    if(kind==='water'){for(let i=0;i<n&&xx+i<30;i++)set(b,xx+i,yy,ramps[2]);for(let i=1;i<n-1&&xx+i<30;i++)set(b,xx+i,yy+1,ramps[0])}
-   else {for(let i=0;i<n&&xx+i<30;i++)set(b,xx+i,yy,ramps[0]);set(b,xx+1,yy-1,ramps[kind==='grass'?2:3]);if(kind==='grass')set(b,xx,yy-2,ramps[2])}
+   else {for(let i=0;i<n&&xx+i<30;i++)set(b,xx+i,yy,ramps[0]);set(b,xx+1,yy-1,ramps[kind==='grass'?2:3]);if(kind==='grass'){set(b,xx,yy-2,ramps[2]);set(b,xx+2,yy-1,ramps[2])}else if(n>=3)set(b,xx+2,yy+1,ramps[2])}
   }return b64(b)
  }
  async function example(){

@@ -14,7 +14,7 @@ const filename=()=>s.current.document.title.replace(/[^\p{L}\p{N}_-]+/gu,'-').sl
 function controls(){
  for(const id of ['newMap','exampleMap','openMap','saveMap','exportPNG','settingsApply','pair','atlasPNG','replaceRole','draftPNG','applyRole','cancelRole','resetRole'])$(id).disabled=s.busy||!s.current
  $('undo').disabled=s.busy||!s.past.length;$('redo').disabled=s.busy||!s.future.length
- $('applyRole').disabled=s.busy||!s.current||!s.editor.dirty;$('cancelRole').disabled=s.busy||!s.current||!s.editor.dirty
+ $('applyRole').disabled=s.busy||s.editor.loading||!s.current||!s.editor.dirty;$('cancelRole').disabled=s.busy||!s.current||!s.editor.dirty
  $('resetRole').disabled=s.busy||!s.current||s.editor.mode!=='role'||!s.current.document.roles[s.editor.pair].some(r=>r.mask===s.editor.mask)
  $('radius').disabled=s.busy||$('fill').checked
  for(const b of document.querySelectorAll('#materials button,#roleGrid button'))b.disabled=s.busy
@@ -29,7 +29,7 @@ function drawMaterials(){
   const head=document.createElement('div');head.className='material-head';const i=document.createElement('img');i.src=imgSrc(item.base);i.alt=NAMES[m]+' mənbə teksturası';const text=document.createElement('div'),h=document.createElement('h3'),small=document.createElement('small');h.textContent=NAMES[m];small.textContent='32px · '+(item.alternates.length)+' variant';text.append(h,small);head.append(i,text)
   const actions=document.createElement('div');actions.className='actions'
   actions.append(makeButton('Çək','paint',()=>selectTool(m)),makeButton('Mənbə PNG','base',()=>chooseMaterial(m,'base')),makeButton('Redaktə et','edit',()=>selectEditor({mode:'base',material:m})),makeButton('+ Variasiya','alt',()=>chooseMaterial(m,'alt')))
-  if(item.alternates.length)actions.append(makeButton('Alt. sil','clear',()=>perform(async()=>{const d=copy(s.current.document);d.materials[m].alternates=[];accept(await req('preview',{document:d}))},'Alternativlər silindi.')))
+  if(item.alternates.length){const clear=makeButton('Sil','clear',()=>perform(async()=>{const d=copy(s.current.document);d.materials[m].alternates=[];accept(await req('preview',{document:d}))},'Alternativlər silindi.'));clear.title='Alternativ teksturaları sil';clear.setAttribute('aria-label',NAMES[m]+' alternativlərini sil');clear.className='clear-alts';head.append(clear)}
   card.append(head,actions);holder.append(card)
  }
  selectTool(s.tool)
@@ -52,10 +52,10 @@ async function drawRoles(){
 }
 function pixelCursor(x,y){s.editor.x=x;s.editor.y=y;$('pixelCoord').textContent=x+','+y;const c=$('pixelCursor');c.style.display='block';c.style.left=x/32*100+'%';c.style.top=y/32*100+'%'}
 async function loadEditor(){
- if(!s.current)return;const e=s.editor,r=s.current
+ if(!s.current)return;const e=s.editor,r=s.current;e.loading=true;controls()
  if(e.mode==='base'){const i=await image(r.document.materials[e.material].base);if(s.editor!==e||s.current!==r)return;ctx.clearRect(0,0,32,32);ctx.drawImage(i,0,0);$('editorTitle').textContent=NAMES[e.material]+' · baza';$('roleMask').textContent='BASE';$('roleOccurrences').textContent='Bütün uyğun atlaslar yenidən hesablanacaq.'}
- else{const a=r.atlases[e.pair],m=a.masks.find(x=>x.mask===e.mask);const i=await image(a.sourceData);if(s.editor!==e||s.current!==r)return;ctx.clearRect(0,0,32,32);ctx.drawImage(i,m.tileId%8*32,Math.floor(m.tileId/8)*32,32,32,0,0,32,32);$('editorTitle').textContent=roleLabel(e.mask);$('roleMask').textContent='MASK '+e.mask;$('roleOccurrences').textContent=(a.roleCounts[e.mask]??0)+' xəritə xanası · '+NAMES[e.pair]+'–ot'}
- e.dirty=false;pixelCursor(e.x??0,e.y??0);await drawRoles();controls()
+ else{const a=r.atlases[e.pair],m=a.masks.find(x=>x.mask===e.mask);const i=await image(a.sourceData);if(s.editor!==e||s.current!==r)return;ctx.clearRect(0,0,32,32);ctx.drawImage(i,m.tileId%8*32,Math.floor(m.tileId/8)*32,32,32,0,0,32,32);$('editorTitle').textContent=roleLabel(e.mask);$('roleMask').textContent='MASK '+e.mask;$('roleOccurrences').textContent=(a.roleCounts[e.mask]??0)+' əsas rol xanası · '+(a.roleVariantCounts[e.mask]??0)+' alternativ · '+NAMES[e.pair]+'–ot'}
+ e.dirty=false;e.loading=false;pixelCursor(e.x??0,e.y??0);await drawRoles();controls()
 }
 function selectEditor(e){if(s.busy||!editorLeave())return;s.editor={...e,x:0,y:0,dirty:false};if(e.mode==='role')$('pair').value=e.pair;loadEditor().catch(err=>status(err.message,'error'))}
 $('pair').onchange=()=>{if(!editorLeave()){$('pair').value=s.editor.pair??'soil';return}s.editor={mode:'role',pair:$('pair').value,mask:255,dirty:false,x:0,y:0};loadEditor().catch(e=>status(e.message,'error'))}
@@ -78,10 +78,10 @@ $('zoom').onchange=zoom;$('gridToggle').onchange=()=>grid.classList.toggle('no-g
 function pixelPoint(e){const a=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-a.left)/a.width*32),y=Math.floor((e.clientY-a.top)/a.height*32);return x>=0&&x<32&&y>=0&&y<32?[x,y]:null}
 function dot(x,y){ctx.fillStyle=$('ink').value;ctx.fillRect(x,y,1,1);s.editor.dirty=true;pixelCursor(x,y);controls()}
 let lastPixel=null
-canvas.onpointerdown=e=>{if(s.busy||!s.current||e.button!==0)return;const p=pixelPoint(e);if(!p)return;e.preventDefault();canvas.focus();canvas.setPointerCapture(e.pointerId);lastPixel=p;dot(...p)}
+canvas.onpointerdown=e=>{if(s.busy||s.editor.loading||!s.current||e.button!==0)return;const p=pixelPoint(e);if(!p)return;e.preventDefault();canvas.focus();canvas.setPointerCapture(e.pointerId);lastPixel=p;dot(...p)}
 canvas.onpointermove=e=>{const p=pixelPoint(e);if(!p)return;pixelCursor(...p);if(!lastPixel)return;let [x,y]=lastPixel;const [xx,yy]=p,dx=Math.abs(xx-x),dy=-Math.abs(yy-y),sx=x<xx?1:-1,sy=y<yy?1:-1;let n=dx+dy;for(;;){dot(x,y);if(x===xx&&y===yy)break;const q=2*n;if(q>=dy){n+=dy;x+=sx}if(q<=dx){n+=dx;y+=sy}}lastPixel=p}
 canvas.onpointerup=e=>{lastPixel=null;if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId)};canvas.onpointercancel=()=>{lastPixel=null}
-canvas.onkeydown=e=>{if(s.busy||!s.current)return;let {x,y}=s.editor;switch(e.key){case'ArrowLeft':x--;break;case'ArrowRight':x++;break;case'ArrowUp':y--;break;case'ArrowDown':y++;break;case'Enter':case' ':e.preventDefault();dot(x,y);return;default:return}e.preventDefault();pixelCursor(Math.max(0,Math.min(31,x)),Math.max(0,Math.min(31,y)))}
+canvas.onkeydown=e=>{if(s.busy||s.editor.loading||!s.current)return;let {x,y}=s.editor;switch(e.key){case'ArrowLeft':x--;break;case'ArrowRight':x++;break;case'ArrowUp':y--;break;case'ArrowDown':y++;break;case'Enter':case' ':e.preventDefault();dot(x,y);return;default:return}e.preventDefault();pixelCursor(Math.max(0,Math.min(31,x)),Math.max(0,Math.min(31,y)))}
 $('applyRole').onclick=()=>{if(!s.current||!s.editor.dirty)return;const e=s.editor;if(e.mode==='base'&&!replacementAllowed(e.material))return;const png=b64();perform(async()=>{const d=copy(s.current.document);if(e.mode==='base')replaceBase(d,e.material,png);else d.roles[e.pair]=[...d.roles[e.pair].filter(r=>r.mask!==e.mask),{mask:e.mask,png}];accept(await req('preview',{document:d}))},'Mənbə redaktəsi seam yoxlamasından keçdi; bütün uyğun xanalar yeniləndi.')}
 $('cancelRole').onclick=()=>loadEditor().catch(e=>status(e.message,'error'))
 $('resetRole').onclick=()=>{if(!editorLeave())return;const e=s.editor;perform(async()=>{const d=copy(s.current.document);d.roles[e.pair]=d.roles[e.pair].filter(r=>r.mask!==e.mask);accept(await req('preview',{document:d}))},'Avtomatik rol bərpa edildi.')}
