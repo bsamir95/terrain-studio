@@ -4,8 +4,8 @@ import {createHash} from 'node:crypto'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {enginePath,lock} from './engine.mjs'
-const SIZE=32,MAX=24,SCHEMA='terrain-studio.atlas.v1'
-const MATERIALS=['grass','soil','water'],PAIRS=['soil','water'],CODE={grass:'g',soil:'s',water:'w'}
+import {V1,V2,MATERIALS,CODE,graphFor,waterComponents,soilBedCells,pairMask,cellPair,replaceWaterPerimeter} from './material-registry.mjs'
+const SIZE=32,MAX=24
 const assert=(v,m)=>{if(!v)throw Error(m)}
 const digest=b=>createHash('sha256').update(b).digest('hex')
 const pngString=p=>typeof p==='string'&&p.length>32&&p.length<=16000&&/^[A-Za-z0-9+/]+={0,2}$/.test(p)
@@ -18,7 +18,7 @@ export async function openAtlasWorkspace(engine){
  const native=(s,label)=>{assert(pngString(s),label+': PNG size/encoding');const t=decodeAuthoredPng(s,SIZE,SIZE,label).source;for(let i=3;i<t.data.length;i+=4)assert(t.data[i]===255,label+': opaque PNG required');return t}
  const palette=t=>{const out=new Set();for(let i=0;i<t.data.length;i+=4)out.add('#'+t.data.subarray(i,i+3).toString('hex'));return [...out].sort()}
  function normalized(d){
-  assert(d&&typeof d==='object'&&!Array.isArray(d)&&d.schema===SCHEMA&&d.engine===lock.commit,'Atlas document or engine version is incompatible')
+  assert(d&&typeof d==='object'&&!Array.isArray(d)&&[V1,V2].includes(d.schema)&&d.engine===lock.commit,'Atlas document or engine version is incompatible')
   assert(typeof d.title==='string'&&d.title.length>=1&&d.title.length<=64,'Name must contain 1–64 characters')
   assert(Number.isInteger(d.seed)&&d.seed>=0&&d.seed<=2147483647,'Invalid seed')
   assert(Number.isInteger(d.strength)&&d.strength>=1&&d.strength<=3,'Boundary strength must be 1–3')
@@ -30,20 +30,21 @@ export async function openAtlasWorkspace(engine){
    for(const p of [item.base,...item.alternates])for(const c of palette(native(p,m)))allColors.add(c)
    materials[m]={base:item.base,alternates:[...item.alternates]}
   }
-  for(const pair of PAIRS){
+  for(const pair of Object.keys(graphFor(d.schema))){
    const entries=d.roles?.[pair]??[];assert(Array.isArray(entries)&&entries.length<=47,pair+': max 47 role overrides');const seen=new Set()
    roles[pair]=entries.map(e=>{assert(e&&blob.masks.includes(e.mask)&&!seen.has(e.mask),'Unknown or duplicate role mask');seen.add(e.mask);for(const c of palette(native(e.png,'Role '+e.mask)))allColors.add(c);return {mask:e.mask,png:e.png}}).sort((a,b)=>a.mask-b.mask)
   }
   assert(allColors.size<=64,'Shared material palette exceeds 64 colors')
-  for(let y=0;y<d.grid.length;y++)for(let x=0;x<d.grid[0].length;x++)if(d.grid[y][x]==='s')for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)assert(d.grid[y+dy]?.[x+dx]!=='w','Soil and water require one grass buffer cell (including corners)')
-  return {schema:SCHEMA,engine:lock.commit,title:d.title,seed:d.seed,strength:d.strength,repairEdges:d.repairEdges,contacts:d.contacts,grid:[...d.grid],materials,roles}
+  if(d.schema===V1){for(let y=0;y<d.grid.length;y++)for(let x=0;x<d.grid[0].length;x++)if(d.grid[y][x]==='s')for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)assert(d.grid[y+dy]?.[x+dx]!=='w','Soil and water require one grass buffer cell (including corners)')}else waterComponents(d.grid)
+  return {schema:d.schema,engine:lock.commit,title:d.title,seed:d.seed,strength:d.strength,repairEdges:d.repairEdges,contacts:d.contacts,grid:[...d.grid],materials,roles}
  }
  const lum=c=>{const [r,g,b]=color(c);return .2126*r+.7152*g+.0722*b}
  async function atlasFor(d,pair){
-  const key=digest(JSON.stringify([pair,d.materials.grass,d.materials[pair],d.roles[pair],d.seed,d.strength,d.repairEdges,d.contacts]))
+  const {foreground,background}=graphFor(d.schema)[pair]
+  const key=digest(JSON.stringify([pair,d.materials[background],d.materials[foreground],d.roles[pair],d.seed,d.strength,d.repairEdges,d.contacts]))
   if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);return v}
-  const fg=d.materials[pair],bg=d.materials.grass,inks=palette(native(fg.base,pair)).sort((a,b)=>lum(a)-lum(b)),boundary={mode:'organic',strength:d.strength,seed:d.seed}
-  if(d.contacts)boundary.contactProfile={light:'nw',density:'sparse',foreground:{color:pair==='water'?inks.at(-1):inks[0],facing:pair==='water'?'light':'shadow'}}
+  const fg=d.materials[foreground],bg=d.materials[background],inks=palette(native(fg.base,foreground)).sort((a,b)=>lum(a)-lum(b)),boundary={mode:'organic',strength:d.strength,seed:d.seed}
+  if(d.contacts)boundary.contactProfile={light:'nw',density:'sparse',foreground:{color:foreground==='water'?inks.at(-1):inks[0],facing:foreground==='water'?'light':'shadow'}}
   const baseTiles={foregroundPng:fg.base,backgroundPng:bg.base,foregroundVariantPngs:fg.alternates,backgroundVariantPngs:bg.alternates,variants:true,repairEdges:d.repairEdges,boundary}
   if(fg.alternates.length+bg.alternates.length)baseTiles.distribution='quiet'
   let a=await engine.tileset({baseTiles,grid:['0000','0110','0110','0000']})
@@ -69,18 +70,20 @@ export async function openAtlasWorkspace(engine){
   return {checked,mismatches}
  }
  async function preview(document){
-  const d=normalized(document),w=d.grid[0].length,h=d.grid.length,maps={},atlases={}
-  for(const pair of PAIRS){const a=await atlasFor(d,pair),grid=d.grid.map(row=>[...row].map(c=>c===CODE[pair]?'1':'0').join(''))
+  const d=normalized(document),w=d.grid[0].length,h=d.grid.length,maps={},atlases={},pairs=Object.keys(graphFor(d.schema))
+  const bodies=d.schema===V2?waterComponents(d.grid):[],soilWet=soilBedCells(bodies,w)
+  for(const pair of pairs){const a=await atlasFor(d,pair),grid=pairMask(d.grid,pair,soilWet)
    maps[pair]=renderMap(grid,a.atlas,a.info,a.info.profile)
-   const roleCounts={},roleVariantCounts={};for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(grid[y][x]==='1'){const id=blob.lookup[maskAt(grid,x,y,false)],mask=blob.masks[id],count=1+(a.info.authored.variants??[]).filter(v=>v.mask===mask).length,variant=count>1?authoredTerrainChoice(a.info,id,x,y,count):0,target=variant?roleVariantCounts:roleCounts;target[mask]=(target[mask]??0)+1}
+   const roleCounts={},roleVariantCounts={};for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(grid[y][x]==='1'&&cellPair(d.grid,x,y,soilWet)===pair){const id=blob.lookup[maskAt(grid,x,y,false)],mask=blob.masks[id],count=1+(a.info.authored.variants??[]).filter(v=>v.mask===mask).length,variant=count>1?authoredTerrainChoice(a.info,id,x,y,count):0,target=variant?roleVariantCounts:roleCounts;target[mask]=(target[mask]??0)+1}
    atlases[pair]={sourceData:a.source,...a.meta,roleCounts,roleVariantCounts}
   }
   const image=bitmap(w*SIZE,h*SIZE)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tile=region(maps[d.grid[y][x]==='w'?'water':'soil'],x*SIZE,y*SIZE,SIZE,SIZE);blit(image,tile,x*SIZE,y*SIZE)}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tile=region(maps[cellPair(d.grid,x,y,soilWet)],x*SIZE,y*SIZE,SIZE,SIZE);blit(image,tile,x*SIZE,y*SIZE)}
   const joins=seams(image,w,h);assert(joins.mismatches===0,'Composite map contains '+joins.mismatches+' unsatisfied joins')
-  for(const pair of PAIRS)assert(atlases[pair].masks.length===47,'Missing canonical Blob47 role')
+  for(const pair of pairs)assert(atlases[pair].masks.length===47,'Missing canonical Blob47 role')
   const bytes=png(image)
-  return {document:d,data:bytes.toString('base64'),fingerprint:digest(bytes),width:image.w,height:image.h,atlases,validation:{status:'Passed',mapJoins:joins,canonicalRoles:94,sourcePairs:atlases.soil.validation.pairsChecked+atlases.water.validation.pairsChecked,sourceSeams:atlases.soil.validation.seams+atlases.water.validation.seams}}
+  return {document:d,data:bytes.toString('base64'),fingerprint:digest(bytes),width:image.w,height:image.h,atlases,...(d.schema===V2?{waterBodies:bodies.map(b=>({id:b.id,substrate:b.substrate,wetCells:b.cells.length,perimeterCells:b.perimeter.length}))}:{}),validation:{status:'Passed',mapJoins:joins,canonicalRoles:47*pairs.length,sourcePairs:pairs.reduce((n,p)=>n+atlases[p].validation.pairsChecked,0),sourceSeams:pairs.reduce((n,p)=>n+atlases[p].validation.seams,0)}}
+
  }
  // Only a logical brush; actual raster and neighbor roles are produced by SpriteForge.
  async function stroke(document,input){
@@ -110,7 +113,8 @@ export async function openAtlasWorkspace(engine){
   for(let x=1;x<=9;x++){const cy=3+Math.round(Math.sin(x*.7));for(let y=cy;y<=cy+1;y++)grid[y][x]='s'}
   for(let y=6;y<=10;y++)for(let x=12;x<=16;x++)if((x-14)**2+(y-8)**2<7)grid[y][x]='w'
   const materials=Object.fromEntries(MATERIALS.map(m=>[m,{base:fixture(m),alternates:[fixture(m,1)]}]))
-  return preview({schema:SCHEMA,engine:lock.commit,title:'Nümunə material xəritəsi',seed:81,strength:2,repairEdges:false,contacts:true,grid:grid.map(r=>r.join('')),materials,roles:{soil:[],water:[]}})
+  return preview({schema:V1,engine:lock.commit,title:'Nümunə material xəritəsi',seed:81,strength:2,repairEdges:false,contacts:true,grid:grid.map(r=>r.join('')),materials,roles:{soil:[],water:[]}})
  }
- return {preview,stroke,example}
+ async function bank(document,input){const d=normalized(document);assert(d.schema===V2,'Enable soil-bank mode first');assert(input&&typeof input==='object','Invalid bank operation');return preview({...d,grid:replaceWaterPerimeter(d.grid,input.x,input.y,input.substrate)})}
+ return {preview,stroke,example,bank}
 }

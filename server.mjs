@@ -26,6 +26,7 @@ export async function startServer(port=4174){
    else if(path==='/api/stroke')result=await engine.stroke(o.recipe,o.stroke,o.mode)
    else if(path==='/api/atlas/preview')result=await atlas.preview(o.document)
    else if(path==='/api/atlas/stroke')result=await atlas.stroke(o.document,o.stroke)
+   else if(path==='/api/atlas/bank')result=await atlas.bank(o.document,o.bank)
    else return send(res,404,{error:'Not found'})
    return send(res,200,result)}
   return send(res,404,{error:'Not found'})
