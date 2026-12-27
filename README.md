@@ -250,3 +250,38 @@ No arbitrary tilemap, layered art, or native engine integration claim.
 ```sh
 node scripts/check-organic-world-browser.mjs
 ```
+
+## World · runtime and routing export
+
+The World toolbar now exposes **ZIP** export, using the pinned core's
+existing `terrain.world.export` and `terrain.world.engine_export`.
+Select a target and download the currently accepted render. Export does
+not mark the editable project saved, alter its pixels or apply a pending
+draft. Keep the separate editable source JSON as well.
+
+- **Xəritə + keçid maskası**: projected `world.png`, world-pixel
+  `routing-mask.png`, canonical recipe and metadata in `world.json`.
+  The routing mask uses world coordinates (not padded image coordinates);
+  elevation links separately enforce cliffs.
+- **Godot / Phaser · sınaq**: standalone graph-step examples, PNG,
+  routing mask and runtime graph. Godot opens the supplied
+  `project.godot`; Phaser needs a local static HTTP server opened at
+  the exported folder. Arrow keys move along graph anchors; B enters an
+  available bridge route. This is not unrestricted free movement,
+  a full game, or generic collision-shape generation.
+- **Tiled · raster + yollar**: `world.tmj` has an image layer and
+  route-object group; this is not a native editable tilemap.
+
+Actual browser downloads tested on an edited mixed terrain. The four
+rendered PNGs match the visible PNG bytes exactly; all routing masks
+match the same world routing output. All three engine bundles have matching
+graph metadata. Actual Godot 4.8 headless and Phaser 4 Canvas runtimes
+each verified 806 legal graph steps, 123 blocked edges, one ramp link,
+308 connected bridge steps, one blocked pixel and four bridge approach/exit
+steps. Tiled file structure was validated; Tiled application runtime
+was not tested. Exports retain core licensing for bundled runtime code.
+
+```sh
+# Requires actual Godot binary; CHROMIUM_EXECUTABLE may point to Chromium.
+node scripts/check-world-export-browser.mjs
+```
