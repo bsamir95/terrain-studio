@@ -5,3 +5,6 @@
 
 /* Fit all logical plan pixels in the viewport; centered overflow must not hide map edges. */
 .viewport:has(.plan-inner){container-type:size;align-items:safe center;justify-content:safe center}.plan-inner{width:min(100%,calc((100cqh - 24px)*var(--plan-aspect,1)))}
+
+/* Small screens use a natural-height plan and page scrolling. */
+@media(max-width:700px){.viewport:has(.plan-inner){container-type:inline-size}.plan-inner{width:100%}}
