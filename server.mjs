@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {openEngine,lock,blankRecipe} from './engine.mjs'
 import {openAtlasWorkspace} from './native-atlas.mjs'
 const here=dirname(fileURLToPath(import.meta.url))
-const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/atlas':['atlas.html','text/html; charset=utf-8'],'/atlas.js':['atlas.js','text/javascript; charset=utf-8'],'/atlas.css':['atlas.css','text/css; charset=utf-8'],'/curve-controls.js':['curve-controls.js','text/javascript; charset=utf-8']}
+const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/atlas':['atlas.html','text/html; charset=utf-8'],'/atlas.js':['atlas.js','text/javascript; charset=utf-8'],'/atlas.css':['atlas.css','text/css; charset=utf-8'],'/curve-controls.js':['curve-controls.js','text/javascript; charset=utf-8'],'/document-mode.js':['document-mode.js','text/javascript; charset=utf-8']}
 function send(res,status,value,type='application/json; charset=utf-8'){
  const json=type.startsWith('application/json'),body=json?Buffer.from(JSON.stringify(value)):value,headers={'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"}
  const gzipOk=(res.req.headers['accept-encoding']??'').split(',').some(v=>{const [name,...params]=v.trim().split(';');return name.trim()==='gzip'&&!params.some(p=>/^\s*q\s*=\s*0(?:\.0*)?\s*$/.test(p))})

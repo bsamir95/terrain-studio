@@ -379,3 +379,27 @@ claim.
 node scripts/benchmark-atlas-capacity.mjs /path/to/v2-source.json
 node scripts/check-atlas-capacity-browser.mjs /path/to/v2-source.json
 ```
+
+## Mode and error visibility
+
+The header distinguishes **World · relyef** (continuous paths, water and
+projected raster) from **Material Atlas · tilemap** (native 32px brush,
+validated role sources and tilemap export). Importing the other workspace's
+JSON or a placement/export manifest gives a direct explanation of the
+correct workspace/source file, without replacing the current accepted map.
+Atlas status is one sticky, visible strip above the workspace. Seam,
+texture size, palette, soil/grass-buffer, soil-bank edge and mixed-shore
+errors give actionable Azerbaijani guidance; the original diagnostic is
+retained in the status title for debugging. Success and busy state share
+the same strip, not a stream of transient notifications.
+
+Actual desktop 1440 and emulated touch 390 tests verified wrong-mode
+JSON rejection, unchanged accepted PNG, actual grass-buffer and invalid
+PNG edge rejection, sticky status visibility while scrolling the long
+mobile workspace and no horizontal overflow. For large maps the new-map
+dialog explicitly distinguishes routine 4–48 cells vs the 64-cell tested
+bounded performance limit.
+
+```sh
+node scripts/check-mode-status-browser.mjs
+```

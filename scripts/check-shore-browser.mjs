@@ -18,7 +18,7 @@ try{
  if(companion){await p.locator('#openFile').setInputFiles(resolve(companion));await p.waitForFunction(()=>document.querySelector('#mapTitle').textContent.includes('Rural Craft'));await idle(p);lake=[7,12];shore=[7,9]}
  const v1=await hash(p);await p.locator('#shoreUpgrade').click();await idle(p);assert.equal(await hash(p),v1);assert.equal(await p.locator('#rolesCount').innerText(),'141')
  let beforeBank=v1
- if(companion){await p.locator('#bankSoil').click();await cell(p,...lake).click();await idle(p);assert.equal(await hash(p),v1);assert.match(await p.locator('#status').innerText(),/touches the map edge/);await p.locator('.material-card[data-material=grass] [data-action=paint]').click();await cell(p,8,15).click();await idle(p);beforeBank=await hash(p);assert.notEqual(beforeBank,v1)}
+ if(companion){await p.locator('#bankSoil').click();await cell(p,...lake).click();await idle(p);assert.equal(await hash(p),v1);assert.match(await p.locator('#status').innerText(),/xəritənin kənarına toxunmamalıdır/);await p.locator('.material-card[data-material=grass] [data-action=paint]').click();await cell(p,8,15).click();await idle(p);beforeBank=await hash(p);assert.notEqual(beforeBank,v1)}
  await p.locator('#bankSoil').click();await cell(p,...lake).click();await idle(p)
  const converted=await hash(p);assert.notEqual(converted,beforeBank);assert.match(await p.locator('#bodyInfo').innerText(),/1 torpaq sahili/)
  assert.match(await p.locator('#seams').innerText(),/\/ 0$/);assert.match(await p.locator('#pairCount').innerText(),/\/ 0$/)
@@ -27,7 +27,7 @@ try{
  // Atomic mixed-ring rejection via actual UI. Find a canonical dry perimeter
  // cell because the companion shape differs from the demo and verify rejection.
  const perimeter=await p.evaluate(()=>{const cells=[...document.querySelectorAll('.map-cell')],lookup=new Map(cells.map(c=>[c.dataset.x+','+c.dataset.y,c.dataset.material]));return cells.filter(c=>c.dataset.material==='soil').map(c=>[+c.dataset.x,+c.dataset.y]).find(([x,y])=>[-1,0,1].some(dx=>[-1,0,1].some(dy=>lookup.get((x+dx)+','+(y+dy))==='water')))})
- assert.ok(perimeter);await p.locator('.material-card[data-material=grass] [data-action=paint]').click();await cell(p,...perimeter).click();await idle(p);assert.equal(await hash(p),converted);assert.match(await p.locator('#status').innerText(),/Mixed water perimeter/)
+ assert.ok(perimeter);await p.locator('.material-card[data-material=grass] [data-action=paint]').click();await cell(p,...perimeter).click();await idle(p);assert.equal(await hash(p),converted);assert.match(await p.locator('#status').innerText(),/bütün sahili eyni material/)
  await p.locator('#gridToggle').uncheck();await p.locator('#zoom').selectOption('1');await p.locator('#mapViewport').evaluate(e=>{e.scrollTop=0;e.scrollLeft=0})
  const data=await p.locator('#mapImage').getAttribute('src')
  const [pd]=await Promise.all([p.waitForEvent('download'),p.locator('#exportPNG').click()]);const pp=join(art,'soil-bed-native-map.png');await pd.saveAs(pp);assert.deepEqual(await readFile(pp),Buffer.from(data.split(',')[1],'base64'))

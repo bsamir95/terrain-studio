@@ -31,7 +31,7 @@ try{
  for(let x=1;x<=5;x++)assert.equal(await cell(p,x,0).getAttribute('data-material'),'soil')
  const painted=await fp(p);assert.notEqual(painted,importedHash);await p.locator('#undo').click();assert.equal(await fp(p),importedHash);await p.locator('#redo').click();assert.equal(await fp(p),painted)
  await material(p,'water','paint').click();await cell(p,15,0).focus();await p.keyboard.press('Enter');await idle(p);assert.equal(await cell(p,15,0).getAttribute('data-material'),'water')
- const beforeBad=await fp(p);await material(p,'soil','paint').click();await cell(p,14,0).click();await idle(p);assert.equal(await fp(p),beforeBad);assert.match(await p.locator('#status').innerText(),/grass buffer/)
+ const beforeBad=await fp(p);await material(p,'soil','paint').click();await cell(p,14,0).click();await idle(p);assert.equal(await fp(p),beforeBad);assert.match(await p.locator('#status').innerText(),/bir xana ot/)
  // Actual pencil editing of canonical role; mask 38 is an occupied non-variant role in sample path.
  await p.locator('#roleGrid button[data-mask="38"]').click();await p.waitForFunction(()=>document.querySelector('#roleMask').textContent==='MASK 38')
  assert.match(await p.locator('#roleOccurrences').innerText(),/^[1-9]/)
@@ -39,7 +39,7 @@ try{
  const ink=old==='775638'?'#bea276':'#775638';await p.locator('#ink').fill(ink);await p.mouse.click(c.x+16.5*c.width/32,c.y+16.5*c.height/32);await p.locator('#applyRole').click();await idle(p);assert.match(await p.locator('#status').innerText(),/seam yoxlamasından/);const paintedRole=await fp(p);assert.notEqual(paintedRole,beforeBad)
  // Replace role PNG as a draft, validate and keep existing snapshot on border mismatch.
  const goodRole=await p.locator('#pixelEditor').evaluate(c=>c.toDataURL('image/png').split(',')[1])
- const invalid=decode(Buffer.from(goodRole,'base64'));set(invalid,0,0,color('#bea276'));await chooseFile(p,p.locator('#replaceRole'),'bad-role.png',png(invalid));await status(p,'qaralaması hazırdır');await p.locator('#applyRole').click();await idle(p);assert.equal(await fp(p),paintedRole);assert.match(await p.locator('#status').innerText(),/seam/i);await p.locator('#cancelRole').click()
+ const invalid=decode(Buffer.from(goodRole,'base64'));set(invalid,0,0,color('#bea276'));await chooseFile(p,p.locator('#replaceRole'),'bad-role.png',png(invalid));await status(p,'qaralaması hazırdır');await p.locator('#applyRole').click();await idle(p);assert.equal(await fp(p),paintedRole);assert.match(await p.locator('#status').innerText(),/kənar\/künc|Kənar təmiri/i);await p.locator('#cancelRole').click()
  // Accepted replacement PNG changes an interior point, independent of pencil action.
  const valid=decode(Buffer.from(goodRole,'base64'));set(valid,15,15,color('#bea276'));await chooseFile(p,p.locator('#replaceRole'),'good-role.png',png(valid));await status(p,'qaralaması hazırdır');await p.locator('#applyRole').click();await idle(p);assert.match(await p.locator('#status').innerText(),/seam yoxlamasından/)
  await p.locator('#seed').fill('219');await p.locator('#settingsApply').click();await idle(p);const seeded=await fp(p);assert.notEqual(seeded,paintedRole)
