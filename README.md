@@ -323,3 +323,12 @@ usable as tilemap rather than World raster graph data.
 ```sh
 node scripts/check-native-tilemap-browser.mjs /path/to/v2-editable.json
 ```
+
+Focused mobile verification: `node scripts/check-world-mobile-touch.mjs`.
+Five independent 390×844 Chromium emulated touch contexts each collected
+four freehand native points and committed via actual CDP touch on Apply.
+Target visibility was checked after scrolling settled; trusted
+pointerdown/up, touchstart/end, click and exactly one render request were
+recorded on all five. Earlier mixed/emulated gesture sequencing sometimes
+suppressed the click; no application defect was reproduced in the bounded
+consistent trial. Physical Android/iOS hardware remains untested.
