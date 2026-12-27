@@ -332,3 +332,50 @@ pointerdown/up, touchstart/end, click and exactly one render request were
 recorded on all five. Earlier mixed/emulated gesture sequencing sometimes
 suppressed the click; no application defect was reproduced in the bounded
 consistent trial. Physical Android/iOS hardware remains untested.
+
+## Material Atlas · bounded larger native maps
+
+The Atlas workspace supports 4–64 cells per axis (up to 2048×2048 native
+pixels). This expands the adapter only; the World relief workspace remains
+4–24 cells/axis. No chunk-streaming or infinite maps are claimed. For
+routine editing 48×48 or smaller is recommended; 64×64 is a tested bounded
+maximum with visibly slower strokes. Fit gives an overview; choose native
+1×/2× and **Sürüşdür** (hand/pan) to edit otherwise hidden areas.
+
+The existing pinned core `renderMap` accepts a shared target and selected
+cell indices. The adapter now renders each disjoint pair's cells directly
+into one actual composite instead of allocating and blitting two or three
+complete intermediate rasters. Pair atlas cache and deterministic
+source/seed/mask/variant semantics remain unchanged. The rendered PNG bytes
+for earlier documents are preserved. Large HTTP JSON responses support gzip
+transport (not a different PNG format). Existing map, material and role
+DOM controls are retained for warm map-only strokes. Large history entries
+store editable recipes plus exact fingerprints instead of holding 20 large
+rendered PNGs; undo/redo rerenders and rejects a mismatch atomically.
+
+Benchmark with original Q42 V2 custom material source, eight warm strokes
+per size on this cloud machine (not a hardware performance guarantee):
+
+| Size | Previous p50 / p95 (ms, cap-only comparison) | Shared-target p50 / p95 |
+| --- | --- | --- |
+| 24 | 258 / 402 | 206 / 375 |
+| 48 | 697 / 1262 | 332 / 549 |
+| 64 | 1770 / 2339 | 328 / 879 |
+
+Before transport compression, 64-cell preview JSON was about 6.94 MB;
+actual browser compressed stroke transfers median 364 KB, max 399 KB.
+Actual 1440 Chromium 64×64 V2 custom input: 40 mouse strokes across
+the former 24/32 boundary, 4096 retained native cells, p50 1.806s and p95
+2.252s for full interaction including 12 mouse events, server process
+RSS at most 360 MB during stroke trials and 430 MB peak overall (browser
+memory not included). Native desktop Pan 555/287px and actual CDP
+mobile Pan 222px preserved pixels; 8064/0 seam joins; compact undo/redo
+exact; 2048² PNG, complete source JSON and Tiled TMJ/TSJ 4096-cell exact
+RGBA reconstruction and reopening. Existing World and native Atlas
+tests continue to pass; no physical mobile hardware or chunk performance
+claim.
+
+```sh
+node scripts/benchmark-atlas-capacity.mjs /path/to/v2-source.json
+node scripts/check-atlas-capacity-browser.mjs /path/to/v2-source.json
+```
