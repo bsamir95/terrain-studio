@@ -47,7 +47,7 @@ function loadExisting(value){
 }
 function controls(){
  for(const id of ['newMap','exampleMap','openMap'])$(id).disabled=s.busy
- for(const id of ['saveMap','exportPNG'])$(id).disabled=s.busy||!s.current||s.draftDirty
+ for(const id of ['saveMap','exportPNG','exportZIP','exportTarget'])$(id).disabled=s.busy||!s.current||s.draftDirty
  $('undo').disabled=s.busy||!s.past.length;$('redo').disabled=s.busy||!s.future.length;$('plan').setAttribute('aria-busy',String(s.busy))
  const feat=featureTools.has(s.tool),ramp=['ramp','remove-ramp'].includes(s.tool)
  for(const b of document.querySelectorAll('[data-tool]')){const active=b.dataset.tool===s.tool;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));b.disabled=s.busy}
@@ -127,6 +127,7 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 function safeName(){return s.title.replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,64)||'terrain'}
 $('saveMap').onclick=()=>{download(new Blob([JSON.stringify({schema:'terrain-studio.map.v1',engine:s.engine,title:s.title,recipe:s.current.recipe},null,2)+'\n'],{type:'application/json'}),safeName()+'.json');s.saved=JSON.stringify(s.current.recipe);$('mapTitle').textContent=s.title;status('Redaktə olunan resept endirməyə verildi.')}
 $('exportPNG').onclick=()=>{const bytes=Uint8Array.from(atob(s.current.data),c=>c.charCodeAt(0));download(new Blob([bytes],{type:'image/png'}),safeName()+'.png');status('Native PNG endirməyə verildi.')}
+$('exportZIP').onclick=()=>{if(s.busy||s.draftDirty||!s.current)return;const target=$('exportTarget').value;perform(async()=>{const out=await req('world/export',{recipe:s.current.recipe,target});const bytes=Uint8Array.from(atob(out.data),c=>c.charCodeAt(0));download(new Blob([bytes],{type:'application/zip'}),safeName()+'-'+target+'.zip')},'Yoxlanmış ZIP endirməyə verildi. Mənbə JSON ayrıca saxlanılır.')}
 $('openMap').onclick=()=>{if(canLeave())$('importFile').click()}
 $('importFile').onchange=()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f)return;perform(async()=>{if(f.size>200000)throw Error('Fayl 200 KB-dan böyükdür.');const d=JSON.parse(await f.text());if(d.schema&&d.schema!=='terrain-studio.map.v1')throw Error('Naməlum format.');if(d.schema&&d.engine!==s.engine)throw Error('Mühərrik versiyası uyğun deyil.');reset(await req('render',{recipe:d.schema?d.recipe:d}),typeof d.title==='string'?d.title.slice(0,64):f.name.replace(/\.json$/i,'').slice(0,64))},'Xəritə resepti açıldı, mühərrik yenidən hesabladı.')}
 $('newMap').onclick=()=>{if(canLeave())$('newDialog').showModal()};$('closeDialog').onclick=()=>$('newDialog').close()

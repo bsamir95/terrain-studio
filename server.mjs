@@ -23,6 +23,7 @@ export async function startServer(port=4174){
   if(req.method==='POST'){const o=await body(req,path.startsWith('/api/atlas/')?1000000:200000);let result
    if(path==='/api/new')result=await engine.render(blankRecipe(o.width,o.height,o.seed))
    else if(path==='/api/render')result=await engine.render(o.recipe)
+   else if(path==='/api/world/export')result=await engine.exportWorld(o.recipe,o.target)
    else if(path==='/api/stroke')result=await engine.stroke(o.recipe,o.stroke,o.mode)
    else if(path==='/api/atlas/preview')result=await atlas.preview(o.document)
    else if(path==='/api/atlas/stroke')result=await atlas.stroke(o.document,o.stroke)

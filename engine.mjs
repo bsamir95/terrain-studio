@@ -13,6 +13,7 @@ export async function openEngine(){
  const {studio}=await import(pathToFileURL(join(enginePath,'sdk.js')).href),app=studio({database:':memory:'})
  return {async example(){return (await app.call('terrain.world.example')).result.recipe},
  async render(recipe){return (await app.call('terrain.world.preview',{recipe})).result},
+ async exportWorld(recipe,target){if(!['world','godot','phaser','tiled'].includes(target))throw Error('Unknown export target');return (await app.call(target==='world'?'terrain.world.export':'terrain.world.engine_export',target==='world'?{recipe}:{recipe,target})).result},
  async tileset(args){return (await app.call('tileset.preview',args)).result},
  async stroke(recipe,stroke,mode){if(!['height','material'].includes(mode))throw Error('Unknown brush mode');return (await app.call(mode==='height'?'terrain.world.stroke':'terrain.world.material_stroke',{recipe,stroke})).result},
  close(){app.close()}}
