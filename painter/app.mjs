@@ -1,4 +1,4 @@
-import {TILE,MATERIALS,makeResolver,blank,clone,starter,buildCells,paint,brushPoints,pointsBetween,importProject,serialize,cellColors} from './core.mjs';
+import {TILE,MATERIALS,makeResolver,blank,clone,starter,buildCells,paint,brushPoints,pointsBetween,importProject,serialize,cellColors,beginEraseTarget,eraseStampSegment} from './core.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('map'),ctx=canvas.getContext('2d',{alpha:false});
 const manifest=await fetch('./assets/terrain.json').then(r=>{if(!r.ok)throw Error('Atlas yüklənmədi');return r.json();});
@@ -57,8 +57,8 @@ function refreshSelection(){
 function setTool(t){tool=t;$('paint').classList.toggle('selected',t==='paint');$('erase').classList.toggle('selected',t==='erase');$('paint').setAttribute('aria-pressed',String(t==='paint'));$('erase').setAttribute('aria-pressed',String(t==='erase'));status();}
 function pushHistory(before){undoStack.push(before);if(undoStack.length>50)undoStack.shift();redoStack=[];dirty=true;}
 function restore(p){state=p;stampChoice=null;refreshImportList();refreshSelection();drawMap();status();}
-function undo(){if(!undoStack.length)return;redoStack.push(clone(state));restore(undoStack.pop());status('Son hərəkət geri alındı.');}
-function redo(){if(!redoStack.length)return;undoStack.push(clone(state));restore(redoStack.pop());status('Hərəkət bərpa edildi.');}
+function undo(){if(stroke||!undoStack.length)return;redoStack.push(clone(state));restore(undoStack.pop());status('Son hərəkət geri alındı.');}
+function redo(){if(stroke||!redoStack.length)return;undoStack.push(clone(state));restore(redoStack.pop());status('Hərəkət bərpa edildi.');}
 function pointer(e){
  const r=canvas.getBoundingClientRect(),px=Math.max(0,Math.min(canvas.width-.001,(e.clientX-r.left)*canvas.width/r.width)),py=Math.max(0,Math.min(canvas.height-.001,(e.clientY-r.top)*canvas.height/r.height));
  return {px,py,x:Math.round(px/TILE),y:Math.round(py/TILE)};
@@ -70,8 +70,8 @@ function showCursor(pos){
  const el=$('cursor');el.style.width=n*scale+'px';el.style.height=n*scale+'px';el.style.left=(center[0]-n/2)*scale+'px';el.style.top=(center[1]-n/2)*scale+'px';el.style.borderRadius=imp&&tool!=='erase'?'1px':'50%';el.style.display='block';
  $('coordinates').textContent=Math.min(state.w-1,Math.floor(pos.px/TILE))+', '+Math.min(state.h-1,Math.floor(pos.py/TILE));
 }
-function stampAt(px,py){
- const s=stampChoice,imp=state.imports.find(i=>i.id===s?.sheet);if(!imp)return false;
+function stampAt(px,py,choice){
+ const s=choice,imp=state.imports.find(i=>i.id===s?.sheet);if(!imp)return false;
  const x=Math.floor(px/imp.size)*imp.size,y=Math.floor(py/imp.size)*imp.size;
  if(x+imp.size>canvas.width||y+imp.size>canvas.height)return false;
  const old=state.stamps.findIndex(a=>a.x===x&&a.y===y&&a.sheet===s.sheet);
@@ -79,34 +79,29 @@ function stampAt(px,py){
  if(old>=0)state.stamps.splice(old,1);
  state.stamps.push({sheet:s.sheet,tile:s.tile,x,y});return true;
 }
-function eraseStamp(px,py){
- const i=state.stamps.findLastIndex(s=>{const a=state.imports.find(i=>i.id===s.sheet);return px>=s.x&&px<s.x+a.size&&py>=s.y&&py<s.y+a.size;});
- if(i<0)return false;state.stamps.splice(i,1);return true;
-}
 function strokeStep(pos){
  const last=stroke.last??pos;let redraw=false;
- if(stampChoice&&tool==='paint'){
-  const imp=state.imports.find(i=>i.id===stampChoice.sheet),steps=Math.max(1,Math.ceil(Math.hypot(pos.px-last.px,pos.py-last.py)/(imp.size/2)));
-  for(let k=0;k<=steps;k++)if(stampAt(last.px+(pos.px-last.px)*k/steps,last.py+(pos.py-last.py)*k/steps)){stroke.changed=true;redraw=true;}
+ if(stroke.mode==='stamp-paint'){
+  const imp=state.imports.find(i=>i.id===stroke.choice.sheet),steps=Math.max(1,Math.ceil(Math.hypot(pos.px-last.px,pos.py-last.py)/(imp.size/2)));
+  for(let k=0;k<=steps;k++)if(stampAt(last.px+(pos.px-last.px)*k/steps,last.py+(pos.py-last.py)*k/steps,stroke.choice)){stroke.changed=true;redraw=true;}
+ }else if(stroke.mode==='stamp-erase'){
+  // Lock to the layer that was hit on pointerdown. Empty space cannot fall back to terrain.
+  if(eraseStampSegment(state,last,pos)){stroke.changed=true;redraw=true;}
  }else{
-  // A stamp is erased first. Terrain under it remains unchanged.
-  if(tool==='erase'&&eraseStamp(pos.px,pos.py)){stroke.changed=true;redraw=true;}
-  else{
-   const points=pointsBetween([last.x,last.y],[pos.x,pos.y]),unique=new Map();
-   for(const [x,y] of points)for(const q of brushPoints(state,x,y,brushSize))unique.set(q.join(','),q);
-   const result=paint(state,[...unique.values()],tool==='erase'?'grass':material,engine);
-   if(result.changed){stroke.changed=true;drawTerrainUpdates(result.touched);}stroke.blocked+=result.blocked;
-  }
+  const points=pointsBetween([last.x,last.y],[pos.x,pos.y]),unique=new Map();
+  for(const [x,y] of points)for(const q of brushPoints(state,x,y,stroke.width))unique.set(q.join(','),q);
+  const result=paint(state,[...unique.values()],stroke.mode==='terrain-erase'?'grass':stroke.material,engine);
+  if(result.changed){stroke.changed=true;drawTerrainUpdates(result.touched);}stroke.blocked+=result.blocked;
  }
  stroke.last=pos;if(redraw)drawMap();
- if(stroke.blocked)status('Bu materialların hazır birləşməsi yoxdur. Arada ot saxla.',true);else status(tool==='erase'?'Sahə silinir…':'Çəkilir…');
+ if(stroke.blocked)status('Bu materialların hazır birləşməsi yoxdur. Arada ot saxla.',true);else status(stroke.mode==='stamp-erase'?'Tile silinir…':stroke.mode==='terrain-erase'?'Sahə silinir…':'Çəkilir…');
 }
 function finishStroke(e){
  if(!stroke||e&&e.pointerId!==stroke.pointerId)return;
  if(stroke.changed)pushHistory(stroke.before);
- const blocked=stroke.blocked;stroke=null;drawMap();status(blocked?'Uyğun olmayan keçid saxlanıldı. Arada ot saxla.':'',!!blocked);
+ const blocked=stroke.blocked;stroke=null;drawMap();status(blocked?'Uyğun olmayan keçid dəyişmədi. Arada ot saxla.':'',!!blocked);
 }
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0||stroke)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);stroke={before:clone(state),changed:false,blocked:0,pointerId:e.pointerId,last:null};const p=pointer(e);showCursor(p);strokeStep(p);});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0||stroke)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=pointer(e);const mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');stroke={before:clone(state),changed:false,blocked:0,pointerId:e.pointerId,last:null,mode,choice:stampChoice?{...stampChoice}:null,material,width:brushSize};showCursor(p);strokeStep(p);});
 canvas.addEventListener('pointermove',e=>{const p=pointer(e);showCursor(p);if(stroke&&stroke.pointerId===e.pointerId)strokeStep(p);});
 canvas.addEventListener('pointerup',finishStroke);canvas.addEventListener('pointercancel',finishStroke);canvas.addEventListener('lostpointercapture',finishStroke);
 canvas.addEventListener('pointerleave',()=>{if(!stroke)$('cursor').style.display='none';});

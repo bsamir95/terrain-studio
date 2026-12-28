@@ -10,7 +10,7 @@ Bu prototipdə bir kanvas və hazır 32×32 native tile atlasları var. Piksel g
 - Birbaşa material seç, fırçanın enini 1–5 təyin et, kanvasda bas və sürüşdür. Silgi, geri/irəli al, zoom və istəyə görə xana şəbəkəsi.
 - Aç/Saxla: logical material küncləri, seed və idxal edilmiş öz PNG tileset-ləri ilə round-trip layihə JSON-u.
 - PNG ixrac: native xəritə ölçüsü, zoom yalnız ekran üçündür.
-- Öz tilesetin: 8–128px ölçü, 2048×2048-dən böyük olmayan PNG; ölçü atlası tam bölməli, maksimum 256 tile/sheet. Maksimum 8 sheet. Seçilmiş tile native ölçüdə, şəffaflıqla, öz ölçüsünün şəbəkəsinə uyğun yerləşdirilir. Metadata olmadığı üçün əl ilə stamp edilir; avtomatik tile generasiyası deyil.
+- Öz tilesetin: 8–128px ölçü, 2048×2048-dən böyük olmayan PNG; ölçü atlası tam bölməli, maksimum 256 tile/sheet. Maksimum 8 sheet. Seçilmiş tile native ölçüdə, şəffaflıqla, öz ölçüsünün şəbəkəsinə uyğun yerləşdirilir. Silgi stamp üzərində başlayırsa, bütöv drag yalnız yerləşdirilmiş stamp-ları silir; altdakı zəmin toxunulmaz qalır. Silgi boş zəmin üzərində başlayırsa, həmin drag yalnız zəmini silir. Metadata olmadığı üçün əl ilə stamp edilir; avtomatik tile generasiyası deyil.
 - Başlanğıc Nümunə kənd — real atlaslardan çəkilmiş redaktə edilən material vəziyyəti. Yeni düyməsi boş xəritə yaradır.
 
 ## Dəst və məhdudiyyət
@@ -23,4 +23,4 @@ Qaya relyefi/rampa, fiziki işıqlandırma, təsdiqlənmiş oyun collision və b
 
 ## Test
 
-`npm run test:painter` — bütün 14 Corner16 dəsti, deterministic selection, starter, göl, sea halo, uyğun olmayan keçid, logical neighbor qoruması, 81 triad maskası və road–river əlaqəsi, 150 random stroke, JSON roundtrip. `npm run build:painter` — statik çıxış. Köhnə engine-in testləri ayrıca mövcuddur.
+`npm run test:painter` — bütün 14 Corner16 dəsti, deterministic selection, starter, göl, sea halo, uyğun olmayan keçid, logical neighbor qoruması, 81 triad maskası və road–river əlaqəsi, 150 random stroke, JSON roundtrip və stamp silgisində altdakı zəminin qorunması. `npm run build:painter` — statik çıxış. Köhnə engine-in testləri ayrıca mövcuddur.

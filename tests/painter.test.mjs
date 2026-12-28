@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {makeResolver,blank,starter,paint,brushPoints,buildCells,clone,serialize,importProject,physicalAt,cellColors,MATERIALS,pointsBetween} from '../painter/core.mjs';
+import {makeResolver,blank,starter,paint,brushPoints,buildCells,clone,serialize,importProject,physicalAt,cellColors,MATERIALS,pointsBetween,beginEraseTarget,eraseStampSegment} from '../painter/core.mjs';
 const manifest=JSON.parse(readFileSync(new URL('../painter/assets/terrain.json',import.meta.url)));
 const engine=makeResolver(manifest);
 test('All 14 prepared atlases: complete masks, deterministic ready IDs',()=>{
@@ -59,4 +59,17 @@ test('Project native roundtrip and imported sheet validation',()=>{
 test('Random strokes preserve legal cell mapping even at boundaries',()=>{
  const p=blank(24,20);let seed=871;const random=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
  for(let i=0;i<150;i++){const x=random(p.w+1),y=random(p.h+1),m=MATERIALS[random(MATERIALS.length)].id;paint(p,brushPoints(p,x,y,1+random(5)),m,engine);assert.doesNotThrow(()=>buildCells(p,engine));}
+});
+
+test('Stamp erase target is locked: empty continuation never modifies underlying soil',()=>{
+ const p=blank(16,16);paint(p,brushPoints(p,5,5,5),'soil',engine);
+ const before=p.vertices.slice();p.imports=[{id:'small',name:'a.png',size:16,width:32,height:16,url:'data:image/png;base64,AAAA'}];
+ p.stamps=[{sheet:'small',tile:0,x:160,y:160},{sheet:'small',tile:1,x:192,y:160}];
+ const mode=beginEraseTarget(p,163,163);assert.equal(mode,'stamp');
+ assert.equal(eraseStampSegment(p,{px:163,py:163},{px:174,py:174}),1);
+ // The hit-test now sees empty ground, but the current stroke continues in stamp mode.
+ assert.equal(beginEraseTarget(p,174,174),'terrain');
+ assert.equal(eraseStampSegment(p,{px:174,py:174},{px:205,py:163}),1);
+ assert.equal(eraseStampSegment(p,{px:205,py:163},{px:250,py:170}),0);
+ assert.deepEqual(p.vertices,before);assert.equal(p.stamps.length,0);buildCells(p,engine);
 });
