@@ -1,0 +1,5412 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "name": "sea-bank / animated",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 1152,
+  "columns": 16,
+  "margin": 0,
+  "spacing": 0,
+  "image": "sea-bank-animated.png",
+  "imagewidth": 512,
+  "imageheight": 2304,
+  "wangsets": [
+    {
+      "name": "sea-bank",
+      "type": "corner",
+      "tile": 0,
+      "colors": [
+        {
+          "name": "Sand",
+          "color": "#e5c89a",
+          "tile": 0,
+          "probability": 1
+        },
+        {
+          "name": "Shallow",
+          "color": "#5f7f80",
+          "tile": 15,
+          "probability": 1
+        }
+      ],
+      "wangtiles": [
+        {
+          "tileid": 0,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 1,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 2,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 3,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 4,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 5,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 6,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 7,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 8,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 9,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 10,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 11,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 12,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 13,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 14,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 15,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 16,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 17,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 18,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 19,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 20,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 21,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 22,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 23,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 24,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 25,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 26,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 27,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 28,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 29,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 30,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 31,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 32,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 33,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 34,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 35,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 36,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 37,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 38,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 39,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 40,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 41,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 42,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 43,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 44,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 45,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 46,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 47,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 48,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 49,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 50,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 51,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 52,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 53,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 54,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 55,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 56,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 57,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 58,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 59,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 60,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 61,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 62,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 63,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 64,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 65,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 66,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 67,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 68,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 69,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 70,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 71,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 72,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 73,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 74,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 75,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 76,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 77,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 78,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 79,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 80,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 81,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 82,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 83,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 84,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 85,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 86,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 87,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 88,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 89,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 90,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 91,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 92,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 93,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 94,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 95,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 96,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 97,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 98,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 99,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 100,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 101,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 102,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 103,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 104,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 105,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 106,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 107,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 108,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 109,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 110,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 111,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 112,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 113,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 114,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 115,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 116,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 117,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 118,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 119,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 120,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 121,
+          "wangid": [
+            0,
+            1,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 122,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 123,
+          "wangid": [
+            0,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 124,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 125,
+          "wangid": [
+            0,
+            1,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        },
+        {
+          "tileid": 126,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "tileid": 127,
+          "wangid": [
+            0,
+            2,
+            0,
+            2,
+            0,
+            2,
+            0,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "tiles": [
+    {
+      "id": 0,
+      "probability": 3
+    },
+    {
+      "id": 1,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 129,
+          "duration": 150
+        },
+        {
+          "tileid": 257,
+          "duration": 150
+        },
+        {
+          "tileid": 385,
+          "duration": 150
+        },
+        {
+          "tileid": 513,
+          "duration": 150
+        },
+        {
+          "tileid": 641,
+          "duration": 150
+        },
+        {
+          "tileid": 769,
+          "duration": 150
+        },
+        {
+          "tileid": 897,
+          "duration": 150
+        },
+        {
+          "tileid": 1025,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "probability": 3
+    },
+    {
+      "id": 3,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 131,
+          "duration": 150
+        },
+        {
+          "tileid": 259,
+          "duration": 150
+        },
+        {
+          "tileid": 387,
+          "duration": 150
+        },
+        {
+          "tileid": 515,
+          "duration": 150
+        },
+        {
+          "tileid": 643,
+          "duration": 150
+        },
+        {
+          "tileid": 771,
+          "duration": 150
+        },
+        {
+          "tileid": 899,
+          "duration": 150
+        },
+        {
+          "tileid": 1027,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "probability": 3
+    },
+    {
+      "id": 5,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 133,
+          "duration": 150
+        },
+        {
+          "tileid": 261,
+          "duration": 150
+        },
+        {
+          "tileid": 389,
+          "duration": 150
+        },
+        {
+          "tileid": 517,
+          "duration": 150
+        },
+        {
+          "tileid": 645,
+          "duration": 150
+        },
+        {
+          "tileid": 773,
+          "duration": 150
+        },
+        {
+          "tileid": 901,
+          "duration": 150
+        },
+        {
+          "tileid": 1029,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 134,
+          "duration": 150
+        },
+        {
+          "tileid": 262,
+          "duration": 150
+        },
+        {
+          "tileid": 390,
+          "duration": 150
+        },
+        {
+          "tileid": 518,
+          "duration": 150
+        },
+        {
+          "tileid": 646,
+          "duration": 150
+        },
+        {
+          "tileid": 774,
+          "duration": 150
+        },
+        {
+          "tileid": 902,
+          "duration": 150
+        },
+        {
+          "tileid": 1030,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 135,
+          "duration": 150
+        },
+        {
+          "tileid": 263,
+          "duration": 150
+        },
+        {
+          "tileid": 391,
+          "duration": 150
+        },
+        {
+          "tileid": 519,
+          "duration": 150
+        },
+        {
+          "tileid": 647,
+          "duration": 150
+        },
+        {
+          "tileid": 775,
+          "duration": 150
+        },
+        {
+          "tileid": 903,
+          "duration": 150
+        },
+        {
+          "tileid": 1031,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "probability": 3
+    },
+    {
+      "id": 9,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 137,
+          "duration": 150
+        },
+        {
+          "tileid": 265,
+          "duration": 150
+        },
+        {
+          "tileid": 393,
+          "duration": 150
+        },
+        {
+          "tileid": 521,
+          "duration": 150
+        },
+        {
+          "tileid": 649,
+          "duration": 150
+        },
+        {
+          "tileid": 777,
+          "duration": 150
+        },
+        {
+          "tileid": 905,
+          "duration": 150
+        },
+        {
+          "tileid": 1033,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 138,
+          "duration": 150
+        },
+        {
+          "tileid": 266,
+          "duration": 150
+        },
+        {
+          "tileid": 394,
+          "duration": 150
+        },
+        {
+          "tileid": 522,
+          "duration": 150
+        },
+        {
+          "tileid": 650,
+          "duration": 150
+        },
+        {
+          "tileid": 778,
+          "duration": 150
+        },
+        {
+          "tileid": 906,
+          "duration": 150
+        },
+        {
+          "tileid": 1034,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 139,
+          "duration": 150
+        },
+        {
+          "tileid": 267,
+          "duration": 150
+        },
+        {
+          "tileid": 395,
+          "duration": 150
+        },
+        {
+          "tileid": 523,
+          "duration": 150
+        },
+        {
+          "tileid": 651,
+          "duration": 150
+        },
+        {
+          "tileid": 779,
+          "duration": 150
+        },
+        {
+          "tileid": 907,
+          "duration": 150
+        },
+        {
+          "tileid": 1035,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 140,
+          "duration": 150
+        },
+        {
+          "tileid": 268,
+          "duration": 150
+        },
+        {
+          "tileid": 396,
+          "duration": 150
+        },
+        {
+          "tileid": 524,
+          "duration": 150
+        },
+        {
+          "tileid": 652,
+          "duration": 150
+        },
+        {
+          "tileid": 780,
+          "duration": 150
+        },
+        {
+          "tileid": 908,
+          "duration": 150
+        },
+        {
+          "tileid": 1036,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 141,
+          "duration": 150
+        },
+        {
+          "tileid": 269,
+          "duration": 150
+        },
+        {
+          "tileid": 397,
+          "duration": 150
+        },
+        {
+          "tileid": 525,
+          "duration": 150
+        },
+        {
+          "tileid": 653,
+          "duration": 150
+        },
+        {
+          "tileid": 781,
+          "duration": 150
+        },
+        {
+          "tileid": 909,
+          "duration": 150
+        },
+        {
+          "tileid": 1037,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 142,
+          "duration": 150
+        },
+        {
+          "tileid": 270,
+          "duration": 150
+        },
+        {
+          "tileid": 398,
+          "duration": 150
+        },
+        {
+          "tileid": 526,
+          "duration": 150
+        },
+        {
+          "tileid": 654,
+          "duration": 150
+        },
+        {
+          "tileid": 782,
+          "duration": 150
+        },
+        {
+          "tileid": 910,
+          "duration": 150
+        },
+        {
+          "tileid": 1038,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "probability": 3
+    },
+    {
+      "id": 16,
+      "probability": 3
+    },
+    {
+      "id": 17,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 145,
+          "duration": 150
+        },
+        {
+          "tileid": 273,
+          "duration": 150
+        },
+        {
+          "tileid": 401,
+          "duration": 150
+        },
+        {
+          "tileid": 529,
+          "duration": 150
+        },
+        {
+          "tileid": 657,
+          "duration": 150
+        },
+        {
+          "tileid": 785,
+          "duration": 150
+        },
+        {
+          "tileid": 913,
+          "duration": 150
+        },
+        {
+          "tileid": 1041,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 146,
+          "duration": 150
+        },
+        {
+          "tileid": 274,
+          "duration": 150
+        },
+        {
+          "tileid": 402,
+          "duration": 150
+        },
+        {
+          "tileid": 530,
+          "duration": 150
+        },
+        {
+          "tileid": 658,
+          "duration": 150
+        },
+        {
+          "tileid": 786,
+          "duration": 150
+        },
+        {
+          "tileid": 914,
+          "duration": 150
+        },
+        {
+          "tileid": 1042,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 147,
+          "duration": 150
+        },
+        {
+          "tileid": 275,
+          "duration": 150
+        },
+        {
+          "tileid": 403,
+          "duration": 150
+        },
+        {
+          "tileid": 531,
+          "duration": 150
+        },
+        {
+          "tileid": 659,
+          "duration": 150
+        },
+        {
+          "tileid": 787,
+          "duration": 150
+        },
+        {
+          "tileid": 915,
+          "duration": 150
+        },
+        {
+          "tileid": 1043,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "probability": 3
+    },
+    {
+      "id": 21,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 149,
+          "duration": 150
+        },
+        {
+          "tileid": 277,
+          "duration": 150
+        },
+        {
+          "tileid": 405,
+          "duration": 150
+        },
+        {
+          "tileid": 533,
+          "duration": 150
+        },
+        {
+          "tileid": 661,
+          "duration": 150
+        },
+        {
+          "tileid": 789,
+          "duration": 150
+        },
+        {
+          "tileid": 917,
+          "duration": 150
+        },
+        {
+          "tileid": 1045,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 150,
+          "duration": 150
+        },
+        {
+          "tileid": 278,
+          "duration": 150
+        },
+        {
+          "tileid": 406,
+          "duration": 150
+        },
+        {
+          "tileid": 534,
+          "duration": 150
+        },
+        {
+          "tileid": 662,
+          "duration": 150
+        },
+        {
+          "tileid": 790,
+          "duration": 150
+        },
+        {
+          "tileid": 918,
+          "duration": 150
+        },
+        {
+          "tileid": 1046,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 151,
+          "duration": 150
+        },
+        {
+          "tileid": 279,
+          "duration": 150
+        },
+        {
+          "tileid": 407,
+          "duration": 150
+        },
+        {
+          "tileid": 535,
+          "duration": 150
+        },
+        {
+          "tileid": 663,
+          "duration": 150
+        },
+        {
+          "tileid": 791,
+          "duration": 150
+        },
+        {
+          "tileid": 919,
+          "duration": 150
+        },
+        {
+          "tileid": 1047,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "probability": 3
+    },
+    {
+      "id": 25,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 153,
+          "duration": 150
+        },
+        {
+          "tileid": 281,
+          "duration": 150
+        },
+        {
+          "tileid": 409,
+          "duration": 150
+        },
+        {
+          "tileid": 537,
+          "duration": 150
+        },
+        {
+          "tileid": 665,
+          "duration": 150
+        },
+        {
+          "tileid": 793,
+          "duration": 150
+        },
+        {
+          "tileid": 921,
+          "duration": 150
+        },
+        {
+          "tileid": 1049,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 154,
+          "duration": 150
+        },
+        {
+          "tileid": 282,
+          "duration": 150
+        },
+        {
+          "tileid": 410,
+          "duration": 150
+        },
+        {
+          "tileid": 538,
+          "duration": 150
+        },
+        {
+          "tileid": 666,
+          "duration": 150
+        },
+        {
+          "tileid": 794,
+          "duration": 150
+        },
+        {
+          "tileid": 922,
+          "duration": 150
+        },
+        {
+          "tileid": 1050,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 155,
+          "duration": 150
+        },
+        {
+          "tileid": 283,
+          "duration": 150
+        },
+        {
+          "tileid": 411,
+          "duration": 150
+        },
+        {
+          "tileid": 539,
+          "duration": 150
+        },
+        {
+          "tileid": 667,
+          "duration": 150
+        },
+        {
+          "tileid": 795,
+          "duration": 150
+        },
+        {
+          "tileid": 923,
+          "duration": 150
+        },
+        {
+          "tileid": 1051,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 156,
+          "duration": 150
+        },
+        {
+          "tileid": 284,
+          "duration": 150
+        },
+        {
+          "tileid": 412,
+          "duration": 150
+        },
+        {
+          "tileid": 540,
+          "duration": 150
+        },
+        {
+          "tileid": 668,
+          "duration": 150
+        },
+        {
+          "tileid": 796,
+          "duration": 150
+        },
+        {
+          "tileid": 924,
+          "duration": 150
+        },
+        {
+          "tileid": 1052,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 157,
+          "duration": 150
+        },
+        {
+          "tileid": 285,
+          "duration": 150
+        },
+        {
+          "tileid": 413,
+          "duration": 150
+        },
+        {
+          "tileid": 541,
+          "duration": 150
+        },
+        {
+          "tileid": 669,
+          "duration": 150
+        },
+        {
+          "tileid": 797,
+          "duration": 150
+        },
+        {
+          "tileid": 925,
+          "duration": 150
+        },
+        {
+          "tileid": 1053,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 158,
+          "duration": 150
+        },
+        {
+          "tileid": 286,
+          "duration": 150
+        },
+        {
+          "tileid": 414,
+          "duration": 150
+        },
+        {
+          "tileid": 542,
+          "duration": 150
+        },
+        {
+          "tileid": 670,
+          "duration": 150
+        },
+        {
+          "tileid": 798,
+          "duration": 150
+        },
+        {
+          "tileid": 926,
+          "duration": 150
+        },
+        {
+          "tileid": 1054,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "probability": 3
+    },
+    {
+      "id": 32,
+      "probability": 3
+    },
+    {
+      "id": 33,
+      "probability": 3
+    },
+    {
+      "id": 34,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 162,
+          "duration": 150
+        },
+        {
+          "tileid": 290,
+          "duration": 150
+        },
+        {
+          "tileid": 418,
+          "duration": 150
+        },
+        {
+          "tileid": 546,
+          "duration": 150
+        },
+        {
+          "tileid": 674,
+          "duration": 150
+        },
+        {
+          "tileid": 802,
+          "duration": 150
+        },
+        {
+          "tileid": 930,
+          "duration": 150
+        },
+        {
+          "tileid": 1058,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 163,
+          "duration": 150
+        },
+        {
+          "tileid": 291,
+          "duration": 150
+        },
+        {
+          "tileid": 419,
+          "duration": 150
+        },
+        {
+          "tileid": 547,
+          "duration": 150
+        },
+        {
+          "tileid": 675,
+          "duration": 150
+        },
+        {
+          "tileid": 803,
+          "duration": 150
+        },
+        {
+          "tileid": 931,
+          "duration": 150
+        },
+        {
+          "tileid": 1059,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 164,
+          "duration": 150
+        },
+        {
+          "tileid": 292,
+          "duration": 150
+        },
+        {
+          "tileid": 420,
+          "duration": 150
+        },
+        {
+          "tileid": 548,
+          "duration": 150
+        },
+        {
+          "tileid": 676,
+          "duration": 150
+        },
+        {
+          "tileid": 804,
+          "duration": 150
+        },
+        {
+          "tileid": 932,
+          "duration": 150
+        },
+        {
+          "tileid": 1060,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 165,
+          "duration": 150
+        },
+        {
+          "tileid": 293,
+          "duration": 150
+        },
+        {
+          "tileid": 421,
+          "duration": 150
+        },
+        {
+          "tileid": 549,
+          "duration": 150
+        },
+        {
+          "tileid": 677,
+          "duration": 150
+        },
+        {
+          "tileid": 805,
+          "duration": 150
+        },
+        {
+          "tileid": 933,
+          "duration": 150
+        },
+        {
+          "tileid": 1061,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 166,
+          "duration": 150
+        },
+        {
+          "tileid": 294,
+          "duration": 150
+        },
+        {
+          "tileid": 422,
+          "duration": 150
+        },
+        {
+          "tileid": 550,
+          "duration": 150
+        },
+        {
+          "tileid": 678,
+          "duration": 150
+        },
+        {
+          "tileid": 806,
+          "duration": 150
+        },
+        {
+          "tileid": 934,
+          "duration": 150
+        },
+        {
+          "tileid": 1062,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 167,
+          "duration": 150
+        },
+        {
+          "tileid": 295,
+          "duration": 150
+        },
+        {
+          "tileid": 423,
+          "duration": 150
+        },
+        {
+          "tileid": 551,
+          "duration": 150
+        },
+        {
+          "tileid": 679,
+          "duration": 150
+        },
+        {
+          "tileid": 807,
+          "duration": 150
+        },
+        {
+          "tileid": 935,
+          "duration": 150
+        },
+        {
+          "tileid": 1063,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "probability": 3
+    },
+    {
+      "id": 41,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 169,
+          "duration": 150
+        },
+        {
+          "tileid": 297,
+          "duration": 150
+        },
+        {
+          "tileid": 425,
+          "duration": 150
+        },
+        {
+          "tileid": 553,
+          "duration": 150
+        },
+        {
+          "tileid": 681,
+          "duration": 150
+        },
+        {
+          "tileid": 809,
+          "duration": 150
+        },
+        {
+          "tileid": 937,
+          "duration": 150
+        },
+        {
+          "tileid": 1065,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 170,
+          "duration": 150
+        },
+        {
+          "tileid": 298,
+          "duration": 150
+        },
+        {
+          "tileid": 426,
+          "duration": 150
+        },
+        {
+          "tileid": 554,
+          "duration": 150
+        },
+        {
+          "tileid": 682,
+          "duration": 150
+        },
+        {
+          "tileid": 810,
+          "duration": 150
+        },
+        {
+          "tileid": 938,
+          "duration": 150
+        },
+        {
+          "tileid": 1066,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 171,
+          "duration": 150
+        },
+        {
+          "tileid": 299,
+          "duration": 150
+        },
+        {
+          "tileid": 427,
+          "duration": 150
+        },
+        {
+          "tileid": 555,
+          "duration": 150
+        },
+        {
+          "tileid": 683,
+          "duration": 150
+        },
+        {
+          "tileid": 811,
+          "duration": 150
+        },
+        {
+          "tileid": 939,
+          "duration": 150
+        },
+        {
+          "tileid": 1067,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 172,
+          "duration": 150
+        },
+        {
+          "tileid": 300,
+          "duration": 150
+        },
+        {
+          "tileid": 428,
+          "duration": 150
+        },
+        {
+          "tileid": 556,
+          "duration": 150
+        },
+        {
+          "tileid": 684,
+          "duration": 150
+        },
+        {
+          "tileid": 812,
+          "duration": 150
+        },
+        {
+          "tileid": 940,
+          "duration": 150
+        },
+        {
+          "tileid": 1068,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 173,
+          "duration": 150
+        },
+        {
+          "tileid": 301,
+          "duration": 150
+        },
+        {
+          "tileid": 429,
+          "duration": 150
+        },
+        {
+          "tileid": 557,
+          "duration": 150
+        },
+        {
+          "tileid": 685,
+          "duration": 150
+        },
+        {
+          "tileid": 813,
+          "duration": 150
+        },
+        {
+          "tileid": 941,
+          "duration": 150
+        },
+        {
+          "tileid": 1069,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 174,
+          "duration": 150
+        },
+        {
+          "tileid": 302,
+          "duration": 150
+        },
+        {
+          "tileid": 430,
+          "duration": 150
+        },
+        {
+          "tileid": 558,
+          "duration": 150
+        },
+        {
+          "tileid": 686,
+          "duration": 150
+        },
+        {
+          "tileid": 814,
+          "duration": 150
+        },
+        {
+          "tileid": 942,
+          "duration": 150
+        },
+        {
+          "tileid": 1070,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "probability": 3
+    },
+    {
+      "id": 48,
+      "probability": 3
+    },
+    {
+      "id": 49,
+      "probability": 3
+    },
+    {
+      "id": 50,
+      "probability": 3
+    },
+    {
+      "id": 51,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 179,
+          "duration": 150
+        },
+        {
+          "tileid": 307,
+          "duration": 150
+        },
+        {
+          "tileid": 435,
+          "duration": 150
+        },
+        {
+          "tileid": 563,
+          "duration": 150
+        },
+        {
+          "tileid": 691,
+          "duration": 150
+        },
+        {
+          "tileid": 819,
+          "duration": 150
+        },
+        {
+          "tileid": 947,
+          "duration": 150
+        },
+        {
+          "tileid": 1075,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 180,
+          "duration": 150
+        },
+        {
+          "tileid": 308,
+          "duration": 150
+        },
+        {
+          "tileid": 436,
+          "duration": 150
+        },
+        {
+          "tileid": 564,
+          "duration": 150
+        },
+        {
+          "tileid": 692,
+          "duration": 150
+        },
+        {
+          "tileid": 820,
+          "duration": 150
+        },
+        {
+          "tileid": 948,
+          "duration": 150
+        },
+        {
+          "tileid": 1076,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 181,
+          "duration": 150
+        },
+        {
+          "tileid": 309,
+          "duration": 150
+        },
+        {
+          "tileid": 437,
+          "duration": 150
+        },
+        {
+          "tileid": 565,
+          "duration": 150
+        },
+        {
+          "tileid": 693,
+          "duration": 150
+        },
+        {
+          "tileid": 821,
+          "duration": 150
+        },
+        {
+          "tileid": 949,
+          "duration": 150
+        },
+        {
+          "tileid": 1077,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 182,
+          "duration": 150
+        },
+        {
+          "tileid": 310,
+          "duration": 150
+        },
+        {
+          "tileid": 438,
+          "duration": 150
+        },
+        {
+          "tileid": 566,
+          "duration": 150
+        },
+        {
+          "tileid": 694,
+          "duration": 150
+        },
+        {
+          "tileid": 822,
+          "duration": 150
+        },
+        {
+          "tileid": 950,
+          "duration": 150
+        },
+        {
+          "tileid": 1078,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 183,
+          "duration": 150
+        },
+        {
+          "tileid": 311,
+          "duration": 150
+        },
+        {
+          "tileid": 439,
+          "duration": 150
+        },
+        {
+          "tileid": 567,
+          "duration": 150
+        },
+        {
+          "tileid": 695,
+          "duration": 150
+        },
+        {
+          "tileid": 823,
+          "duration": 150
+        },
+        {
+          "tileid": 951,
+          "duration": 150
+        },
+        {
+          "tileid": 1079,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "probability": 3
+    },
+    {
+      "id": 57,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 185,
+          "duration": 150
+        },
+        {
+          "tileid": 313,
+          "duration": 150
+        },
+        {
+          "tileid": 441,
+          "duration": 150
+        },
+        {
+          "tileid": 569,
+          "duration": 150
+        },
+        {
+          "tileid": 697,
+          "duration": 150
+        },
+        {
+          "tileid": 825,
+          "duration": 150
+        },
+        {
+          "tileid": 953,
+          "duration": 150
+        },
+        {
+          "tileid": 1081,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 186,
+          "duration": 150
+        },
+        {
+          "tileid": 314,
+          "duration": 150
+        },
+        {
+          "tileid": 442,
+          "duration": 150
+        },
+        {
+          "tileid": 570,
+          "duration": 150
+        },
+        {
+          "tileid": 698,
+          "duration": 150
+        },
+        {
+          "tileid": 826,
+          "duration": 150
+        },
+        {
+          "tileid": 954,
+          "duration": 150
+        },
+        {
+          "tileid": 1082,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 187,
+          "duration": 150
+        },
+        {
+          "tileid": 315,
+          "duration": 150
+        },
+        {
+          "tileid": 443,
+          "duration": 150
+        },
+        {
+          "tileid": 571,
+          "duration": 150
+        },
+        {
+          "tileid": 699,
+          "duration": 150
+        },
+        {
+          "tileid": 827,
+          "duration": 150
+        },
+        {
+          "tileid": 955,
+          "duration": 150
+        },
+        {
+          "tileid": 1083,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 188,
+          "duration": 150
+        },
+        {
+          "tileid": 316,
+          "duration": 150
+        },
+        {
+          "tileid": 444,
+          "duration": 150
+        },
+        {
+          "tileid": 572,
+          "duration": 150
+        },
+        {
+          "tileid": 700,
+          "duration": 150
+        },
+        {
+          "tileid": 828,
+          "duration": 150
+        },
+        {
+          "tileid": 956,
+          "duration": 150
+        },
+        {
+          "tileid": 1084,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 189,
+          "duration": 150
+        },
+        {
+          "tileid": 317,
+          "duration": 150
+        },
+        {
+          "tileid": 445,
+          "duration": 150
+        },
+        {
+          "tileid": 573,
+          "duration": 150
+        },
+        {
+          "tileid": 701,
+          "duration": 150
+        },
+        {
+          "tileid": 829,
+          "duration": 150
+        },
+        {
+          "tileid": 957,
+          "duration": 150
+        },
+        {
+          "tileid": 1085,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "probability": 3,
+      "animation": [
+        {
+          "tileid": 190,
+          "duration": 150
+        },
+        {
+          "tileid": 318,
+          "duration": 150
+        },
+        {
+          "tileid": 446,
+          "duration": 150
+        },
+        {
+          "tileid": 574,
+          "duration": 150
+        },
+        {
+          "tileid": 702,
+          "duration": 150
+        },
+        {
+          "tileid": 830,
+          "duration": 150
+        },
+        {
+          "tileid": 958,
+          "duration": 150
+        },
+        {
+          "tileid": 1086,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "probability": 3
+    },
+    {
+      "id": 64,
+      "probability": 2
+    },
+    {
+      "id": 65,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 193,
+          "duration": 150
+        },
+        {
+          "tileid": 321,
+          "duration": 150
+        },
+        {
+          "tileid": 449,
+          "duration": 150
+        },
+        {
+          "tileid": 577,
+          "duration": 150
+        },
+        {
+          "tileid": 705,
+          "duration": 150
+        },
+        {
+          "tileid": 833,
+          "duration": 150
+        },
+        {
+          "tileid": 961,
+          "duration": 150
+        },
+        {
+          "tileid": 1089,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 194,
+          "duration": 150
+        },
+        {
+          "tileid": 322,
+          "duration": 150
+        },
+        {
+          "tileid": 450,
+          "duration": 150
+        },
+        {
+          "tileid": 578,
+          "duration": 150
+        },
+        {
+          "tileid": 706,
+          "duration": 150
+        },
+        {
+          "tileid": 834,
+          "duration": 150
+        },
+        {
+          "tileid": 962,
+          "duration": 150
+        },
+        {
+          "tileid": 1090,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 195,
+          "duration": 150
+        },
+        {
+          "tileid": 323,
+          "duration": 150
+        },
+        {
+          "tileid": 451,
+          "duration": 150
+        },
+        {
+          "tileid": 579,
+          "duration": 150
+        },
+        {
+          "tileid": 707,
+          "duration": 150
+        },
+        {
+          "tileid": 835,
+          "duration": 150
+        },
+        {
+          "tileid": 963,
+          "duration": 150
+        },
+        {
+          "tileid": 1091,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "probability": 2
+    },
+    {
+      "id": 69,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 197,
+          "duration": 150
+        },
+        {
+          "tileid": 325,
+          "duration": 150
+        },
+        {
+          "tileid": 453,
+          "duration": 150
+        },
+        {
+          "tileid": 581,
+          "duration": 150
+        },
+        {
+          "tileid": 709,
+          "duration": 150
+        },
+        {
+          "tileid": 837,
+          "duration": 150
+        },
+        {
+          "tileid": 965,
+          "duration": 150
+        },
+        {
+          "tileid": 1093,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 198,
+          "duration": 150
+        },
+        {
+          "tileid": 326,
+          "duration": 150
+        },
+        {
+          "tileid": 454,
+          "duration": 150
+        },
+        {
+          "tileid": 582,
+          "duration": 150
+        },
+        {
+          "tileid": 710,
+          "duration": 150
+        },
+        {
+          "tileid": 838,
+          "duration": 150
+        },
+        {
+          "tileid": 966,
+          "duration": 150
+        },
+        {
+          "tileid": 1094,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 199,
+          "duration": 150
+        },
+        {
+          "tileid": 327,
+          "duration": 150
+        },
+        {
+          "tileid": 455,
+          "duration": 150
+        },
+        {
+          "tileid": 583,
+          "duration": 150
+        },
+        {
+          "tileid": 711,
+          "duration": 150
+        },
+        {
+          "tileid": 839,
+          "duration": 150
+        },
+        {
+          "tileid": 967,
+          "duration": 150
+        },
+        {
+          "tileid": 1095,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 200,
+          "duration": 150
+        },
+        {
+          "tileid": 328,
+          "duration": 150
+        },
+        {
+          "tileid": 456,
+          "duration": 150
+        },
+        {
+          "tileid": 584,
+          "duration": 150
+        },
+        {
+          "tileid": 712,
+          "duration": 150
+        },
+        {
+          "tileid": 840,
+          "duration": 150
+        },
+        {
+          "tileid": 968,
+          "duration": 150
+        },
+        {
+          "tileid": 1096,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 201,
+          "duration": 150
+        },
+        {
+          "tileid": 329,
+          "duration": 150
+        },
+        {
+          "tileid": 457,
+          "duration": 150
+        },
+        {
+          "tileid": 585,
+          "duration": 150
+        },
+        {
+          "tileid": 713,
+          "duration": 150
+        },
+        {
+          "tileid": 841,
+          "duration": 150
+        },
+        {
+          "tileid": 969,
+          "duration": 150
+        },
+        {
+          "tileid": 1097,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 202,
+          "duration": 150
+        },
+        {
+          "tileid": 330,
+          "duration": 150
+        },
+        {
+          "tileid": 458,
+          "duration": 150
+        },
+        {
+          "tileid": 586,
+          "duration": 150
+        },
+        {
+          "tileid": 714,
+          "duration": 150
+        },
+        {
+          "tileid": 842,
+          "duration": 150
+        },
+        {
+          "tileid": 970,
+          "duration": 150
+        },
+        {
+          "tileid": 1098,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 203,
+          "duration": 150
+        },
+        {
+          "tileid": 331,
+          "duration": 150
+        },
+        {
+          "tileid": 459,
+          "duration": 150
+        },
+        {
+          "tileid": 587,
+          "duration": 150
+        },
+        {
+          "tileid": 715,
+          "duration": 150
+        },
+        {
+          "tileid": 843,
+          "duration": 150
+        },
+        {
+          "tileid": 971,
+          "duration": 150
+        },
+        {
+          "tileid": 1099,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 204,
+          "duration": 150
+        },
+        {
+          "tileid": 332,
+          "duration": 150
+        },
+        {
+          "tileid": 460,
+          "duration": 150
+        },
+        {
+          "tileid": 588,
+          "duration": 150
+        },
+        {
+          "tileid": 716,
+          "duration": 150
+        },
+        {
+          "tileid": 844,
+          "duration": 150
+        },
+        {
+          "tileid": 972,
+          "duration": 150
+        },
+        {
+          "tileid": 1100,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 205,
+          "duration": 150
+        },
+        {
+          "tileid": 333,
+          "duration": 150
+        },
+        {
+          "tileid": 461,
+          "duration": 150
+        },
+        {
+          "tileid": 589,
+          "duration": 150
+        },
+        {
+          "tileid": 717,
+          "duration": 150
+        },
+        {
+          "tileid": 845,
+          "duration": 150
+        },
+        {
+          "tileid": 973,
+          "duration": 150
+        },
+        {
+          "tileid": 1101,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 206,
+          "duration": 150
+        },
+        {
+          "tileid": 334,
+          "duration": 150
+        },
+        {
+          "tileid": 462,
+          "duration": 150
+        },
+        {
+          "tileid": 590,
+          "duration": 150
+        },
+        {
+          "tileid": 718,
+          "duration": 150
+        },
+        {
+          "tileid": 846,
+          "duration": 150
+        },
+        {
+          "tileid": 974,
+          "duration": 150
+        },
+        {
+          "tileid": 1102,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "probability": 2
+    },
+    {
+      "id": 80,
+      "probability": 2
+    },
+    {
+      "id": 81,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 209,
+          "duration": 150
+        },
+        {
+          "tileid": 337,
+          "duration": 150
+        },
+        {
+          "tileid": 465,
+          "duration": 150
+        },
+        {
+          "tileid": 593,
+          "duration": 150
+        },
+        {
+          "tileid": 721,
+          "duration": 150
+        },
+        {
+          "tileid": 849,
+          "duration": 150
+        },
+        {
+          "tileid": 977,
+          "duration": 150
+        },
+        {
+          "tileid": 1105,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "probability": 2
+    },
+    {
+      "id": 83,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 211,
+          "duration": 150
+        },
+        {
+          "tileid": 339,
+          "duration": 150
+        },
+        {
+          "tileid": 467,
+          "duration": 150
+        },
+        {
+          "tileid": 595,
+          "duration": 150
+        },
+        {
+          "tileid": 723,
+          "duration": 150
+        },
+        {
+          "tileid": 851,
+          "duration": 150
+        },
+        {
+          "tileid": 979,
+          "duration": 150
+        },
+        {
+          "tileid": 1107,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 212,
+          "duration": 150
+        },
+        {
+          "tileid": 340,
+          "duration": 150
+        },
+        {
+          "tileid": 468,
+          "duration": 150
+        },
+        {
+          "tileid": 596,
+          "duration": 150
+        },
+        {
+          "tileid": 724,
+          "duration": 150
+        },
+        {
+          "tileid": 852,
+          "duration": 150
+        },
+        {
+          "tileid": 980,
+          "duration": 150
+        },
+        {
+          "tileid": 1108,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 213,
+          "duration": 150
+        },
+        {
+          "tileid": 341,
+          "duration": 150
+        },
+        {
+          "tileid": 469,
+          "duration": 150
+        },
+        {
+          "tileid": 597,
+          "duration": 150
+        },
+        {
+          "tileid": 725,
+          "duration": 150
+        },
+        {
+          "tileid": 853,
+          "duration": 150
+        },
+        {
+          "tileid": 981,
+          "duration": 150
+        },
+        {
+          "tileid": 1109,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 214,
+          "duration": 150
+        },
+        {
+          "tileid": 342,
+          "duration": 150
+        },
+        {
+          "tileid": 470,
+          "duration": 150
+        },
+        {
+          "tileid": 598,
+          "duration": 150
+        },
+        {
+          "tileid": 726,
+          "duration": 150
+        },
+        {
+          "tileid": 854,
+          "duration": 150
+        },
+        {
+          "tileid": 982,
+          "duration": 150
+        },
+        {
+          "tileid": 1110,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 215,
+          "duration": 150
+        },
+        {
+          "tileid": 343,
+          "duration": 150
+        },
+        {
+          "tileid": 471,
+          "duration": 150
+        },
+        {
+          "tileid": 599,
+          "duration": 150
+        },
+        {
+          "tileid": 727,
+          "duration": 150
+        },
+        {
+          "tileid": 855,
+          "duration": 150
+        },
+        {
+          "tileid": 983,
+          "duration": 150
+        },
+        {
+          "tileid": 1111,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 216,
+          "duration": 150
+        },
+        {
+          "tileid": 344,
+          "duration": 150
+        },
+        {
+          "tileid": 472,
+          "duration": 150
+        },
+        {
+          "tileid": 600,
+          "duration": 150
+        },
+        {
+          "tileid": 728,
+          "duration": 150
+        },
+        {
+          "tileid": 856,
+          "duration": 150
+        },
+        {
+          "tileid": 984,
+          "duration": 150
+        },
+        {
+          "tileid": 1112,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 217,
+          "duration": 150
+        },
+        {
+          "tileid": 345,
+          "duration": 150
+        },
+        {
+          "tileid": 473,
+          "duration": 150
+        },
+        {
+          "tileid": 601,
+          "duration": 150
+        },
+        {
+          "tileid": 729,
+          "duration": 150
+        },
+        {
+          "tileid": 857,
+          "duration": 150
+        },
+        {
+          "tileid": 985,
+          "duration": 150
+        },
+        {
+          "tileid": 1113,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 218,
+          "duration": 150
+        },
+        {
+          "tileid": 346,
+          "duration": 150
+        },
+        {
+          "tileid": 474,
+          "duration": 150
+        },
+        {
+          "tileid": 602,
+          "duration": 150
+        },
+        {
+          "tileid": 730,
+          "duration": 150
+        },
+        {
+          "tileid": 858,
+          "duration": 150
+        },
+        {
+          "tileid": 986,
+          "duration": 150
+        },
+        {
+          "tileid": 1114,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 219,
+          "duration": 150
+        },
+        {
+          "tileid": 347,
+          "duration": 150
+        },
+        {
+          "tileid": 475,
+          "duration": 150
+        },
+        {
+          "tileid": 603,
+          "duration": 150
+        },
+        {
+          "tileid": 731,
+          "duration": 150
+        },
+        {
+          "tileid": 859,
+          "duration": 150
+        },
+        {
+          "tileid": 987,
+          "duration": 150
+        },
+        {
+          "tileid": 1115,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 220,
+          "duration": 150
+        },
+        {
+          "tileid": 348,
+          "duration": 150
+        },
+        {
+          "tileid": 476,
+          "duration": 150
+        },
+        {
+          "tileid": 604,
+          "duration": 150
+        },
+        {
+          "tileid": 732,
+          "duration": 150
+        },
+        {
+          "tileid": 860,
+          "duration": 150
+        },
+        {
+          "tileid": 988,
+          "duration": 150
+        },
+        {
+          "tileid": 1116,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 221,
+          "duration": 150
+        },
+        {
+          "tileid": 349,
+          "duration": 150
+        },
+        {
+          "tileid": 477,
+          "duration": 150
+        },
+        {
+          "tileid": 605,
+          "duration": 150
+        },
+        {
+          "tileid": 733,
+          "duration": 150
+        },
+        {
+          "tileid": 861,
+          "duration": 150
+        },
+        {
+          "tileid": 989,
+          "duration": 150
+        },
+        {
+          "tileid": 1117,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "probability": 2,
+      "animation": [
+        {
+          "tileid": 222,
+          "duration": 150
+        },
+        {
+          "tileid": 350,
+          "duration": 150
+        },
+        {
+          "tileid": 478,
+          "duration": 150
+        },
+        {
+          "tileid": 606,
+          "duration": 150
+        },
+        {
+          "tileid": 734,
+          "duration": 150
+        },
+        {
+          "tileid": 862,
+          "duration": 150
+        },
+        {
+          "tileid": 990,
+          "duration": 150
+        },
+        {
+          "tileid": 1118,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "probability": 2
+    },
+    {
+      "id": 96,
+      "probability": 1
+    },
+    {
+      "id": 97,
+      "probability": 1
+    },
+    {
+      "id": 98,
+      "probability": 1
+    },
+    {
+      "id": 99,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 227,
+          "duration": 150
+        },
+        {
+          "tileid": 355,
+          "duration": 150
+        },
+        {
+          "tileid": 483,
+          "duration": 150
+        },
+        {
+          "tileid": 611,
+          "duration": 150
+        },
+        {
+          "tileid": 739,
+          "duration": 150
+        },
+        {
+          "tileid": 867,
+          "duration": 150
+        },
+        {
+          "tileid": 995,
+          "duration": 150
+        },
+        {
+          "tileid": 1123,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "probability": 1
+    },
+    {
+      "id": 101,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 229,
+          "duration": 150
+        },
+        {
+          "tileid": 357,
+          "duration": 150
+        },
+        {
+          "tileid": 485,
+          "duration": 150
+        },
+        {
+          "tileid": 613,
+          "duration": 150
+        },
+        {
+          "tileid": 741,
+          "duration": 150
+        },
+        {
+          "tileid": 869,
+          "duration": 150
+        },
+        {
+          "tileid": 997,
+          "duration": 150
+        },
+        {
+          "tileid": 1125,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 230,
+          "duration": 150
+        },
+        {
+          "tileid": 358,
+          "duration": 150
+        },
+        {
+          "tileid": 486,
+          "duration": 150
+        },
+        {
+          "tileid": 614,
+          "duration": 150
+        },
+        {
+          "tileid": 742,
+          "duration": 150
+        },
+        {
+          "tileid": 870,
+          "duration": 150
+        },
+        {
+          "tileid": 998,
+          "duration": 150
+        },
+        {
+          "tileid": 1126,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 231,
+          "duration": 150
+        },
+        {
+          "tileid": 359,
+          "duration": 150
+        },
+        {
+          "tileid": 487,
+          "duration": 150
+        },
+        {
+          "tileid": 615,
+          "duration": 150
+        },
+        {
+          "tileid": 743,
+          "duration": 150
+        },
+        {
+          "tileid": 871,
+          "duration": 150
+        },
+        {
+          "tileid": 999,
+          "duration": 150
+        },
+        {
+          "tileid": 1127,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "probability": 1
+    },
+    {
+      "id": 105,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 233,
+          "duration": 150
+        },
+        {
+          "tileid": 361,
+          "duration": 150
+        },
+        {
+          "tileid": 489,
+          "duration": 150
+        },
+        {
+          "tileid": 617,
+          "duration": 150
+        },
+        {
+          "tileid": 745,
+          "duration": 150
+        },
+        {
+          "tileid": 873,
+          "duration": 150
+        },
+        {
+          "tileid": 1001,
+          "duration": 150
+        },
+        {
+          "tileid": 1129,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 234,
+          "duration": 150
+        },
+        {
+          "tileid": 362,
+          "duration": 150
+        },
+        {
+          "tileid": 490,
+          "duration": 150
+        },
+        {
+          "tileid": 618,
+          "duration": 150
+        },
+        {
+          "tileid": 746,
+          "duration": 150
+        },
+        {
+          "tileid": 874,
+          "duration": 150
+        },
+        {
+          "tileid": 1002,
+          "duration": 150
+        },
+        {
+          "tileid": 1130,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 235,
+          "duration": 150
+        },
+        {
+          "tileid": 363,
+          "duration": 150
+        },
+        {
+          "tileid": 491,
+          "duration": 150
+        },
+        {
+          "tileid": 619,
+          "duration": 150
+        },
+        {
+          "tileid": 747,
+          "duration": 150
+        },
+        {
+          "tileid": 875,
+          "duration": 150
+        },
+        {
+          "tileid": 1003,
+          "duration": 150
+        },
+        {
+          "tileid": 1131,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 236,
+          "duration": 150
+        },
+        {
+          "tileid": 364,
+          "duration": 150
+        },
+        {
+          "tileid": 492,
+          "duration": 150
+        },
+        {
+          "tileid": 620,
+          "duration": 150
+        },
+        {
+          "tileid": 748,
+          "duration": 150
+        },
+        {
+          "tileid": 876,
+          "duration": 150
+        },
+        {
+          "tileid": 1004,
+          "duration": 150
+        },
+        {
+          "tileid": 1132,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 237,
+          "duration": 150
+        },
+        {
+          "tileid": 365,
+          "duration": 150
+        },
+        {
+          "tileid": 493,
+          "duration": 150
+        },
+        {
+          "tileid": 621,
+          "duration": 150
+        },
+        {
+          "tileid": 749,
+          "duration": 150
+        },
+        {
+          "tileid": 877,
+          "duration": 150
+        },
+        {
+          "tileid": 1005,
+          "duration": 150
+        },
+        {
+          "tileid": 1133,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 238,
+          "duration": 150
+        },
+        {
+          "tileid": 366,
+          "duration": 150
+        },
+        {
+          "tileid": 494,
+          "duration": 150
+        },
+        {
+          "tileid": 622,
+          "duration": 150
+        },
+        {
+          "tileid": 750,
+          "duration": 150
+        },
+        {
+          "tileid": 878,
+          "duration": 150
+        },
+        {
+          "tileid": 1006,
+          "duration": 150
+        },
+        {
+          "tileid": 1134,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "probability": 1
+    },
+    {
+      "id": 112,
+      "probability": 1
+    },
+    {
+      "id": 113,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 241,
+          "duration": 150
+        },
+        {
+          "tileid": 369,
+          "duration": 150
+        },
+        {
+          "tileid": 497,
+          "duration": 150
+        },
+        {
+          "tileid": 625,
+          "duration": 150
+        },
+        {
+          "tileid": 753,
+          "duration": 150
+        },
+        {
+          "tileid": 881,
+          "duration": 150
+        },
+        {
+          "tileid": 1009,
+          "duration": 150
+        },
+        {
+          "tileid": 1137,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "probability": 1
+    },
+    {
+      "id": 115,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 243,
+          "duration": 150
+        },
+        {
+          "tileid": 371,
+          "duration": 150
+        },
+        {
+          "tileid": 499,
+          "duration": 150
+        },
+        {
+          "tileid": 627,
+          "duration": 150
+        },
+        {
+          "tileid": 755,
+          "duration": 150
+        },
+        {
+          "tileid": 883,
+          "duration": 150
+        },
+        {
+          "tileid": 1011,
+          "duration": 150
+        },
+        {
+          "tileid": 1139,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "probability": 1
+    },
+    {
+      "id": 117,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 245,
+          "duration": 150
+        },
+        {
+          "tileid": 373,
+          "duration": 150
+        },
+        {
+          "tileid": 501,
+          "duration": 150
+        },
+        {
+          "tileid": 629,
+          "duration": 150
+        },
+        {
+          "tileid": 757,
+          "duration": 150
+        },
+        {
+          "tileid": 885,
+          "duration": 150
+        },
+        {
+          "tileid": 1013,
+          "duration": 150
+        },
+        {
+          "tileid": 1141,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 246,
+          "duration": 150
+        },
+        {
+          "tileid": 374,
+          "duration": 150
+        },
+        {
+          "tileid": 502,
+          "duration": 150
+        },
+        {
+          "tileid": 630,
+          "duration": 150
+        },
+        {
+          "tileid": 758,
+          "duration": 150
+        },
+        {
+          "tileid": 886,
+          "duration": 150
+        },
+        {
+          "tileid": 1014,
+          "duration": 150
+        },
+        {
+          "tileid": 1142,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 247,
+          "duration": 150
+        },
+        {
+          "tileid": 375,
+          "duration": 150
+        },
+        {
+          "tileid": 503,
+          "duration": 150
+        },
+        {
+          "tileid": 631,
+          "duration": 150
+        },
+        {
+          "tileid": 759,
+          "duration": 150
+        },
+        {
+          "tileid": 887,
+          "duration": 150
+        },
+        {
+          "tileid": 1015,
+          "duration": 150
+        },
+        {
+          "tileid": 1143,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 248,
+          "duration": 150
+        },
+        {
+          "tileid": 376,
+          "duration": 150
+        },
+        {
+          "tileid": 504,
+          "duration": 150
+        },
+        {
+          "tileid": 632,
+          "duration": 150
+        },
+        {
+          "tileid": 760,
+          "duration": 150
+        },
+        {
+          "tileid": 888,
+          "duration": 150
+        },
+        {
+          "tileid": 1016,
+          "duration": 150
+        },
+        {
+          "tileid": 1144,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 249,
+          "duration": 150
+        },
+        {
+          "tileid": 377,
+          "duration": 150
+        },
+        {
+          "tileid": 505,
+          "duration": 150
+        },
+        {
+          "tileid": 633,
+          "duration": 150
+        },
+        {
+          "tileid": 761,
+          "duration": 150
+        },
+        {
+          "tileid": 889,
+          "duration": 150
+        },
+        {
+          "tileid": 1017,
+          "duration": 150
+        },
+        {
+          "tileid": 1145,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 250,
+          "duration": 150
+        },
+        {
+          "tileid": 378,
+          "duration": 150
+        },
+        {
+          "tileid": 506,
+          "duration": 150
+        },
+        {
+          "tileid": 634,
+          "duration": 150
+        },
+        {
+          "tileid": 762,
+          "duration": 150
+        },
+        {
+          "tileid": 890,
+          "duration": 150
+        },
+        {
+          "tileid": 1018,
+          "duration": 150
+        },
+        {
+          "tileid": 1146,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 251,
+          "duration": 150
+        },
+        {
+          "tileid": 379,
+          "duration": 150
+        },
+        {
+          "tileid": 507,
+          "duration": 150
+        },
+        {
+          "tileid": 635,
+          "duration": 150
+        },
+        {
+          "tileid": 763,
+          "duration": 150
+        },
+        {
+          "tileid": 891,
+          "duration": 150
+        },
+        {
+          "tileid": 1019,
+          "duration": 150
+        },
+        {
+          "tileid": 1147,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 252,
+          "duration": 150
+        },
+        {
+          "tileid": 380,
+          "duration": 150
+        },
+        {
+          "tileid": 508,
+          "duration": 150
+        },
+        {
+          "tileid": 636,
+          "duration": 150
+        },
+        {
+          "tileid": 764,
+          "duration": 150
+        },
+        {
+          "tileid": 892,
+          "duration": 150
+        },
+        {
+          "tileid": 1020,
+          "duration": 150
+        },
+        {
+          "tileid": 1148,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 253,
+          "duration": 150
+        },
+        {
+          "tileid": 381,
+          "duration": 150
+        },
+        {
+          "tileid": 509,
+          "duration": 150
+        },
+        {
+          "tileid": 637,
+          "duration": 150
+        },
+        {
+          "tileid": 765,
+          "duration": 150
+        },
+        {
+          "tileid": 893,
+          "duration": 150
+        },
+        {
+          "tileid": 1021,
+          "duration": 150
+        },
+        {
+          "tileid": 1149,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "probability": 1,
+      "animation": [
+        {
+          "tileid": 254,
+          "duration": 150
+        },
+        {
+          "tileid": 382,
+          "duration": 150
+        },
+        {
+          "tileid": 510,
+          "duration": 150
+        },
+        {
+          "tileid": 638,
+          "duration": 150
+        },
+        {
+          "tileid": 766,
+          "duration": 150
+        },
+        {
+          "tileid": 894,
+          "duration": 150
+        },
+        {
+          "tileid": 1022,
+          "duration": 150
+        },
+        {
+          "tileid": 1150,
+          "duration": 150
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "probability": 1
+    }
+  ]
+}
