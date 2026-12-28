@@ -1,0 +1,35 @@
+# Böyük xəritə üçün görünən sahə rendereri
+
+`chunk-renderer.mjs` ayrıca Canvas 2D moduludur. Xəritə modeli, fırça və interfeys ona daxil deyil. Bir xana 32 native piksel, bir keş bloku 16×16 xana (512×512, maksimum 1 MiB RGBA). Görünən kətan ekranın ölçüsünə (DPR daxil) bağlıdır, xəritənin ölçüsünə yox. 32 MiB nominal RGBA LRU keşi var, yaxın 1 bloklu sərhəddən ən çox iki blok boş yer olduqda qabaqcadan hazırlanır. Brauzerin daxili GPU yaddaşı bu nominal hesabdan daha böyük ola bilər.
+
+## Birləşdirmə müqaviləsi
+
+```js
+const renderer = createChunkRenderer({
+  canvas,
+  resolveCell: (state, x, y) => engine.resolve(cellColors(state,x,y),x,y,state.seed),
+  drawTile: (ctx,q,x,y,w,h) => drawTile(ctx,q.atlas,q.tile,x,y,w,h),
+  drawStamp: (ctx,stamp,state) => drawOneStamp(ctx,stamp,state),
+  // Lazım olarsa stampBounds: (stamp,state)=>({x,y,width,height}).
+});
+renderer.setState(state).resize(viewportWidth,viewportHeight,devicePixelRatio).fit().render();
+// paint nəticəsindən yalnız dəyişən təpələri ötür.
+renderer.invalidateVertices(result.touched).render();
+// Stamp, PNG və ya onların ardıcıllığı dəyişirsə:
+renderer.invalidateStamps().render();
+// Yeni state obyekti yaradıldıqda (undo/redo/import) keş təmizlənir.
+renderer.setState(nextState).render();
+```
+
+`resolveCell` yerli dünya xana koordinatını alır, `drawTile` isə blok daxilində native piksel koordinatını; tile tam 32×32 sahəni örtməlidir. `drawStamp` dünya native piksel koordinatları ilə işləyir. Stamp-lar bloklar üzrə məkan indeksi ilə seçilir, ilkin massiv sırası qorunur, hər blokun çıxış sərhədinə kəsilir. Stamp dəyişikliklərindən sonra indeks `invalidateStamps()` ilə açıq şəkildə yenilənməlidir.
+
+`setView({x,y,zoom})`: x/y dünya pikseli ilə görünən sahənin yuxarı sol nöqtəsidir; zoom CSS piksel/native piksel nisbətidir. `panBy(dx,dy)`, `zoomAt(zoom,x,y)` CSS pikseli; `screenToWorld` və `worldToScreen` qarşılıqlı çevirmədir. `resize(w,h,dpr)` CSS ölçüləri və DPR alır. `fit({maxZoom,padding,minZoom})` mərkəzləşdirir. UI qrid və kursoru eyni çevirmə ilə çəkməlidir. Eyni kamera və dəyişiklik yoxdursa `render()` yenidən tile çəkmir. Fractional zoom-da ən yaxın qonşu və ortaq yuvarlaqlaşdırılmış blok sərhədləri istifadə olunur; 1×/2× tam piksel mövqelərində dəqiq raster ekvivalentliyi sınaqdan keçirilib.
+
+`exportRegion({x,y,width,height})` dünya native piksellərində ayrıca canvas qaytarır. Region xəritənin daxilində olmalı, maksimum 4096×4096 və 64 MiB nominal RGBA olmalıdır. `exportFull()` eyni qaydanı tətbiq edir; böyük xəritədə region ixracından istifadə edilməlidir. Bu limit PNG sıxılma vaxtında brauzerin müvəqqəti yaddaşını ölçmür. İxrac görünən canvas-ı dəyişdirmir, keşdən asılı deyil. `getStats()` nominal raster yaddaşını və iş sayğaclarını verir.
+
+## Yoxlama
+
+- `node --test tests/chunk-renderer.test.mjs`: 6 test, 6 uğurlu.
+- `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs CHROMIUM_EXECUTABLE=/path/to/chromium node scripts/check-chunk-renderer-browser.mjs`: real atlas, kölgəli və üst-üstə stamp-lar, chunk sərhədi, 1× və 2× görünüş, göl dəyişiklikləri, stamp silinməsi, kəsilmiş və tam native ixrac müqayisəsi. 2,820,453 piksel RGBA ekvivalentliyi; 256×256 məntiqi xəritədə 800×600 viewport 1,920,000 B; başlanğıc keş 6,291,456 B, pansız tam xəritə rasteri yaradılmadı; 20 pan sonrası 33,554,432 B və 38 eviction; nəhəng PNG rədd edilir.
+
+Bu modulun testləri inteqrasiya edilmiş fırça UX və brauzer FPS göstəricisi deyil. Tətbiqə qoşulduqdan sonra bütöv sistem ayrıca yoxlanmalıdır. Xüsusilə bütün dünya çox aşağı zoom-da görünərsə ilk soyuq baxış çox blok tələb edir; sonrakı lokal düzəlişlər yalnız dirty blokları yeniləyir.
