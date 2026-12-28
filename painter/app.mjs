@@ -219,23 +219,23 @@ async function fillAt(pos){
  }catch(ex){status(ex.message||'Sahə doldurula bilmədi.',true);}
  finally{setFillBusy(false);}
 }
-function stampAt(px,py,choice){
+function stampAt(px,py,choice,changes){
  const s=choice,imp=state.imports.find(i=>i.id===s?.sheet);if(!imp)return false;
  const x=Math.floor(px/imp.size)*imp.size,y=Math.floor(py/imp.size)*imp.size;
  if(x+imp.size>worldWidth()||y+imp.size>worldHeight())return false;
  const old=state.stamps.findIndex(a=>a.x===x&&a.y===y&&a.sheet===s.sheet);
  if(old>=0&&state.stamps[old].tile===s.tile)return false;
  if(old<0&&state.stamps.length>=8192){stroke.blocked++;return false;}
- if(old>=0)state.stamps.splice(old,1);
- state.stamps.push({sheet:s.sheet,tile:s.tile,x,y});return true;
+ if(old>=0){const [stamp]=state.stamps.splice(old,1);changes.push({stamp,added:false});}
+ const stamp={sheet:s.sheet,tile:s.tile,x,y};state.stamps.push(stamp);changes.push({stamp,added:true});return true;
 }
 function strokeStep(pos,batch){
  const last=stroke.last??pos;
  if(stroke.mode==='stamp-paint'){
   const imp=state.imports.find(i=>i.id===stroke.choice.sheet),steps=Math.max(1,Math.ceil(Math.hypot(pos.px-last.px,pos.py-last.py)/(imp.size/2)));
-  for(let k=0;k<=steps;k++)if(stampAt(last.px+(pos.px-last.px)*k/steps,last.py+(pos.py-last.py)*k/steps,stroke.choice)){stroke.changed=true;batch.stamps=true;}
+  for(let k=0;k<=steps;k++)if(stampAt(last.px+(pos.px-last.px)*k/steps,last.py+(pos.py-last.py)*k/steps,stroke.choice,batch.stamps)){stroke.changed=true;}
  }else if(stroke.mode==='stamp-erase'){
-  if(eraseStampSegment(state,last,pos,!stroke.last)){stroke.changed=true;batch.stamps=true;}
+  if(eraseStampSegment(state,last,pos,!stroke.last,stamp=>batch.stamps.push({stamp,added:false}))){stroke.changed=true;}
  }else{
   const points=pointsBetween([last.x,last.y],[pos.x,pos.y]),unique=new Map();
   for(const [x,y] of points)for(const q of brushPoints(state,x,y,stroke.width))unique.set(q[1]*(state.w+1)+q[0],q);
@@ -251,11 +251,11 @@ function strokeStep(pos,batch){
 function strokeStatus(){if(stroke.blocked)status(stroke.mode.startsWith('stamp')?'Maksimum 8192 tile yerləşdirilə bilər.':'Bu materialların hazır birləşməsi yoxdur. Arada ot saxla.',true);else status(stroke.mode==='stamp-erase'?'Tile silinir…':stroke.mode==='terrain-erase'?'Sahə silinir…':'Çəkilir…');}
 function drainStroke(flush=false){
  if(!stroke)return;
- const batch={points:new Map(),stamps:false},start=performance.now();
+ const batch={points:new Map(),stamps:[]},start=performance.now();
  while(stroke.queue.length&&(flush||performance.now()-start<6))strokeStep(stroke.queue.shift(),batch);
  if(batch.points.size)renderer.invalidateCells(cellCache.update([...batch.points.values()]));
- if(batch.stamps)renderer.invalidateStamps();
- if(batch.points.size||batch.stamps||cameraDirty){renderer.render();cameraDirty=false;}strokeStatus();
+ if(batch.stamps.length)renderer.invalidateStampChanges(batch.stamps);
+ if(batch.points.size||batch.stamps.length||cameraDirty){renderer.render();cameraDirty=false;}strokeStatus();
 }
 function requestFrame(){if(!frameId)frameId=requestAnimationFrame(()=>{
  frameId=0;pointerRect=null;

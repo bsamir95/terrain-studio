@@ -11,14 +11,14 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
  if(cacheBytes<(chunkTiles*TILE)**2*4)throw new RangeError('cacheBytes smaller than a chunk');
  if(!Number.isInteger(margin)||margin<0||margin>2)throw new RangeError('margin must be 0–2');
  const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx)throw Error('Canvas context unavailable');
- const step=chunkTiles*TILE, cache=new Map(), dirty=new Map();
+ const step=chunkTiles*TILE, stampStep=64, cache=new Map(), dirty=new Map(), stampDirty=new Map();
  let state=null,cols=0,rows=0,bytes=0,width=1,height=1,dpr=1,s=1,view={x:0,y:0,zoom:1},full=true,stampIndex=null;
- let counters={built:0,patched:0,patchTiles:0,tilesResolved:0,hits:0,evictions:0,rendered:0,stampDraws:0,prefetched:0};
+ let counters={built:0,patched:0,patchTiles:0,tilesResolved:0,hits:0,evictions:0,rendered:0,stampDraws:0,prefetched:0,stampIndexBuilds:0,stampIndexAdds:0,stampIndexRemoves:0,stampPartialRedraws:0};
  const key=(cx,cy)=>cy*cols+cx;
  const worldWidth=()=>state.w*TILE,worldHeight=()=>state.h*TILE;
  const needState=()=>{if(!state)throw Error('Renderer state not set');};
  const release=c=>{c.canvas.width=0;c.canvas.height=0;};
- function clearCache(){for(const c of cache.values())release(c);cache.clear();dirty.clear();bytes=0;}
+ function clearCache(){for(const c of cache.values())release(c);cache.clear();dirty.clear();stampDirty.clear();bytes=0;}
  function setState(next,{reset=true}={}){
   positive(next?.w,'state.w');positive(next?.h,'state.h');
   if(next!==state||reset||cols!==Math.ceil(next.w/chunkTiles)||rows!==Math.ceil(next.h/chunkTiles)){clearCache();full=true;stampIndex=null;}
@@ -72,22 +72,65 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
  }
  function invalidateCells(cells){needState();for(const p of cells){if(Number.isInteger(p))dirtyOne(p%state.w,Math.floor(p/state.w));else dirtyOne(p.x??p[0],p.y??p[1]);}return api;}
  function invalidateVertices(points){needState();for(const p of points){const x=p.x??p[0],y=p.y??p[1];for(let j=y-2;j<=y+1;j++)for(let i=x-2;i<=x+1;i++)dirtyOne(i,j);}return api;}
- function invalidateStamps(){stampIndex=null;full=true;return api;}
- function getStampIndex(){
-  if(stampIndex)return stampIndex;const buckets=new Map(),items=[], imports=new Map((state.imports??[]).map(i=>[i.id,i]));
-  for(const stamp of state.stamps??[]){const imp=imports.get(stamp.sheet),b=stampBounds?stampBounds(stamp,state):imp&&{x:stamp.x,y:stamp.y,width:imp.size,height:imp.size};
-   if(!b||![b.x,b.y,b.width,b.height].every(Number.isFinite)||b.width<=0||b.height<=0)continue;
-   const i=items.length;items.push({stamp,b});
-   for(let cy=Math.max(0,Math.floor(b.y/step));cy<=Math.min(rows-1,Math.ceil((b.y+b.height)/step)-1);cy++)for(let cx=Math.max(0,Math.floor(b.x/step));cx<=Math.min(cols-1,Math.ceil((b.x+b.width)/step)-1);cx++){const k=key(cx,cy);let li=buckets.get(k);if(!li)buckets.set(k,li=[]);li.push(i);}
-  }return stampIndex={buckets,items};
+ // Full replacement (load/history/import) keeps its original invalidation contract.
+ function invalidateStamps(){stampIndex=null;stampDirty.clear();full=true;return api;}
+ function stampBox(stamp,imports){const imp=imports.get(stamp.sheet),b=stampBounds?stampBounds(stamp,state):imp&&{x:stamp.x,y:stamp.y,width:imp.size,height:imp.size};
+  return b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.width>0&&b.height>0?b:null;}
+ function eachStampBucket(b,visit){
+  const count=Math.ceil(worldWidth()/stampStep),height=Math.ceil(worldHeight()/stampStep);
+  for(let y=Math.max(0,Math.floor(b.y/stampStep));y<=Math.min(height-1,Math.ceil((b.y+b.height)/stampStep)-1);y++)
+   for(let x=Math.max(0,Math.floor(b.x/stampStep));x<=Math.min(count-1,Math.ceil((b.x+b.width)/stampStep)-1);x++)visit(y*count+x);
  }
- function drawOverlay(c,area){const {buckets,items}=getStampIndex(),ids=new Set();for(let cy=Math.max(0,Math.floor(area.y/step));cy<=Math.min(rows-1,Math.ceil((area.y+area.height)/step)-1);cy++)for(let cx=Math.max(0,Math.floor(area.x/step));cx<=Math.min(cols-1,Math.ceil((area.x+area.width)/step)-1);cx++)for(const i of buckets.get(key(cx,cy))??[])ids.add(i);
-  for(const i of [...ids].sort((a,b)=>a-b)){const e=items[i];if(intersect(area,e.b)){drawStamp(c,e.stamp,state);counters.stampDraws++;}}
+ function addStamp(index,stamp,b){if(!b)return;const node={stamp,b,order:index.next++,keys:[]};
+  let refs=index.items.get(stamp);if(!refs)index.items.set(stamp,refs=[]);refs.push(node);
+  eachStampBucket(b,k=>{let bucket=index.buckets.get(k);if(!bucket)index.buckets.set(k,bucket=new Set());bucket.add(node);node.keys.push(k);});counters.stampIndexAdds++;
+ }
+ function removeStamp(index,stamp){
+  const refs=index.items.get(stamp);if(!refs||refs.length!==1)return false;
+  const node=refs[0];for(const k of node.keys){const bucket=index.buckets.get(k);bucket.delete(node);if(!bucket.size)index.buckets.delete(k);}
+  index.items.delete(stamp);counters.stampIndexRemoves++;return true;
+ }
+ function getStampIndex(){if(stampIndex)return stampIndex;
+  const index={buckets:new Map(),items:new Map(),next:0},imports=new Map((state.imports??[]).map(i=>[i.id,i]));
+  for(const stamp of state.stamps??[])addStamp(index,stamp,stampBox(stamp,imports));
+  counters.stampIndexBuilds++;return stampIndex=index;
+ }
+ function dirtyStampBox(b){
+  if(!b)return;
+  // Include a small screen-pixel margin at fractional zoom: the old draw's
+  // raster may extend to adjacent rounded device pixels, even at chunk seams.
+  const pad=Math.ceil(2/s)+1,x0=Math.max(0,Math.floor(b.x)-pad),y0=Math.max(0,Math.floor(b.y)-pad),x1=Math.min(worldWidth(),Math.ceil(b.x+b.width)+pad),y1=Math.min(worldHeight(),Math.ceil(b.y+b.height)+pad);
+  for(let cy=Math.floor(y0/step);cy<=Math.min(rows-1,Math.ceil(y1/step)-1);cy++)for(let cx=Math.floor(x0/step);cx<=Math.min(cols-1,Math.ceil(x1/step)-1);cx++){
+   const bounds=box(cx,cy),id=key(cx,cy),q={x:Math.max(x0,bounds.x),y:Math.max(y0,bounds.y),r:Math.min(x1,bounds.x+bounds.width),b:Math.min(y1,bounds.y+bounds.height)},prior=stampDirty.get(id);
+   if(prior){prior.x=Math.min(prior.x,q.x);prior.y=Math.min(prior.y,q.y);prior.r=Math.max(prior.r,q.r);prior.b=Math.max(prior.b,q.b);}else stampDirty.set(id,q);
+  }
+ }
+ /** Ordered mutations from the already-updated state: remove actual old ref,
+  * then append new ref. If index is absent a later full rebuild reads final
+  * state. Unknown refs conservatively fall back to original full invalidation. */
+ function invalidateStampChanges(changes){
+  needState();if(!changes.length)return api;const imports=new Map((state.imports??[]).map(i=>[i.id,i]));
+  for(const {stamp,added} of changes){const b=stampBox(stamp,imports);dirtyStampBox(b);
+   if(stampIndex&&b){
+    if(added)addStamp(stampIndex,stamp,b);else if(!removeStamp(stampIndex,stamp))return invalidateStamps();
+   }
+  }return api;
+ }
+ function drawOverlay(c,area){const {buckets}=getStampIndex(),nodes=new Set();eachStampBucket(area,k=>{for(const node of buckets.get(k)??[])if(intersect(area,node.b))nodes.add(node);});
+  for(const e of [...nodes].sort((a,b)=>a.order-b.order)){drawStamp(c,e.stamp,state);counters.stampDraws++;}
  }
  const edgeX=x=>Math.round((x-view.x)*s),edgeY=y=>Math.round((y-view.y)*s);
- function redrawChunk(cx,cy){const c=getChunk(cx,cy),l=edgeX(c.x),t=edgeY(c.y),r=edgeX(c.x+c.width),b=edgeY(c.y+c.height);if(r<=l||b<=t)return;
-  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c.canvas,l,t,r-l,b-t);
-  ctx.save();ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();ctx.setTransform(s,0,0,s,-view.x*s,-view.y*s);ctx.imageSmoothingEnabled=false;drawOverlay(ctx,c);ctx.restore();counters.rendered++;
+ function redrawChunk(cx,cy,area=null){const c=getChunk(cx,cy),l=edgeX(c.x),t=edgeY(c.y),r=edgeX(c.x+c.width),b=edgeY(c.y+c.height);if(r<=l||b<=t)return;
+  const left=area?Math.max(l,edgeX(area.x)):l,top=area?Math.max(t,edgeY(area.y)):t,right=area?Math.min(r,edgeX(area.r)):r,bottom=area?Math.min(b,edgeY(area.b)):b;
+  if(right<=left||bottom<=top)return;
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+  // Draw the same whole native terrain chunk under the clip, not a resized
+  // sub-image: sampling/rounding stays identical to original full redraw.
+  ctx.drawImage(c.canvas,l,t,r-l,b-t);ctx.setTransform(s,0,0,s,-view.x*s,-view.y*s);ctx.imageSmoothingEnabled=false;
+  // Include native-pixel margin for conservative candidate lookup; device
+  // clip ensures no pixels outside dirty screen area are touched.
+  const region=area?{x:Math.max(c.x,area.x-2),y:Math.max(c.y,area.y-2),width:Math.min(c.x+c.width,area.r+2)-Math.max(c.x,area.x-2),height:Math.min(c.y+c.height,area.b+2)-Math.max(c.y,area.y-2)}:c;
+  drawOverlay(ctx,region);ctx.restore();counters.rendered++;if(area)counters.stampPartialRedraws++;
  }
  function visibleRange(){return {
   loX:Math.max(0,Math.floor(view.x/step)),loY:Math.max(0,Math.floor(view.y/step)),
@@ -108,7 +151,7 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
  function render(){needState();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
   if(full){ctx.clearRect(0,0,canvas.width,canvas.height);}
   const {loX,loY,hiX,hiY}=visibleRange();
-  for(let cy=loY;cy<=hiY;cy++)for(let cx=loX;cx<=hiX;cx++){const id=key(cx,cy);if(full||dirty.has(id)){redrawChunk(cx,cy);dirty.delete(id);}}
+  for(let cy=loY;cy<=hiY;cy++)for(let cx=loX;cx<=hiX;cx++){const id=key(cx,cy);if(full||dirty.has(id)){redrawChunk(cx,cy);dirty.delete(id);}else if(stampDirty.has(id))redrawChunk(cx,cy,stampDirty.get(id));}stampDirty.clear();
   // Only retain dirty markers for already cached chunks, since misses always rebuild.
   for(const id of dirty.keys())if(!cache.has(id))dirty.delete(id);
   // Warm at most two nearby chunks per render, never evict visible chunks for prefetch.
@@ -122,7 +165,7 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
   drawOverlay(c,{x,y,width:w,height:h});return out;
  }
  function exportFull(){needState();return exportRegion({x:0,y:0,width:worldWidth(),height:worldHeight()});}
- function getStats(){return {...counters,cacheBytes:bytes,cacheChunks:cache.size,cacheLimit:cacheBytes,viewportBytes:canvas.width*canvas.height*4,viewportWidth:canvas.width,viewportHeight:canvas.height,dirtyChunks:dirty.size,view:{...view}};}
+ function getStats(){return {...counters,cacheBytes:bytes,cacheChunks:cache.size,cacheLimit:cacheBytes,viewportBytes:canvas.width*canvas.height*4,viewportWidth:canvas.width,viewportHeight:canvas.height,dirtyChunks:dirty.size,dirtyStampChunks:stampDirty.size,view:{...view}};}
  function dispose(){clearCache();stampIndex=null;state=null;full=true;}
- const api={setState,resize,setView,prepareVisible,render,invalidateCells,invalidateVertices,invalidateStamps,screenToWorld,worldToScreen,panBy,zoomAt,fit,exportRegion,exportFull,getStats,dispose};return api;
+ const api={setState,resize,setView,prepareVisible,render,invalidateCells,invalidateVertices,invalidateStamps,invalidateStampChanges,screenToWorld,worldToScreen,panBy,zoomAt,fit,exportRegion,exportFull,getStats,dispose};return api;
 }

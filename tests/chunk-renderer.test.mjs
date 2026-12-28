@@ -16,3 +16,17 @@ test('Visible chunk prewarm yields without compositing displayed canvas and fina
  assert.equal(yields,4);const warm=r.getStats();assert.equal(warm.built-before.built,4);assert.equal(warm.rendered,before.rendered);
  r.render();const done=r.getStats();assert.equal(done.rendered-before.rendered,4);assert.ok(done.built-warm.built<=2); // optional neighbor prefetch only
 });
+test('incremental stamp replacement redraws narrow dirty regions, no terrain patch or full index rebuild',()=>{
+ let draws=[];const {r,state}=setup(64,64,{drawStamp:(_,s)=>draws.push(s.tag),stampBounds:s=>({x:s.x,y:s.y,width:s.w,height:s.h})});
+ const first={tag:'first',x:500,y:500,w:64,h:64},last={tag:'last',x:505,y:500,w:64,h:64},remote={tag:'remote',x:720,y:600,w:8,h:8};
+ state.stamps=[first,last,remote];r.invalidateStamps().render();const before=r.getStats();draws=[];
+ const replacement={...first,tag:'replacement'};state.stamps.splice(0,1);state.stamps.push(replacement);
+ r.invalidateStampChanges([{stamp:first,added:false},{stamp:replacement,added:true}]).render();
+ const after=r.getStats();assert.equal(after.stampIndexBuilds,before.stampIndexBuilds);assert.equal(after.stampIndexAdds-before.stampIndexAdds,1);assert.equal(after.stampIndexRemoves-before.stampIndexRemoves,1);
+ assert.equal(after.tilesResolved,before.tilesResolved);assert.equal(after.stampPartialRedraws-before.stampPartialRedraws,4);
+ assert.ok(!draws.includes('first')&&!draws.includes('remote'));for(let i=0;i<draws.length;i+=2)assert.deepEqual(draws.slice(i,i+2),['last','replacement']);
+ draws=[];r.exportRegion({x:500,y:500,width:64,height:64});assert.deepEqual(draws,['last','replacement']);
+ // Temporary add/remove in one ordered batch does not leak into render/export.
+ const tmp={tag:'tmp',x:501,y:501,w:8,h:8};r.invalidateStampChanges([{stamp:tmp,added:true},{stamp:tmp,added:false}]).render();draws=[];
+ r.exportRegion({x:500,y:500,width:64,height:64});assert.deepEqual(draws,['last','replacement']);
+});
