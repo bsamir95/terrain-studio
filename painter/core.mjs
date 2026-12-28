@@ -18,19 +18,24 @@ export const MATERIALS=[
 const IDS=new Set(MATERIALS.map(m=>m.id));
 export const key=(a,b)=>[a,b].sort().join('|');
 export function makeResolver(manifest) {
- const byId=new Map(),pairs=new Map(),pure=new Map();
+ const byId=new Map(),pairs=new Map(),pure=new Map(),triads=manifest.triads??[];
  for(const a of manifest.atlases){
   if(!a.masks.every(v=>v.length)) throw Error('Natamam atlas');
   byId.set(a.id,a);pairs.set(key(a.a,a.b),a);
   if(!pure.has(a.a))pure.set(a.a,{atlas:a,mask:0});
   if(!pure.has(a.b))pure.set(a.b,{atlas:a,mask:15});
  }
+ for(const t of triads){if(Object.keys(t.keys).length!==81)throw Error('Natamam üçmateriallı atlas');byId.set(t.id,t);}
  const variant=(x,y,seed)=>{let n=Math.imul(x+1,1597334677)^Math.imul(y+1,3812015801)^seed;n=Math.imul(n^(n>>>16),2246822507);return (n^(n>>>13))>>>0;};
  const resolve=(colors,x,y,seed)=>{
   const s=[...new Set(colors)];let p,mask;
   if(s.length===1){p=pure.get(s[0]);if(!p)return null;mask=p.mask;p=p.atlas;}
-  else if(s.length===2){p=pairs.get(key(...s));if(!p)return null;mask=colors.reduce((n,c,i)=>n+(c===p.b?1<<i:0),0);}
-  else return null;
+  else if(s.length===2&&pairs.has(key(...s))){p=pairs.get(key(...s));mask=colors.reduce((n,c,i)=>n+(c===p.b?1<<i:0),0);}
+  else {
+   const t=triads.find(t=>s.every(c=>t.materials.includes(c)));if(!t)return null;
+   const k=colors.map(c=>t.materials.indexOf(c)).join(''),variants=t.keys[k];if(!variants?.length)return null;
+   return {atlas:t.id,mask:k,tile:variants[variant(x,y,seed)%variants.length]};
+  }
   const variants=p.masks[mask];return {atlas:p.id,mask,tile:variants[variant(x,y,seed)%variants.length]};
  };
  return {resolve,byId};
@@ -98,7 +103,7 @@ export function starter(engine){
  const cx=y=>5+1.45*Math.sin(y*.48)+y*.15;
  region('river',(x,y)=>Math.abs(x-cx(y))<1.65);
  region('lake',(x,y)=>((x-18.4)/4.5)**2+((y-12.7)/3.6)**2<1);
- region('soil',(x,y)=>y<8&&Math.abs(x-(14.8+Math.sin(y*.55)*1.9))<1);
+ region('soil',(x,y)=>(y<8&&Math.abs(x-(14.8+Math.sin(y*.55)*1.9))<1)||(x>=Math.ceil(cx(7)+1.65)&&x<=14&&Math.abs(y-7.6)<1));
  region('forest',(x,y)=>((x-2)/2.5)**2+((y-14.5)/3.6)**2<1);
  return p;
 }

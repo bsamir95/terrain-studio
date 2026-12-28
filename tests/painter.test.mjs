@@ -30,8 +30,14 @@ test('Lake depth ring preserves logical lake material and no sand',()=>{
  assert.ok(a.includes('lake-deep'));assert.ok(a.includes('lake-shallow'));assert.ok(!a.includes('sand'));buildCells(p,engine);
 });
 test('Unsupported material contact is rejected and does not erase neighbor',()=>{
- const p=blank(12,12);paint(p,[[5,5]],'soil',engine);const before=clone(p);
+ const p=blank(12,12);paint(p,[[5,5]],'gravel',engine);const before=clone(p);
  const r=paint(p,[[6,5]],'river',engine);assert.equal(r.changed,0);assert.equal(r.blocked,1);assert.deepEqual(p,before);buildCells(p,engine);
+});
+test('All 81 grass/soil/river ready keys and actual road to river contact',()=>{
+ const t=manifest.triads[0];assert.equal(Object.keys(t.keys).length,81);
+ let n=0;for(const [k,ids] of Object.entries(t.keys)){assert.equal(ids.length,4);const colors=[...k].map(i=>t.materials[Number(i)]);const r=engine.resolve(colors,2,3,99);assert.ok(r,k);if(new Set(colors).size===3||new Set(colors).size===2&&!colors.includes('grass')){assert.equal(r.atlas,t.id);assert.ok(ids.includes(r.tile));n++;}}
+ assert.equal(n,50);
+ const p=blank(12,12);paint(p,[[5,5]],'soil',engine);const r=paint(p,[[6,5]],'river',engine);assert.equal(r.changed,1);assert.equal(r.blocked,0);assert.equal(p.vertices[5*(p.w+1)+5],'soil');assert.ok(buildCells(p,engine).some(c=>c.atlas===t.id)); 
 });
 test('Unsupported sea shore near existing path is rejected, path unchanged',()=>{
  const p=blank(16,16);paint(p,[[6,6]],'soil',engine);const old=clone(p);

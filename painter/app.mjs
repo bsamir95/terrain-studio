@@ -4,9 +4,9 @@ const canvas=$('map'),ctx=canvas.getContext('2d',{alpha:false});
 const manifest=await fetch('./assets/terrain.json').then(r=>{if(!r.ok)throw Error('Atlas yüklənmədi');return r.json();});
 const engine=makeResolver(manifest);
 async function loadImage(src){const im=new Image();im.src=src;await im.decode();return im;}
-const images=new Map(await Promise.all(manifest.atlases.map(async a=>[a.id,await loadImage(a.image)])));
-let state=starter(engine),undoStack=[],redoStack=[],material='river',tool='paint',brushSize=2,zoom=1,grid=false,stampChoice=null,sheetImages=new Map(),stroke=null,dirty=false;
-const zoomLevels=[0.25,0.375,0.5,0.75,1,1.5,2,3,4];
+const images=new Map(await Promise.all([...manifest.atlases,...(manifest.triads??[])].map(async a=>[a.id,await loadImage(a.image)])));
+let state=starter(engine),undoStack=[],redoStack=[],material=window.innerWidth<=660?'soil':'river',tool='paint',brushSize=2,zoom=1,grid=false,stampChoice=null,sheetImages=new Map(),stroke=null,dirty=false;
+const zoomLevels=[0.25,0.375,0.45,0.5,0.75,1,1.5,2,3,4];
 const describe=()=>tool==='erase'?'Silgi':stampChoice?'Tile yerləşdir':MATERIALS.find(m=>m.id===material).name;
 function status(note='',warning=false){$('status').textContent=note||describe()+' · Xəritədə çək';$('status').classList.toggle('warn',warning);}
 function drawTile(c,atlas,tid,x,y,w=32,h=32){const a=engine.byId.get(atlas),im=images.get(atlas);c.imageSmoothingEnabled=false;c.drawImage(im,(tid%a.columns)*TILE,Math.floor(tid/a.columns)*TILE,TILE,TILE,x,y,w,h);}
@@ -32,7 +32,7 @@ function setZoom(i){
  const next=zoomLevels[Math.max(0,Math.min(zoomLevels.length-1,i))];
  if(next===zoom)return;zoom=next;resizeCanvas();$('cursor').style.display='none';
 }
-function fitInitial(){const view=$('viewport');const availableW=view.clientWidth-60,availableH=view.clientHeight-45;const max=Math.min(availableW/canvas.width,availableH/canvas.height,1);zoom=zoomLevels.findLast(z=>z<=max)??0.25;resizeCanvas();}
+function fitInitial(){const view=$('viewport');const mobile=window.innerWidth<=660,availableW=view.clientWidth-(mobile?22:60),availableH=view.clientHeight-(mobile?22:45);const max=Math.min(availableW/canvas.width,availableH/canvas.height,1);zoom=zoomLevels.findLast(z=>z<=max)??0.25;resizeCanvas();}
 function palette(){
  const div=$('palette');div.replaceChildren();
  for(const g of [...new Set(MATERIALS.map(x=>x.group))]){
