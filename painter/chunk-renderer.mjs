@@ -11,9 +11,9 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
  if(cacheBytes<(chunkTiles*TILE)**2*4)throw new RangeError('cacheBytes smaller than a chunk');
  if(!Number.isInteger(margin)||margin<0||margin>2)throw new RangeError('margin must be 0–2');
  const ctx=canvas.getContext('2d',{alpha:false}); if(!ctx)throw Error('Canvas context unavailable');
- const step=chunkTiles*TILE, cache=new Map(), dirty=new Set();
+ const step=chunkTiles*TILE, cache=new Map(), dirty=new Map();
  let state=null,cols=0,rows=0,bytes=0,width=1,height=1,dpr=1,s=1,view={x:0,y:0,zoom:1},full=true,stampIndex=null;
- let counters={built:0,tilesResolved:0,hits:0,evictions:0,rendered:0,stampDraws:0,prefetched:0};
+ let counters={built:0,patched:0,patchTiles:0,tilesResolved:0,hits:0,evictions:0,rendered:0,stampDraws:0,prefetched:0};
  const key=(cx,cy)=>cy*cols+cx;
  const worldWidth=()=>state.w*TILE,worldHeight=()=>state.h*TILE;
  const needState=()=>{if(!state)throw Error('Renderer state not set');};
@@ -51,11 +51,25 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
    c={...b,canvas:surface,ctx:context,bytes:cost};bytes+=cost;
   }else cache.delete(id);
   c.ctx.imageSmoothingEnabled=false;
-  c.ctx.clearRect(0,0,c.width,c.height);
-  for(let y=0;y<c.height;y+=TILE)for(let x=0;x<c.width;x+=TILE){const q=resolveCell(state,(c.x+x)/TILE,(c.y+y)/TILE);if(q==null)throw Error('Unresolved terrain cell');drawTile(c.ctx,q,x,y,TILE,TILE);counters.tilesResolved++;}
-  cache.set(id,c);counters.built++;return c;
+  const draw=(x,y)=>{const q=resolveCell(state,(c.x+x)/TILE,(c.y+y)/TILE);if(q==null)throw Error('Unresolved terrain cell');drawTile(c.ctx,q,x,y,TILE,TILE);counters.tilesResolved++;};
+  if(old){
+   // Only cached chunks have a valid base. Each dirty cell is deduplicated in native coordinates.
+   const cells=dirty.get(id);
+   for(const i of cells){draw((i%chunkTiles)*TILE,Math.floor(i/chunkTiles)*TILE);}
+   counters.patched++;counters.patchTiles+=cells.size;
+  }else{
+   c.ctx.clearRect(0,0,c.width,c.height);
+   for(let y=0;y<c.height;y+=TILE)for(let x=0;x<c.width;x+=TILE)draw(x,y);
+   counters.built++;
+  }
+  cache.set(id,c);return c;
  }
- function dirtyOne(x,y){if(Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<state.w&&y<state.h)dirty.add(key(Math.floor(x/chunkTiles),Math.floor(y/chunkTiles)));}
+ function dirtyOne(x,y){
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=state.w||y>=state.h)return;
+  const id=key(Math.floor(x/chunkTiles),Math.floor(y/chunkTiles));
+  let cells=dirty.get(id);if(!cells)dirty.set(id,cells=new Set());
+  cells.add((y%chunkTiles)*chunkTiles+x%chunkTiles);
+ }
  function invalidateCells(cells){needState();for(const p of cells){if(Number.isInteger(p))dirtyOne(p%state.w,Math.floor(p/state.w));else dirtyOne(p.x??p[0],p.y??p[1]);}return api;}
  function invalidateVertices(points){needState();for(const p of points){const x=p.x??p[0],y=p.y??p[1];for(let j=y-2;j<=y+1;j++)for(let i=x-2;i<=x+1;i++)dirtyOne(i,j);}return api;}
  function invalidateStamps(){stampIndex=null;full=true;return api;}
@@ -80,7 +94,7 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
   const loX=Math.max(0,Math.floor(view.x/step)),loY=Math.max(0,Math.floor(view.y/step)),hiX=Math.min(cols-1,Math.ceil((view.x+canvas.width/s)/step)-1),hiY=Math.min(rows-1,Math.ceil((view.y+canvas.height/s)/step)-1);
   for(let cy=loY;cy<=hiY;cy++)for(let cx=loX;cx<=hiX;cx++){const id=key(cx,cy);if(full||dirty.has(id)){redrawChunk(cx,cy);dirty.delete(id);}}
   // Only retain dirty markers for already cached chunks, since misses always rebuild.
-  for(const id of dirty)if(!cache.has(id))dirty.delete(id);
+  for(const id of dirty.keys())if(!cache.has(id))dirty.delete(id);
   // Warm at most two nearby chunks per render, never evict visible chunks for prefetch.
   if(full&&margin&&hiX>=loX&&hiY>=loY){let count=0;outer:for(let cy=Math.max(0,loY-margin);cy<=Math.min(rows-1,hiY+margin);cy++)for(let cx=Math.max(0,loX-margin);cx<=Math.min(cols-1,hiX+margin);cx++){
    if(cx>=loX&&cx<=hiX&&cy>=loY&&cy<=hiY)continue;const id=key(cx,cy),b=box(cx,cy);if(!cache.has(id)&&bytes+b.width*b.height*4<=cacheBytes){getChunk(cx,cy);counters.prefetched++;if(++count>=2)break outer;}

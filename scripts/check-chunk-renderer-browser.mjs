@@ -28,7 +28,7 @@ try{
   let pixels=0;const reference=(x,y,w,h,zoom=1)=>{const b=makeCanvas(w,h),c=b.getContext('2d',{alpha:false});c.imageSmoothingEnabled=false;c.drawImage(native(),x,y,w/zoom,h/zoom,0,0,w,h);return b;};
   renderer.setState(state).resize(640,568).setView({x:251,y:240,zoom:1}).render();pixels+=compare(view,reference(251,240,640,568),'1x viewport across seams');
   renderer.setView({x:468,y:471,zoom:2}).render();pixels+=compare(view,reference(468,471,640,568,2),'2x viewport + stamped overlap');
-  renderer.setView({x:251,y:240,zoom:1}).render();const edited=paint(state,[[16,16]],'grass',engine);renderer.invalidateVertices(edited.touched).render();pixels+=compare(view,reference(251,240,640,568),'dirty lake shore');
+  renderer.setView({x:251,y:240,zoom:1}).render();const edited=paint(state,[[16,16]],'grass',engine);const beforePatch=renderer.getStats();renderer.invalidateVertices(edited.touched).render();const afterPatch=renderer.getStats(),patchDraws=afterPatch.tilesResolved-beforePatch.tilesResolved;if(patchDraws!==16||afterPatch.built!==beforePatch.built||afterPatch.patched-beforePatch.patched!==4)throw Error('dirty patch must resolve 16 cells in four chunks');pixels+=compare(view,reference(251,240,640,568),'dirty lake shore');
   state.stamps.splice(0,1);renderer.invalidateStamps().render();pixels+=compare(view,reference(251,240,640,568),'stamp removal');
   const out=renderer.exportRegion({x:507,y:491,width:61,height:73});pixels+=compare(out,reference(507,491,61,73),'unaligned native export');pixels+=compare(renderer.exportFull(),native(),'full native export');
   // Smallest viewport and a 256x256 logical map. No native full map allocation.
@@ -36,6 +36,6 @@ try{
   for(let i=0;i<20;i++)renderer.setView({x:i*352,y:3000+(i%2)*640,zoom:1}).render();const end=renderer.getStats();
   if(end.cacheBytes>32*1024*1024||end.viewportBytes!==800*600*4||start.tilesResolved>5000||end.evictions===0)throw Error('memory/culling failure: '+JSON.stringify({start,end}));
   let rejected=false;try{renderer.exportFull();}catch(e){rejected=/raster limit/.test(e.message);}if(!rejected)throw Error('oversized export accepted');
-  return {exactPixelsCompared:pixels,initialLargeCacheBytes:start.cacheBytes,finalCacheBytes:end.cacheBytes,viewportBytes:end.viewportBytes,evictions:end.evictions,largeMapCachedChunks:end.cacheChunks,oversizedExportRejected:rejected};
+  return {exactPixelsCompared:pixels,patchDraws,previousDirtyChunkDraws:1024,initialLargeCacheBytes:start.cacheBytes,finalCacheBytes:end.cacheBytes,viewportBytes:end.viewportBytes,evictions:end.evictions,largeMapCachedChunks:end.cacheChunks,oversizedExportRejected:rejected};
  });assert.deepEqual(errors,[]);console.log(JSON.stringify(result,null,2));
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
