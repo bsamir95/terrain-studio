@@ -181,7 +181,10 @@ input[type=number]{
   display:flex;justify-content:space-between;align-items:center;padding:0 18px;color:#cacbd3;
   background:#22242b;border-top:1px solid var(--line);font-size:12px;gap:12px;
 }
+.status #status{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status #status.warn{color:#ffd18f}
+.motion-toggle{min-height:26px;width:32px;padding:3px;display:grid;place-items:center;background:#292c34;border-color:#484b55;flex:none}
+.motion-toggle[aria-pressed=true]{color:#ffd5a1;background:var(--accent-soft);border-color:var(--accent)}
 .status #coordinates{white-space:nowrap;font-variant-numeric:tabular-nums;color:#b6b9c5}
 dialog{
   background:#252830;color:var(--text);border:1px solid #716554;border-radius:5px;
