@@ -38,18 +38,21 @@ export function makeResolver(manifest) {
  }
  for(const t of triads){if(Object.keys(t.keys).length!==81)throw Error('Natamam üçmateriallı atlas');byId.set(t.id,t);}
  const variant=(x,y,seed)=>{let n=Math.imul(x+1,1597334677)^Math.imul(y+1,3812015801)^seed;n=Math.imul(n^(n>>>16),2246822507);return (n^(n>>>13))>>>0;};
- const resolve=(colors,x,y,seed)=>{
-  const s=[...new Set(colors)];let p,mask;
-  if(s.length===1){p=pure.get(s[0]);if(!p)return null;mask=p.mask;p=p.atlas;}
-  else if(s.length===2&&pairs.has(key(...s))){p=pairs.get(key(...s));mask=colors.reduce((n,c,i)=>n+(c===p.b?1<<i:0),0);}
-  else {
-   const t=triads.find(t=>s.every(c=>t.materials.includes(c)));if(!t)return null;
-   const k=colors.map(c=>t.materials.indexOf(c)).join(''),variants=t.keys[k];if(!variants?.length)return null;
-   return {atlas:t.id,mask:k,tile:variants[variant(x,y,seed)%variants.length]};
-  }
-  const variants=p.masks[mask];return {atlas:p.id,mask,tile:variants[variant(x,y,seed)%variants.length]};
- };
- return {resolve,byId,packId};
+ // Eligibility and variant lists depend only on the ordered corner colors;
+ // world coordinates/seed only select a variant. Bound cache size for custom atlases.
+ const descriptors=new Map();
+ function descriptor(colors){
+  const raw=colors.join('|');
+  if(descriptors.has(raw))return descriptors.get(raw);
+  const s=[...new Set(colors)];let p,mask,r=null;
+  if(s.length===1){p=pure.get(s[0]);if(p){mask=p.mask;p=p.atlas;r={atlas:p.id,mask,variants:p.masks[mask]};}}
+  else if(s.length===2&&pairs.has(key(...s))){p=pairs.get(key(...s));mask=colors.reduce((n,c,i)=>n+(c===p.b?1<<i:0),0);r={atlas:p.id,mask,variants:p.masks[mask]};}
+  else {const t=triads.find(t=>s.every(c=>t.materials.includes(c)));if(t){const k=colors.map(c=>t.materials.indexOf(c)).join(''),variants=t.keys[k];if(variants?.length)r={atlas:t.id,mask:k,variants};}}
+  if(descriptors.size>=4096)descriptors.clear();
+  descriptors.set(raw,r);return r;
+ }
+ const resolve=(colors,x,y,seed)=>{const d=descriptor(colors);return d?{atlas:d.atlas,mask:d.mask,tile:d.variants[variant(x,y,seed)%d.variants.length]}:null;};
+ return {resolve,byId,packId,supports:colors=>!!descriptor(colors)};
 }
 export function blank(w=24,h=18,seed=2048,{maxSize=LEGACY_MAX_MAP,packId=LEGACY_PACK_ID}={}){
  if(!Number.isInteger(maxSize)||maxSize<8||maxSize>MAX_MAP)throw Error('Xəritə həddi yanlışdır.');
@@ -103,7 +106,7 @@ function validNear(p,points,engine){
  }
  for(const n of dirtyCellIndices(p,points)){
   const x=n%p.w,y=Math.floor(n/p.w);
-  if(!engine.resolve([at(x,y),at(x+1,y),at(x+1,y+1),at(x,y+1)],x,y,p.seed))return false;
+  const colors=[at(x,y),at(x+1,y),at(x+1,y+1),at(x,y+1)];if(!(engine.supports?engine.supports(colors):engine.resolve(colors,x,y,p.seed)))return false;
  }
  return true;
 }
@@ -239,12 +242,12 @@ export function stampHitIndex(p,px,py){
  return p.stamps.findLastIndex(s=>{const a=p.imports.find(i=>i.id===s.sheet);return a&&px>=s.x&&px<s.x+a.size&&py>=s.y&&py<s.y+a.size;});
 }
 export function beginEraseTarget(p,px,py){return stampHitIndex(p,px,py)>=0?'stamp':'terrain';}
-export function eraseStampSegment(p,a,b,includeStart=true){
+export function eraseStampSegment(p,a,b,includeStart=true,onErase=null){
  // Min supported stamp is 8px; interpolate so a fast drag cannot skip its full width.
  // Never calls terrain paint, including when the stamp has already been erased.
  const steps=Math.ceil(Math.hypot(b.px-a.px,b.py-a.py)/4);let changed=0;
  // A click has exactly one sample; subsequent move skips its already processed start.
- for(let k=includeStart?0:1;k<=steps;k++){const f=steps?k/steps:0,x=a.px+(b.px-a.px)*f,y=a.py+(b.py-a.py)*f,i=stampHitIndex(p,x,y);if(i>=0){p.stamps.splice(i,1);changed++;}}
+ for(let k=includeStart?0:1;k<=steps;k++){const f=steps?k/steps:0,x=a.px+(b.px-a.px)*f,y=a.py+(b.py-a.py)*f,i=stampHitIndex(p,x,y);if(i>=0){const stamp=p.stamps[i];if(onErase)onErase(stamp,p.imports.find(imp=>imp.id===stamp.sheet));p.stamps.splice(i,1);changed++;}}
  return changed;
 }
 export function importProject(data,engine,{maxSize=LEGACY_MAX_MAP}={}){

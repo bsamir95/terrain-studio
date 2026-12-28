@@ -81,3 +81,18 @@ test('A single click erases exactly the top overlapping stamp, repeated stationa
  assert.equal(p.stamps.length,1);assert.equal(p.stamps[0].sheet,'a');
  assert.equal(eraseStampSegment(p,pos,pos,false),0);assert.equal(p.stamps.length,1);
 });
+
+test('Cached corner descriptors preserve the same eligibility and deterministic variants',()=>{
+ const physical=[...new Set(manifest.atlases.flatMap(a=>[a.a,a.b]))];
+ const reference=makeResolver(manifest);
+ for(const a of physical)for(const b of physical)for(const c of physical)for(const d of physical){
+  const colors=[a,b,c,d];const supported=!!reference.resolve(colors,0,0,2048);
+  assert.equal(engine.supports(colors),supported);
+  assert.deepEqual(engine.resolve(colors,11,39,988),reference.resolve(colors,11,39,988));
+ }
+});
+test('Stamp erase callback reports exact removed region and preserves other layers',()=>{
+ const p=blank(8,8);p.imports=[{id:'a',size:16},{id:'b',size:64}];p.stamps=[{sheet:'a',tile:0,x:32,y:32},{sheet:'b',tile:0,x:32,y:32}];
+ const point={px:36,py:36},regions=[];assert.equal(eraseStampSegment(p,point,point,true,(s,imp)=>regions.push([s.x,s.y,imp.size])),1);
+ assert.deepEqual(regions,[[32,32,64]]);assert.equal(p.stamps[0].sheet,'a');assert.ok(p.vertices.every(v=>v==='grass'));
+});
