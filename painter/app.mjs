@@ -1,40 +1,91 @@
-import {TILE,MATERIALS,makeResolver,blank,clone,starter,buildCells,paint,brushPoints,pointsBetween,importProject,serialize,cellColors,beginEraseTarget,eraseStampSegment} from './core.mjs';
+import {TILE,MATERIALS,MAX_MAP,makeResolver,blank,clone,starter,createCellCache,paint,brushPoints,pointsBetween,importProject,serialize,pngExportInfo,applyTerrainDelta,beginEraseTarget,eraseStampSegment} from './core.mjs';
+import {createChunkRenderer} from './chunk-renderer.mjs';
 const $=id=>document.getElementById(id);
-const canvas=$('map'),ctx=canvas.getContext('2d',{alpha:false});
+const canvas=$('map'),viewport=$('viewport');
 const manifest=await fetch('./assets/terrain.json').then(r=>{if(!r.ok)throw Error('Atlas yüklənmədi');return r.json();});
 const engine=makeResolver(manifest);
 async function loadImage(src){const im=new Image();im.src=src;await im.decode();return im;}
 const images=new Map(await Promise.all([...manifest.atlases,...(manifest.triads??[])].map(async a=>[a.id,await loadImage(a.image)])));
 let state=starter(engine),undoStack=[],redoStack=[],material=window.innerWidth<=660?'soil':'river',tool='paint',brushSize=2,zoom=1,grid=false,stampChoice=null,sheetImages=new Map(),stroke=null,dirty=false;
 const zoomLevels=[0.25,0.375,0.45,0.5,0.75,1,1.5,2,3,4];
+const viewportLimit=MAX_MAP; // 256 is a bounded pilot, not a full-map raster.
+let cellCache=createCellCache(state,engine),cameraDirty=false;
+const worldWidth=()=>state.w*TILE,worldHeight=()=>state.h*TILE;
+const renderer=createChunkRenderer({
+ canvas,resolveCell:(_p,x,y)=>cellCache.get(x,y),
+ drawTile:(c,q,x,y,w,h)=>drawTile(c,q.atlas,q.tile,x,y,w,h),
+ drawStamp:(c,s,p)=>{
+  const imp=p.imports.find(i=>i.id===s.sheet),im=imp&&sheetImages.get(imp.url);if(!imp||!im)return;
+  const cols=imp.width/imp.size;c.imageSmoothingEnabled=false;c.drawImage(im,(s.tile%cols)*imp.size,Math.floor(s.tile/cols)*imp.size,imp.size,imp.size,s.x,s.y,imp.size,imp.size);
+ },
+});
+renderer.setState(state);
 const describe=()=>tool==='erase'?'Silgi':stampChoice?'Tile yerləşdir':MATERIALS.find(m=>m.id===material).name;
-function status(note='',warning=false){const el=$('status'),message=note||describe()+' · Xəritədə çək';if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',warning);}
+function status(note='',warning=false){const el=$('status'),message=note||describe()+(window.innerWidth<=660?' · 2 barmaqla gəz':' · Space + sürüklə: gəz');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',warning);}
 function refreshHistory(){const u=$('undo'),r=$('redo');u.disabled=!undoStack.length;r.disabled=!redoStack.length;}
-function markRect(cells,x,y,w,h){for(let b=Math.max(0,Math.floor(y/TILE));b<=Math.min(state.h-1,Math.ceil((y+h)/TILE)-1);b++)for(let a=Math.max(0,Math.floor(x/TILE));a<=Math.min(state.w-1,Math.ceil((x+w)/TILE)-1);a++)cells.add(b*state.w+a);}
-function markTerrain(cells,points){for(const [x,y] of points)markRect(cells,(x-2)*TILE,(y-2)*TILE,4*TILE,4*TILE);}
 function drawTile(c,atlas,tid,x,y,w=32,h=32){const a=engine.byId.get(atlas),im=images.get(atlas);c.imageSmoothingEnabled=false;c.drawImage(im,(tid%a.columns)*TILE,Math.floor(tid/a.columns)*TILE,TILE,TILE,x,y,w,h);}
-function drawStamps(cells=null){
- for(const s of state.stamps){const imp=state.imports.find(i=>i.id===s.sheet),im=imp&&sheetImages.get(imp.url);if(!imp||!im)continue;if(cells){let intersects=false;for(let b=Math.floor(s.y/TILE);b<Math.ceil((s.y+imp.size)/TILE)&&!intersects;b++)for(let a=Math.floor(s.x/TILE);a<Math.ceil((s.x+imp.size)/TILE);a++)if(cells.has(b*state.w+a)){intersects=true;break;}if(!intersects)continue;}const cols=imp.width/imp.size;ctx.drawImage(im,(s.tile%cols)*imp.size,Math.floor(s.tile/cols)*imp.size,imp.size,imp.size,s.x,s.y,imp.size,imp.size);}
-}
-function drawTerrainUpdates(dirtyCells){
- if(!dirtyCells.size)return;
- for(const i of dirtyCells){const x=i%state.w,y=Math.floor(i/state.w),q=engine.resolve(cellColors(state,x,y),x,y,state.seed);if(!q)throw Error('Uyğun olmayan tile');drawTile(ctx,q.atlas,q.tile,x*TILE,y*TILE);}
- if(state.stamps.length){ctx.save();ctx.beginPath();for(const i of dirtyCells)ctx.rect((i%state.w)*TILE,Math.floor(i/state.w)*TILE,TILE,TILE);ctx.clip();drawStamps(dirtyCells);ctx.restore();}
-}
-function drawMap(){
- if(canvas.width!==state.w*TILE||canvas.height!==state.h*TILE){canvas.width=state.w*TILE;canvas.height=state.h*TILE;resizeCanvas();}
- ctx.imageSmoothingEnabled=false;
- const cells=buildCells(state,engine);
- for(let i=0;i<cells.length;i++){const q=cells[i];drawTile(ctx,q.atlas,q.tile,(i%state.w)*TILE,Math.floor(i/state.w)*TILE);}
- drawStamps();
+function refreshMapMetadata(){
  $('dimensions').textContent=state.w+' × '+state.h+' · '+TILE+'px';refreshHistory();
+ const full=pngExportInfo(state).allowed,b=$('export-png');
+ b.querySelector('span').textContent=full?'PNG ixrac':'PNG sahə';
+ b.title=full?'Bütün xəritəni native PNG ixrac et':'Xəritə 4096px həddindən böyükdür. Hazırda görünən hissəni native PNG ixrac et; bütöv layihəni JSON ilə saxla.';
 }
-function resizeCanvas(){pointerRect=null;canvas.style.width=canvas.width*zoom+'px';canvas.style.height=canvas.height*zoom+'px';$('grid-overlay').style.backgroundSize=(TILE*zoom)+'px '+(TILE*zoom)+'px';$('zoom-value').textContent=Math.round(zoom*100)+'%';}
-function setZoom(i){
- const next=zoomLevels[Math.max(0,Math.min(zoomLevels.length-1,i))];
- if(next===zoom)return;zoom=next;resizeCanvas();cursorKey='';$('cursor').style.display='none';
+function availableSize(){
+ const style=getComputedStyle(viewport);
+ return {w:Math.max(1,viewport.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)),h:Math.max(1,viewport.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom))};
 }
-function fitInitial(){const view=$('viewport');const mobile=window.innerWidth<=660,availableW=view.clientWidth-(mobile?22:60),availableH=view.clientHeight-(mobile?22:45);const max=Math.min(availableW/canvas.width,availableH/canvas.height,1);zoom=zoomLevels.findLast(z=>z<=max)??0.25;resizeCanvas();}
+let cssW=1,cssH=1,viewX=0,viewY=0;
+function minimumZoom(){
+ if(state.w<=64&&state.h<=64)return zoomLevels[0];
+ const {w,h}=availableSize();
+ // Avoid repeatedly evicting visible chunks when a large map is zoomed out.
+ return zoomLevels.find(z=>z>=0.5&&Math.min(Math.ceil(state.w/16),Math.ceil(w/(512*z))+1)*Math.min(Math.ceil(state.h/16),Math.ceil(h/(512*z))+1)<=32)??4;
+}
+function clampZoom(z){return Math.max(minimumZoom(),Math.min(4,z));}
+function hideCursor(){latestCursor=null;cursorKey='';$('cursor').style.display='none';}
+function updateGrid(){
+ const step=TILE*zoom,g=$('grid-overlay');
+ g.style.backgroundSize=step+'px '+step+'px';
+ g.style.backgroundPosition=((-viewX*zoom)%step)+'px '+((-viewY*zoom)%step)+'px';
+ $('zoom-value').textContent=Math.round(zoom*100)+'%';
+}
+function resizeCanvas(){
+ const {w,h}=availableSize();
+ cssW=Math.min(w,worldWidth()*zoom);cssH=Math.min(h,worldHeight()*zoom);
+ // Bound physical viewport storage even with high-DPI displays.
+ const dpr=Math.min(window.devicePixelRatio||1,2,Math.sqrt((64*1024**2-8192)/(cssW*cssH*4)),8191/cssW,8191/cssH);
+ renderer.resize(cssW,cssH,dpr);
+ pointerRect=null;updateGrid();
+}
+function setCamera(x,y){
+ viewX=Math.max(0,Math.min(Math.max(0,worldWidth()-cssW/zoom),x));
+ viewY=Math.max(0,Math.min(Math.max(0,worldHeight()-cssH/zoom),y));
+ renderer.setView({x:viewX,y:viewY,zoom});cameraDirty=true;pointerRect=null;updateGrid();
+}
+function fitInitial(){
+ const {w,h}=availableSize(),max=Math.min(w/worldWidth(),h/worldHeight(),1);
+ zoom=clampZoom(zoomLevels.findLast(z=>z<=max)??zoomLevels[0]);resizeCanvas();
+ setCamera((worldWidth()-cssW/zoom)/2,(worldHeight()-cssH/zoom)/2);
+ renderer.render();cameraDirty=false;hideCursor();refreshMapMetadata();
+}
+function zoomAround(next,clientX,clientY,anchor=null){
+ next=clampZoom(next);
+ if(stroke&&!stroke.ended)return;
+ const old=canvas.getBoundingClientRect();
+ clientX??=old.left+old.width/2;clientY??=old.top+old.height/2;
+ const point=anchor??renderer.screenToWorld(clientX-old.left,clientY-old.top);
+ zoom=next;resizeCanvas();const rect=canvas.getBoundingClientRect();
+ setCamera(point.x-(clientX-rect.left)/zoom,point.y-(clientY-rect.top)/zoom);
+ hideCursor();requestFrame();
+}
+function stepZoom(direction,clientX,clientY){
+ const next=direction>0?(zoomLevels.find(z=>z>zoom+1e-6)??4):(zoomLevels.findLast(z=>z<zoom-1e-6)??zoomLevels[0]);
+ zoomAround(next,clientX,clientY);
+}
+function resizeViewport(){
+ const center=renderer.screenToWorld(cssW/2,cssH/2);zoom=clampZoom(zoom);resizeCanvas();
+ setCamera(center.x-cssW/(2*zoom),center.y-cssH/(2*zoom));hideCursor();requestFrame();
+}
 function palette(){
  const div=$('palette');div.replaceChildren();
  for(const g of [...new Set(MATERIALS.map(x=>x.group))]){
@@ -57,103 +108,206 @@ function refreshSelection(){
  for(const b of document.querySelectorAll('[data-stamp]')){const selected=stampChoice&&String(stampChoice.tile)===b.dataset.stamp&&stampChoice.sheet===$('sheet-select').value;b.classList.toggle('active',!!selected);b.setAttribute('aria-pressed',String(!!selected));}
 }
 function setTool(t){tool=t;$('paint').classList.toggle('selected',t==='paint');$('erase').classList.toggle('selected',t==='erase');$('paint').setAttribute('aria-pressed',String(t==='paint'));$('erase').setAttribute('aria-pressed',String(t==='erase'));status();}
-function pushHistory(before){undoStack.push(before);if(undoStack.length>50)undoStack.shift();redoStack=[];dirty=true;}
-function restore(p){state=p;stampChoice=null;refreshImportList();refreshSelection();drawMap();status();}
-function undo(){settleEndedStroke();if(stroke||!undoStack.length)return;redoStack.push(clone(state));restore(undoStack.pop());status('Son hərəkət geri alındı.');}
-function redo(){settleEndedStroke();if(stroke||!redoStack.length)return;undoStack.push(clone(state));restore(redoStack.pop());status('Hərəkət bərpa edildi.');}
-let pointerRect=null,latestCursor=null,frameId=0,cursorKey='';
-window.addEventListener('resize',()=>{pointerRect=null;cursorKey='';});
+function pushHistory(entry){undoStack.push(entry);if(undoStack.length>50)undoStack.shift();redoStack=[];dirty=true;}
+function pushSnapshot(before){pushHistory({kind:'snapshot',value:before});}
+function clearStampSelection(){stampChoice=null;refreshSelection();}
+function restore(p,{fit=false}={}){
+ const different=p.w!==state.w||p.h!==state.h;
+ state=p;cellCache=createCellCache(state,engine);renderer.setState(state);
+ stampChoice=null;refreshImportList();refreshSelection();
+ if(different||fit)fitInitial();else{resizeCanvas();setCamera(viewX,viewY);renderer.render();cameraDirty=false;refreshMapMetadata();}
+ status();
+}
+function applyHistory(entry,direction){
+ if(entry.kind==='terrain'){
+  const touched=applyTerrainDelta(state,entry.changes,direction,engine);
+  renderer.invalidateCells(cellCache.update(touched)).render();
+  clearStampSelection();refreshHistory();return entry;
+ }
+ if(entry.kind==='stamps'){
+  state.stamps=(direction==='undo'?entry.before:entry.after).map(s=>({...s}));
+  renderer.invalidateStamps().render();clearStampSelection();refreshHistory();return entry;
+ }
+ const inverse={kind:'snapshot',value:clone(state)};restore(entry.value);return inverse;
+}
+function undo(){
+ settleEndedStroke();if(stroke||!undoStack.length)return;
+ const entry=undoStack.pop();redoStack.push(applyHistory(entry,'undo'));dirty=true;refreshHistory();status('Son hərəkət geri alındı.');
+}
+function redo(){
+ settleEndedStroke();if(stroke||!redoStack.length)return;
+ const entry=redoStack.pop();undoStack.push(applyHistory(entry,'redo'));dirty=true;refreshHistory();status('Hərəkət bərpa edildi.');
+}
+let pointerRect=null,latestCursor=null,frameId=0,cursorKey='',spaceHeld=false,pan=null,gesture=null;
+const touches=new Map();
 window.addEventListener('scroll',()=>{pointerRect=null;cursorKey='';},true);
 function pointer(e){
- const r=pointerRect??=canvas.getBoundingClientRect(),px=Math.max(0,Math.min(canvas.width-.001,(e.clientX-r.left)*canvas.width/r.width)),py=Math.max(0,Math.min(canvas.height-.001,(e.clientY-r.top)*canvas.height/r.height));
+ const r=pointerRect??=canvas.getBoundingClientRect(),p=renderer.screenToWorld(e.clientX-r.left,e.clientY-r.top);
+ const px=Math.max(0,Math.min(worldWidth()-.001,p.x)),py=Math.max(0,Math.min(worldHeight()-.001,p.y));
  return {px,py,x:Math.round(px/TILE),y:Math.round(py/TILE)};
 }
 function showCursor(pos){
+ if(pan||gesture||spaceHeld){hideCursor();return;}
  const imp=stampChoice&&state.imports.find(i=>i.id===stampChoice.sheet);
- const n=imp&&tool!=='erase'?imp.size:brushSize*TILE,scale=(pointerRect??=canvas.getBoundingClientRect()).width/canvas.width;
+ const n=imp&&tool!=='erase'?imp.size:brushSize*TILE,scale=zoom;
  const center=imp&&tool!=='erase'?[(Math.floor(pos.px/n)+0.5)*n,(Math.floor(pos.py/n)+0.5)*n]:[(pos.x+(brushSize%2?0:0.5))*TILE,(pos.y+(brushSize%2?0:0.5))*TILE];
- const key=[center[0],center[1],n,scale,!!imp&&tool!=='erase',Math.floor(pos.px/TILE),Math.floor(pos.py/TILE)].join(':');if(key===cursorKey)return;cursorKey=key;
- const el=$('cursor');el.style.width=n*scale+'px';el.style.height=n*scale+'px';el.style.left=(center[0]-n/2)*scale+'px';el.style.top=(center[1]-n/2)*scale+'px';el.style.borderRadius=imp&&tool!=='erase'?'1px':'50%';el.style.display='block';
+ const key=[center[0],center[1],n,scale,viewX,viewY,!!imp&&tool!=='erase',Math.floor(pos.px/TILE),Math.floor(pos.py/TILE)].join(':');if(key===cursorKey)return;cursorKey=key;
+ const p=renderer.worldToScreen(center[0]-n/2,center[1]-n/2);
+ const el=$('cursor');el.style.width=n*scale+'px';el.style.height=n*scale+'px';el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.borderRadius=imp&&tool!=='erase'?'1px':'50%';el.style.display='block';
  $('coordinates').textContent=Math.min(state.w-1,Math.floor(pos.px/TILE))+', '+Math.min(state.h-1,Math.floor(pos.py/TILE));
 }
-function stampAt(px,py,choice,cells){
+function stampAt(px,py,choice){
  const s=choice,imp=state.imports.find(i=>i.id===s?.sheet);if(!imp)return false;
  const x=Math.floor(px/imp.size)*imp.size,y=Math.floor(py/imp.size)*imp.size;
- if(x+imp.size>canvas.width||y+imp.size>canvas.height)return false;
+ if(x+imp.size>worldWidth()||y+imp.size>worldHeight())return false;
  const old=state.stamps.findIndex(a=>a.x===x&&a.y===y&&a.sheet===s.sheet);
  if(old>=0&&state.stamps[old].tile===s.tile)return false;
+ if(old<0&&state.stamps.length>=8192){stroke.blocked++;return false;}
  if(old>=0)state.stamps.splice(old,1);
- state.stamps.push({sheet:s.sheet,tile:s.tile,x,y});markRect(cells,x,y,imp.size,imp.size);return true;
+ state.stamps.push({sheet:s.sheet,tile:s.tile,x,y});return true;
 }
-function strokeStep(pos,cells){
+function strokeStep(pos,batch){
  const last=stroke.last??pos;
  if(stroke.mode==='stamp-paint'){
   const imp=state.imports.find(i=>i.id===stroke.choice.sheet),steps=Math.max(1,Math.ceil(Math.hypot(pos.px-last.px,pos.py-last.py)/(imp.size/2)));
-  for(let k=0;k<=steps;k++)if(stampAt(last.px+(pos.px-last.px)*k/steps,last.py+(pos.py-last.py)*k/steps,stroke.choice,cells))stroke.changed=true;
+  for(let k=0;k<=steps;k++)if(stampAt(last.px+(pos.px-last.px)*k/steps,last.py+(pos.py-last.py)*k/steps,stroke.choice)){stroke.changed=true;batch.stamps=true;}
  }else if(stroke.mode==='stamp-erase'){
-  if(eraseStampSegment(state,last,pos,!stroke.last,(s,imp)=>markRect(cells,s.x,s.y,imp.size,imp.size)))stroke.changed=true;
+  if(eraseStampSegment(state,last,pos,!stroke.last)){stroke.changed=true;batch.stamps=true;}
  }else{
   const points=pointsBetween([last.x,last.y],[pos.x,pos.y]),unique=new Map();
   for(const [x,y] of points)for(const q of brushPoints(state,x,y,stroke.width))unique.set(q[1]*(state.w+1)+q[0],q);
   const result=paint(state,[...unique.values()],stroke.mode==='terrain-erase'?'grass':stroke.material,engine);
-  if(result.changed){stroke.changed=true;markTerrain(cells,result.touched);}stroke.blocked+=result.blocked;
+  if(result.changed){
+   stroke.changed=true;
+   for(const c of result.changes){const prior=stroke.delta.get(c.index);stroke.delta.set(c.index,{...c,before:prior?.before??c.before});}
+   for(const q of result.touched)batch.points.set(q[1]*(state.w+1)+q[0],q);
+  }stroke.blocked+=result.blocked;
  }
  stroke.last=pos;
 }
-function strokeStatus(){if(stroke.blocked)status('Bu materialların hazır birləşməsi yoxdur. Arada ot saxla.',true);else status(stroke.mode==='stamp-erase'?'Tile silinir…':stroke.mode==='terrain-erase'?'Sahə silinir…':'Çəkilir…');}
+function strokeStatus(){if(stroke.blocked)status(stroke.mode.startsWith('stamp')?'Maksimum 8192 tile yerləşdirilə bilər.':'Bu materialların hazır birləşməsi yoxdur. Arada ot saxla.',true);else status(stroke.mode==='stamp-erase'?'Tile silinir…':stroke.mode==='terrain-erase'?'Sahə silinir…':'Çəkilir…');}
 function drainStroke(flush=false){
  if(!stroke)return;
- const cells=new Set(),start=performance.now();
- while(stroke.queue.length&&(flush||performance.now()-start<6))strokeStep(stroke.queue.shift(),cells);
- drawTerrainUpdates(cells);strokeStatus();
+ const batch={points:new Map(),stamps:false},start=performance.now();
+ while(stroke.queue.length&&(flush||performance.now()-start<6))strokeStep(stroke.queue.shift(),batch);
+ if(batch.points.size)renderer.invalidateCells(cellCache.update([...batch.points.values()]));
+ if(batch.stamps)renderer.invalidateStamps();
+ if(batch.points.size||batch.stamps||cameraDirty){renderer.render();cameraDirty=false;}strokeStatus();
 }
-function requestFrame(){if(!frameId)frameId=requestAnimationFrame(()=>{frameId=0;pointerRect=null;if(latestCursor){showCursor(latestCursor);latestCursor=null;}drainStroke();if(stroke?.queue.length)requestFrame();else if(stroke?.ended)finalizeStroke();});}
+function requestFrame(){if(!frameId)frameId=requestAnimationFrame(()=>{
+ frameId=0;pointerRect=null;
+ if(latestCursor){showCursor(latestCursor);latestCursor=null;}
+ drainStroke();
+ if(cameraDirty){renderer.render();cameraDirty=false;}
+ if(stroke?.queue.length)requestFrame();else if(stroke?.ended)finalizeStroke();
+});}
 function queueSample(p){
  const last=stroke.queue.at(-1)??stroke.last;
- // Keep all terrain samples in event order: a partially accepted proposal can
- // make its blocked neighbors valid on a subsequent sample. Only identical
- // stamp coordinates can be skipped without changing erase/paint semantics.
+ // Preserve event order, including repeated terrain attempts near blocked edges.
  if(last&&stroke.mode.startsWith('stamp')&&last.px===p.px&&last.py===p.py)return;
  stroke.queue.push(p);
 }
 function finalizeStroke(){
  if(!stroke||stroke.queue.length)return;
- if(stroke.changed)pushHistory(stroke.before);
- const blocked=stroke.blocked;stroke=null;refreshHistory();status(blocked?'Uyğun olmayan keçid dəyişmədi. Arada ot saxla.':'',!!blocked);
+ if(stroke.changed){
+  if(stroke.mode.startsWith('stamp'))pushHistory({kind:'stamps',before:stroke.beforeStamps,after:state.stamps.map(s=>({...s}))});
+  else{const changes=[...stroke.delta.values()].filter(c=>c.before!==c.after);if(changes.length)pushHistory({kind:'terrain',changes});}
+ }
+ const blocked=stroke.blocked,mode=stroke.mode;stroke=null;refreshHistory();
+ status(blocked?(mode.startsWith('stamp')?'Maksimum 8192 tile yerləşdirilə bilər.':'Uyğun olmayan keçid dəyişmədi. Arada ot saxla.'):'',!!blocked);
 }
 function finishStroke(e){
  if(!stroke||stroke.ended||e&&e.pointerId!==stroke.pointerId)return;
  stroke.ended=true;drainStroke();
  if(stroke.queue.length)requestFrame();else finalizeStroke();
 }
-// A user-requested save/undo/new edit waits for queued edits to be applied.
-// This is an explicit consistency boundary, not work on ordinary pointermove.
 function settleEndedStroke(){if(stroke?.ended){drainStroke(true);finalizeStroke();}}
-
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;settleEndedStroke();if(stroke)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);pointerRect=null;const p=pointer(e);const mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');stroke={before:clone(state),changed:false,blocked:0,pointerId:e.pointerId,last:null,queue:[p],mode,choice:stampChoice?{...stampChoice}:null,material,width:brushSize};latestCursor=p;requestFrame();});
-canvas.addEventListener('pointermove',e=>{const p=pointer(e);latestCursor=p;if(stroke&&!stroke.ended&&stroke.pointerId===e.pointerId){const samples=e.getCoalescedEvents?.()??[];for(const sample of samples)queueSample(pointer(sample));const tail=samples.at?.(-1);if(!tail||tail.clientX!==e.clientX||tail.clientY!==e.clientY)queueSample(p);}requestFrame();});
-canvas.addEventListener('pointerup',finishStroke);canvas.addEventListener('pointercancel',finishStroke);canvas.addEventListener('lostpointercapture',finishStroke);
-canvas.addEventListener('pointerleave',()=>{if(!stroke){latestCursor=null;cursorKey='';$('cursor').style.display='none';}});
+function cancelForGesture(){
+ if(!stroke)return;
+ if(stroke.mode.startsWith('stamp')){state.stamps=stroke.beforeStamps;renderer.invalidateStamps();}
+ else{
+  const changes=[...stroke.delta.values()].filter(c=>c.before!==c.after);
+  const touched=applyTerrainDelta(state,changes,'undo',engine);renderer.invalidateCells(cellCache.update(touched));
+ }
+ stroke=null;cameraDirty=true;refreshHistory();
+}
+function touchPair(){
+ const [a,b]=[...touches.values()];
+ return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}:null;
+}
+function startGesture(){
+ cancelForGesture();hideCursor();
+ const p=touchPair(),r=canvas.getBoundingClientRect();
+ gesture={distance:p.d,zoom,anchor:renderer.screenToWorld(p.x-r.left,p.y-r.top)};
+ canvas.classList.add('panning');requestFrame();
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'){
+  touches.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
+  if(touches.size===2){e.preventDefault();startGesture();return;}
+  if(gesture){e.preventDefault();return;}
+ }
+ if(e.button!==0&&e.button!==1)return;
+ settleEndedStroke();if(stroke)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);pointerRect=null;
+ if(spaceHeld||e.button===1){pan={pointerId:e.pointerId,x:e.clientX,y:e.clientY};hideCursor();canvas.classList.add('panning');return;}
+ const p=pointer(e),mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');
+ stroke={changed:false,blocked:0,pointerId:e.pointerId,last:null,queue:[p],mode,choice:stampChoice?{...stampChoice}:null,material,width:brushSize,delta:new Map(),beforeStamps:mode.startsWith('stamp')?state.stamps.map(s=>({...s})):null};
+ latestCursor=p;requestFrame();
+});
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'&&touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(gesture){
+  const p=touchPair();if(p)zoomAround(gesture.zoom*p.d/gesture.distance,p.x,p.y,gesture.anchor);
+  return;
+ }
+ if(pan&&pan.pointerId===e.pointerId){
+  const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;
+  setCamera(viewX-dx/zoom,viewY-dy/zoom);requestFrame();return;
+ }
+ const p=pointer(e);latestCursor=p;
+ if(stroke&&!stroke.ended&&stroke.pointerId===e.pointerId){
+  const samples=e.getCoalescedEvents?.()??[];for(const sample of samples)queueSample(pointer(sample));
+  const tail=samples.at?.(-1);if(!tail||tail.clientX!==e.clientX||tail.clientY!==e.clientY)queueSample(p);
+ }requestFrame();
+});
+function releasePointer(e){
+ if(e.pointerType==='touch'||touches.has(e.pointerId))touches.delete(e.pointerId);
+ if(gesture){if(!touches.size){gesture=null;canvas.classList.remove('panning');}return;}
+ if(pan?.pointerId===e.pointerId){pan=null;canvas.classList.toggle('panning',spaceHeld);return;}
+ finishStroke(e);
+}
+canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',releasePointer);canvas.addEventListener('lostpointercapture',releasePointer);
+canvas.addEventListener('pointerleave',()=>{if(!stroke)hideCursor();});
+canvas.addEventListener('wheel',e=>{if(stroke&&!stroke.ended)return;e.preventDefault();settleEndedStroke();stepZoom(e.deltaY<0?1:-1,e.clientX,e.clientY);},{passive:false});
+window.addEventListener('blur',()=>{spaceHeld=false;pan=null;canvas.classList.remove('panning');});
 $('paint').onclick=()=>setTool('paint');$('erase').onclick=()=>setTool('erase');$('undo').onclick=undo;$('redo').onclick=redo;
 $('brush-size').oninput=e=>{brushSize=Number(e.target.value);$('brush-value').textContent=brushSize;};
-$('zoom-in').onclick=()=>setZoom(zoomLevels.indexOf(zoom)+1);$('zoom-out').onclick=()=>setZoom(zoomLevels.indexOf(zoom)-1);
+$('zoom-in').onclick=()=>{settleEndedStroke();stepZoom(1);};$('zoom-out').onclick=()=>{settleEndedStroke();stepZoom(-1);};
 $('toggle-grid').onclick=()=>{grid=!grid;$('grid-overlay').style.display=grid?'block':'none';$('toggle-grid').setAttribute('aria-pressed',String(grid));};
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
-$('export-png').onclick=()=>{settleEndedStroke();canvas.toBlob(b=>{if(b){download(b,'rural-craft-map.png');status('Native PNG ixrac edildi.');}},'image/png');};
+$('export-png').onclick=()=>{
+ settleEndedStroke();if(stroke)return;
+ try{
+  const full=pngExportInfo(state).allowed,x=Math.max(0,Math.floor(viewX)),y=Math.max(0,Math.floor(viewY));
+  const width=Math.min(4096,worldWidth()-x,Math.max(1,Math.ceil(viewX+cssW/zoom)-x)),height=Math.min(4096,worldHeight()-y,Math.max(1,Math.ceil(viewY+cssH/zoom)-y));
+  const out=full?renderer.exportFull():renderer.exportRegion({x,y,width,height});
+  out.toBlob(b=>{const w=out.width,h=out.height;out.width=0;out.height=0;if(b){download(b,full?'rural-craft-map.png':'rural-craft-region-'+x+'-'+y+'.png');status(full?'Native PNG ixrac edildi.':'Görünən sahə '+w+'×'+h+'px ixrac edildi. Bütün xəritə JSON formatındadır.');}else status('PNG ixracı alınmadı.',true);},'image/png');
+ }catch(ex){status(ex.message||'PNG ixracı alınmadı.',true);}
+};
 $('save-json').onclick=()=>{settleEndedStroke();download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
 $('load-json').onclick=()=>{settleEndedStroke();$('json-file').click();};
 $('json-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
   if(f.size>96e6)throw Error('Layihə faylı çox böyükdür.');
-  const p=importProject(JSON.parse(await f.text()),engine),loaded=new Map();
+  const p=importProject(JSON.parse(await f.text()),engine,{maxSize:viewportLimit}),loaded=new Map();
   for(const i of p.imports){const im=await loadImage(i.url);if(im.width!==i.width||im.height!==i.height)throw Error('PNG ölçüsü uyğun deyil.');loaded.set(i.url,im);}
   for(const [id,im] of loaded)sheetImages.set(id,im);
-  pushHistory(clone(state));restore(p);$('map-name').textContent='Açılmış xəritə';dirty=false;status('Layihə açıldı.');fitInitial();
+  pushSnapshot(clone(state));restore(p,{fit:true});$('map-name').textContent='Açılmış xəritə';dirty=false;status('Layihə açıldı.');
  }catch(ex){status(ex.message||'Layihə açıla bilmədi.',true);}
 };
 $('new-map').onclick=()=>{settleEndedStroke();$('new-dialog').showModal();};
-$('new-dialog').addEventListener('close',()=>{if($('new-dialog').returnValue==='create'){pushHistory(clone(state));restore(blank(Number($('new-width').value),Number($('new-height').value)));$('map-name').textContent='Yeni xəritə';fitInitial();status('Boş xəritə hazırdır.');}});
+$('new-dialog').addEventListener('close',()=>{if($('new-dialog').returnValue==='create'){pushSnapshot(clone(state));restore(blank(Number($('new-width').value),Number($('new-height').value),2048,{maxSize:viewportLimit,packId:engine.packId}),{fit:true});$('map-name').textContent='Yeni xəritə';status('Boş xəritə hazırdır.');}});
 $('import-png').onclick=()=>{settleEndedStroke();$('png-file').click();};
 $('png-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -165,7 +319,7 @@ $('png-file').onchange=async e=>{
   if(state.imports.length>=8)throw Error('Bir layihədə ən çox 8 tileset.');
   const url=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);}),im=await loadImage(url);
   if(im.width>2048||im.height>2048||im.width%size||im.height%size||im.width*im.height/size**2>256)throw Error('PNG ölçüsü tile ölçüsünə tam bölünməli və 256 tile-dan çox olmamalıdır.');
-  pushHistory(clone(state));const id='sheet-'+crypto.randomUUID();state.imports.push({id,name:f.name.slice(0,100),size,width:im.width,height:im.height,url});sheetImages.set(url,im);stampChoice={sheet:id,tile:0};refreshImportList(id);setTool('paint');refreshSelection();drawMap();status('Tileset gətirildi. Tile-ı seçib xəritəyə yerləşdir.');
+  pushSnapshot(clone(state));const id='sheet-'+crypto.randomUUID();state.imports.push({id,name:f.name.slice(0,100),size,width:im.width,height:im.height,url});sheetImages.set(url,im);stampChoice={sheet:id,tile:0};refreshImportList(id);setTool('paint');refreshSelection();renderer.invalidateStamps().render();refreshMapMetadata();status('Tileset gətirildi. Tile-ı seçib xəritəyə yerləşdir.');
  }catch(ex){status(ex.message||'PNG açıla bilmədi.',true);}
 };
 function refreshImportList(preferred=$('sheet-select').value){
@@ -187,5 +341,9 @@ document.addEventListener('keydown',e=>{
  else if(ctrl&&e.key.toLowerCase()==='s'){e.preventDefault();$('save-json').click();}
  else if(!ctrl&&e.key.toLowerCase()==='b')setTool('paint');
  else if(!ctrl&&e.key.toLowerCase()==='e')setTool('erase');
+ else if(!ctrl&&e.key.toLowerCase()==='g')$('toggle-grid').click();
+ else if(e.code==='Space'&&!e.target.closest('button:focus-visible,summary:focus-visible')){e.preventDefault();spaceHeld=true;hideCursor();canvas.classList.add('panning');}
 });
-palette();drawMap();fitInitial();status();
+document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;if(!pan&&!gesture)canvas.classList.remove('panning');}});
+palette();fitInitial();status();
+new ResizeObserver(()=>resizeViewport()).observe(viewport);

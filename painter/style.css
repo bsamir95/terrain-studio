@@ -154,7 +154,7 @@ input[type=number]{
 .spacer{flex:1}
 .grid-button{min-width:36px;padding:0}
 .viewport{
-  min-width:0;overflow:auto;display:flex;align-items:safe center;justify-content:safe center;
+  min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
   padding:28px;background-color:#191b20;
   background-image:radial-gradient(ellipse at center,#2b2e36a0 0,#191b2000 65%),
     linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(to right,#ffffff04 1px,transparent 1px);
@@ -163,10 +163,12 @@ input[type=number]{
 }
 .viewport:before{content:""}
 #canvas-wrap{
-  flex:none;position:relative;border-radius:1px;
+  flex:none;position:relative;border-radius:1px;overflow:hidden;
   box-shadow:0 0 0 1px #9a856e,0 0 0 5px #13151b,0 0 0 6px #363944,0 16px 48px #0b0c10b0;
 }
 #map{display:block;image-rendering:pixelated;touch-action:none;cursor:none;outline:none;background:#708354}
+#map.panning{cursor:grab}
+#map.panning:active{cursor:grabbing}
 #cursor{
   position:absolute;pointer-events:none;display:none;border:1px solid #ffe1af;border-radius:50%;
   box-shadow:0 0 0 1px #202026aa,inset 0 0 0 1px #202026aa;background:#f5d49c28;z-index:2;
