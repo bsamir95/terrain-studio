@@ -8,10 +8,13 @@
   },
   "scripts": {
     "setup": "node scripts/bootstrap-engine.mjs",
-    "start": "node server.mjs",
+    "start": "node painter-server.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node scripts/check-browser.mjs",
-    "test:atlas-browser": "node scripts/check-atlas-browser.mjs"
+    "test:atlas-browser": "node scripts/check-atlas-browser.mjs",
+    "start:legacy": "node server.mjs",
+    "test:painter": "node --test tests/painter.test.mjs",
+    "build:painter": "node scripts/build-painter.mjs"
   },
   "license": "UNLICENSED"
 }
