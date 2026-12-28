@@ -248,7 +248,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(gesture){e.preventDefault();return;}
  }
  if(e.button!==0&&e.button!==1)return;
- settleEndedStroke();if(stroke)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);pointerRect=null;
+ settleEndedStroke();if(stroke)return;e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointerRect=null;
  if(spaceHeld||e.button===1){pan={pointerId:e.pointerId,x:e.clientX,y:e.clientY};hideCursor();canvas.classList.add('panning');return;}
  const p=pointer(e),mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');
  stroke={changed:false,blocked:0,pointerId:e.pointerId,last:null,queue:[p],mode,choice:stampChoice?{...stampChoice}:null,material,width:brushSize,delta:new Map(),beforeStamps:mode.startsWith('stamp')?state.stamps.map(s=>({...s})):null};
@@ -291,7 +291,7 @@ $('export-png').onclick=()=>{
   const full=pngExportInfo(state).allowed,x=Math.max(0,Math.floor(viewX)),y=Math.max(0,Math.floor(viewY));
   const width=Math.min(4096,worldWidth()-x,Math.max(1,Math.ceil(viewX+cssW/zoom)-x)),height=Math.min(4096,worldHeight()-y,Math.max(1,Math.ceil(viewY+cssH/zoom)-y));
   const out=full?renderer.exportFull():renderer.exportRegion({x,y,width,height});
-  out.toBlob(b=>{const w=out.width,h=out.height;out.width=0;out.height=0;if(b){download(b,full?'rural-craft-map.png':'rural-craft-region-'+x+'-'+y+'.png');status(full?'Native PNG ixrac edildi.':'Görünən sahə '+w+'×'+h+'px ixrac edildi. Bütün xəritə JSON formatındadır.');}else status('PNG ixracı alınmadı.',true);},'image/png');
+  out.toBlob(b=>{const w=out.width,h=out.height;out.width=0;out.height=0;if(b){download(b,full?'rural-craft-map.png':'rural-craft-region-'+x+'-'+y+'.png');status(full?'Native PNG ixrac edildi.':'Sahə ('+x+', '+y+') · '+w+'×'+h+'px ixrac edildi. Bütün xəritə JSON formatındadır.');}else status('PNG ixracı alınmadı.',true);},'image/png');
  }catch(ex){status(ex.message||'PNG ixracı alınmadı.',true);}
 };
 $('save-json').onclick=()=>{settleEndedStroke();download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
@@ -342,7 +342,7 @@ document.addEventListener('keydown',e=>{
  else if(!ctrl&&e.key.toLowerCase()==='b')setTool('paint');
  else if(!ctrl&&e.key.toLowerCase()==='e')setTool('erase');
  else if(!ctrl&&e.key.toLowerCase()==='g')$('toggle-grid').click();
- else if(e.code==='Space'&&!e.target.closest('button:focus-visible,summary:focus-visible')){e.preventDefault();spaceHeld=true;hideCursor();canvas.classList.add('panning');}
+ else if(e.code==='Space'){e.preventDefault();spaceHeld=true;hideCursor();canvas.classList.add('panning');}
 });
 document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;if(!pan&&!gesture)canvas.classList.remove('panning');}});
 palette();fitInitial();status();
