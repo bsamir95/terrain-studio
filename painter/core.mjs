@@ -114,9 +114,9 @@ function validNear(p,points,engine){
 // derived render index is compact, never serialized or mixed into undo state.
 const PHYSICAL_IDS=[...IDS,'lake-deep','lake-shallow','sea-deep','sea-shallow'];
 const PHYSICAL_CODE=new Map(PHYSICAL_IDS.map((v,i)=>[v,i]));
-export function createCellCache(p,engine){
+export function createCellCache(p,engine,{defer=false}={}){
  const w=p.w,h=p.h,physical=new Uint8Array((w+1)*(h+1)),cells=new Uint16Array(w*h);
- const pool=[],codes=new Map();let seed=p.seed;
+ const pool=[],codes=new Map();let seed=p.seed,ready=false;
  function checkDimensions(){
   assertPack(p,engine);
   if(p.w!==w||p.h!==h||p.vertices.length!==physical.length)throw Error('Xəritə ölçüsü dəyişib; indeks yenidən qurulmalıdır.');
@@ -141,12 +141,20 @@ export function createCellCache(p,engine){
   cells[n]=code;
  }
  function rebuild(){
-  checkDimensions();seed=p.seed;codes.clear();pool.length=0;
+  checkDimensions();ready=false;seed=p.seed;codes.clear();pool.length=0;
   for(let b=0;b<=h;b++)for(let a=0;a<=w;a++)physicalCodeAt(a,b);
-  for(let n=0;n<cells.length;n++)reindex(n);
+  for(let n=0;n<cells.length;n++)reindex(n);ready=true;
+ }
+ async function rebuildAsync({batchSize=2048,yieldTask=async()=>{}}={}){
+  if(!Number.isInteger(batchSize)||batchSize<1||batchSize>4096)throw Error('İndeks partiyası yanlışdır.');
+  checkDimensions();ready=false;seed=p.seed;codes.clear();pool.length=0;
+  for(let n=0;n<physical.length;n++){physicalCodeAt(n%(w+1),Math.floor(n/(w+1)));if((n+1)%batchSize===0)await yieldTask();}
+  for(let n=0;n<cells.length;n++){reindex(n);if((n+1)%batchSize===0)await yieldTask();}
+  ready=true;
  }
  function update(points){
   checkDimensions();
+  if(!ready)throw Error('Xəritə indeksi hazır deyil.');
   if(!Array.isArray(points))points=Array.from(points);
   if(seed!==p.seed){rebuild();return Array.from({length:cells.length},(_,n)=>n);}
   const affected=new Set();
@@ -158,10 +166,11 @@ export function createCellCache(p,engine){
   for(const n of dirty)reindex(n);
   return dirty;
  }
- function cellAt(n){return Number.isInteger(n)&&n>=0&&n<cells.length?pool[cells[n]]:undefined;}
- rebuild();
+ function cellAt(n){return ready&&Number.isInteger(n)&&n>=0&&n<cells.length?pool[cells[n]]:undefined;}
+ if(!defer)rebuild();
  return {
-  w,h,update,rebuild,at:cellAt,
+  w,h,update,rebuild,rebuildAsync,at:cellAt,
+  get ready(){return ready;},
   get:(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<w&&y<h?cellAt(y*w+x):undefined,
   get stats(){return {typedBytes:physical.byteLength+cells.byteLength,descriptors:pool.length,cells:cells.length,physicalVertices:physical.length};},
  };
@@ -222,6 +231,77 @@ export function applyTerrainDelta(p,changes,direction,engine){
   throw Error('Tarixçə material keçidini pozur.');
  }
  return touched;
+}
+/** Connected logical-area fill, planned on a snapshot, yielding between bounded batches. */
+export const MAX_FILL_VERTICES=(MAX_MAP+1)**2;
+const logicalCode=new Map(MATERIALS.map((m,i)=>[m.id,i+1]));
+function vertexFingerprint(vertices){
+ let a=2166136261,b=0x9e3779b9;
+ for(let i=0;i<vertices.length;i++){
+  const c=logicalCode.get(vertices[i])??0;
+  a=Math.imul(a^c,16777619);b=Math.imul(b^(c+i),2246822519);
+ }
+ return [a>>>0,b>>>0];
+}
+const sameFingerprint=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+export async function planFloodFill(p,x,y,to,engine,{maxVertices=MAX_FILL_VERTICES,batchSize=2048,yieldTask=async()=>{}}={}){
+ assertPack(p,engine);
+ if(!IDS.has(to)||!Number.isInteger(x)||!Number.isInteger(y)||!inVertex(p,x,y))throw Error('Doldurma materialı və ya nöqtəsi yanlışdır.');
+ if(!Number.isInteger(maxVertices)||maxVertices<1||maxVertices>MAX_FILL_VERTICES||!Number.isInteger(batchSize)||batchSize<1||batchSize>4096)throw Error('Doldurma həddi yanlışdır.');
+ const w=p.w,h=p.h,seed=p.seed,packId=p.packId??LEGACY_PACK_ID,stride=w+1,source=p.vertices.slice(),from=source[index(p,x,y)];
+ if(w>MAX_MAP||h>MAX_MAP||source.length!==stride*(h+1))throw Error('Xəritə ölçüsü yanlışdır.');
+ if(from===to)return {status:'unchanged'};
+ const next={...p,vertices:source.slice()},visited=new Uint8Array(source.length),queue=new Uint32Array(Math.min(maxVertices,source.length));
+ let head=0,tail=0,overflow=false;
+ function visit(n){
+  if(visited[n]||source[n]!==from)return;
+  visited[n]=1;
+  if(tail===queue.length){overflow=true;return;}
+  queue[tail++]=n;next.vertices[n]=to;
+ }
+ visit(index(p,x,y));
+ while(head<tail&&!overflow){
+  const n=queue[head++],a=n%stride,b=Math.floor(n/stride);
+  if(a>0)visit(n-1);if(a<w)visit(n+1);if(b>0)visit(n-stride);if(b<h)visit(n+stride);
+  if(head%batchSize===0)await yieldTask();
+ }
+ if(overflow)return {status:'limit',limit:maxVertices};
+ const dirty=new Uint8Array(w*h);
+ for(let i=0;i<tail;i++){
+  const n=queue[i],x=n%stride,y=Math.floor(n/stride);
+  for(let dy=-2;dy<=1;dy++)for(let dx=-2;dx<=1;dx++){
+   const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<w&&b<h)dirty[b*w+a]=1;
+  }
+  if((i+1)%batchSize===0)await yieldTask();
+ }
+ for(let i=0;i<dirty.length;i++){
+  if(dirty[i]){
+   const a=i%w,b=Math.floor(i/w),colors=cellColors(next,a,b);
+   if(!(engine.supports?engine.supports(colors):engine.resolve(colors,a,b,seed)))return {status:'blocked'};
+  }
+  if((i+1)%batchSize===0)await yieldTask();
+ }
+ const delta={w,h,seed,packId,indices:queue.slice(0,tail),from,to,before:vertexFingerprint(source),after:vertexFingerprint(next.vertices)};
+ return {status:'ready',delta,source};
+}
+/** Apply a validated fill atomically. Exact initial snapshot check, compact history thereafter. */
+export function applyFloodFill(p,delta,direction,{source}={}){
+ if(direction!=='undo'&&direction!=='redo')throw Error('Tarixçə istiqaməti yanlışdır.');
+ if(!delta||p.w!==delta.w||p.h!==delta.h||p.seed!==delta.seed||(p.packId??LEGACY_PACK_ID)!==delta.packId||!(delta.indices instanceof Uint32Array)||!IDS.has(delta.from)||!IDS.has(delta.to))throw Error('Doldurma tarixçəsi uyğun gəlmir.');
+ const undo=direction==='undo',from=undo?delta.to:delta.from,to=undo?delta.from:delta.to,expected=undo?delta.after:delta.before,result=undo?delta.before:delta.after;
+ if(source&&(source.length!==p.vertices.length||source.some((v,i)=>v!==p.vertices[i])))throw Error('Doldurma zamanı xəritə dəyişib.');
+ if(!sameFingerprint(vertexFingerprint(p.vertices),expected))throw Error('Doldurma tarixçəsi uyğun gəlmir.');
+ const seen=new Uint8Array(p.vertices.length);
+ for(const n of delta.indices){
+  if(n>=p.vertices.length||seen[n]||p.vertices[n]!==from)throw Error('Doldurma tarixçəsi uyğun gəlmir.');
+  seen[n]=1;
+ }
+ for(const n of delta.indices)p.vertices[n]=to;
+ if(!sameFingerprint(vertexFingerprint(p.vertices),result)){
+  for(const n of delta.indices)p.vertices[n]=from;
+  throw Error('Doldurma tarixçəsi uyğun gəlmir.');
+ }
+ return delta.indices.length;
 }
 export function pointsBetween(a,b){
  const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.max(Math.abs(dx),Math.abs(dy));if(!n)return [b];

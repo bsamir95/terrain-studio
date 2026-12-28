@@ -1,4 +1,4 @@
-import {TILE,MATERIALS,MAX_MAP,makeResolver,blank,clone,starter,createCellCache,paint,brushPoints,pointsBetween,importProject,serialize,pngExportInfo,applyTerrainDelta,beginEraseTarget,eraseStampSegment} from './core.mjs';
+import {TILE,MATERIALS,MAX_MAP,makeResolver,blank,clone,starter,createCellCache,paint,brushPoints,pointsBetween,importProject,serialize,pngExportInfo,applyTerrainDelta,planFloodFill,applyFloodFill,beginEraseTarget,eraseStampSegment} from './core.mjs';
 import {createChunkRenderer} from './chunk-renderer.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('map'),viewport=$('viewport');
@@ -9,7 +9,7 @@ const images=new Map(await Promise.all([...manifest.atlases,...(manifest.triads?
 let state=starter(engine),undoStack=[],redoStack=[],material=window.innerWidth<=660?'soil':'river',tool='paint',brushSize=2,zoom=1,grid=false,stampChoice=null,sheetImages=new Map(),stroke=null,dirty=false;
 const zoomLevels=[0.25,0.375,0.45,0.5,0.75,1,1.5,2,3,4];
 const viewportLimit=MAX_MAP; // 256 is a bounded pilot, not a full-map raster.
-let cellCache=createCellCache(state,engine),cameraDirty=false;
+let cellCache=createCellCache(state,engine),cameraDirty=false,fillBusy=false,pickNext=false,resizePending=false;
 const worldWidth=()=>state.w*TILE,worldHeight=()=>state.h*TILE;
 const renderer=createChunkRenderer({
  canvas,resolveCell:(_p,x,y)=>cellCache.get(x,y),
@@ -20,9 +20,9 @@ const renderer=createChunkRenderer({
  },
 });
 renderer.setState(state);
-const describe=()=>tool==='erase'?'Silgi':stampChoice?'Tile yerləşdir':MATERIALS.find(m=>m.id===material).name;
-function status(note='',warning=false){const el=$('status'),message=note||describe()+(window.innerWidth<=660?' · 2 barmaqla gəz':' · Space + sürüklə: gəz');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',warning);}
-function refreshHistory(){const u=$('undo'),r=$('redo');u.disabled=!undoStack.length;r.disabled=!redoStack.length;}
+const describe=()=>fillBusy?'Doldurulur…':pickNext?'Material götür':tool==='erase'?'Silgi':tool==='fill'?'Doldur':stampChoice?'Tile yerləşdir':MATERIALS.find(m=>m.id===material).name;
+function status(note='',warning=false){const el=$('status'),message=note||describe()+(window.innerWidth<=660?' · 2 barmaqla gəz':' · Space: gəz · Alt: material seç');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',warning);}
+function refreshHistory(){const u=$('undo'),r=$('redo');u.disabled=fillBusy||!undoStack.length;r.disabled=fillBusy||!redoStack.length;}
 function drawTile(c,atlas,tid,x,y,w=32,h=32){const a=engine.byId.get(atlas),im=images.get(atlas);c.imageSmoothingEnabled=false;c.drawImage(im,(tid%a.columns)*TILE,Math.floor(tid/a.columns)*TILE,TILE,TILE,x,y,w,h);}
 function refreshMapMetadata(){
  $('dimensions').textContent=state.w+' × '+state.h+' · '+TILE+'px';refreshHistory();
@@ -69,6 +69,7 @@ function fitInitial(){
  renderer.render();cameraDirty=false;hideCursor();refreshMapMetadata();
 }
 function zoomAround(next,clientX,clientY,anchor=null){
+ if(fillBusy)return;
  next=clampZoom(next);
  if(stroke&&!stroke.ended)return;
  const old=canvas.getBoundingClientRect();
@@ -83,6 +84,7 @@ function stepZoom(direction,clientX,clientY){
  zoomAround(next,clientX,clientY);
 }
 function resizeViewport(){
+ if(fillBusy){resizePending=true;return;}
  const center=renderer.screenToWorld(cssW/2,cssH/2);zoom=clampZoom(zoom);resizeCanvas();
  setCamera(center.x-cssW/(2*zoom),center.y-cssH/(2*zoom));hideCursor();requestFrame();
 }
@@ -97,7 +99,7 @@ function palette(){
    const shore=m.id==='lake'?'lake-bank':m.id==='sea'?'sea-bank':m.id==='river'||m.id==='river-shallow'?m.atlas:null;
    if(shore){const b=engine.byId.get(shore);drawTile(x,shore,b.masks[6][2],0,0);drawTile(x,m.atlas,a.masks[m.mask][5],32,0);}
    else {drawTile(x,m.atlas,a.masks[m.mask][2],0,0);drawTile(x,m.atlas,a.masks[m.mask][5],32,0);}
-   const span=document.createElement('span');span.textContent=m.name;b.append(c,span);b.onclick=()=>{material=m.id;stampChoice=null;setTool('paint');refreshSelection();status();};items.append(b);
+   const span=document.createElement('span');span.textContent=m.name;b.append(c,span);b.onclick=()=>{material=m.id;stampChoice=null;setTool(tool==='fill'?'fill':'paint');refreshSelection();status();};items.append(b);
   }
   div.append(section);
  }
@@ -107,7 +109,14 @@ function refreshSelection(){
  for(const b of document.querySelectorAll('[data-material]')){const selected=!stampChoice&&b.dataset.material===material;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));}
  for(const b of document.querySelectorAll('[data-stamp]')){const selected=stampChoice&&String(stampChoice.tile)===b.dataset.stamp&&stampChoice.sheet===$('sheet-select').value;b.classList.toggle('active',!!selected);b.setAttribute('aria-pressed',String(!!selected));}
 }
-function setTool(t){tool=t;$('paint').classList.toggle('selected',t==='paint');$('erase').classList.toggle('selected',t==='erase');$('paint').setAttribute('aria-pressed',String(t==='paint'));$('erase').setAttribute('aria-pressed',String(t==='erase'));status();}
+function setTool(t){
+ tool=t;pickNext=false;
+ for(const id of ['paint','erase','fill']){
+  $(id).classList.toggle('selected',t===id);$(id).setAttribute('aria-pressed',String(t===id));
+ }
+ if(t==='fill'){stampChoice=null;refreshSelection();}
+ hideCursor();status();
+}
 function pushHistory(entry){undoStack.push(entry);if(undoStack.length>50)undoStack.shift();redoStack=[];dirty=true;}
 function pushSnapshot(before){pushHistory({kind:'snapshot',value:before});}
 function clearStampSelection(){stampChoice=null;refreshSelection();}
@@ -118,11 +127,16 @@ function restore(p,{fit=false}={}){
  if(different||fit)fitInitial();else{resizeCanvas();setCamera(viewX,viewY);renderer.render();cameraDirty=false;refreshMapMetadata();}
  status();
 }
-function applyHistory(entry,direction){
+async function applyHistory(entry,direction){
  if(entry.kind==='terrain'){
   const touched=applyTerrainDelta(state,entry.changes,direction,engine);
   renderer.invalidateCells(cellCache.update(touched)).render();
   clearStampSelection();refreshHistory();return entry;
+ }
+ if(entry.kind==='fill'){
+  setFillBusy(true);status('Doldurma tarixçəsi bərpa edilir…');
+  try{await applyFillCommit(entry.delta,direction);clearStampSelection();return entry;}
+  finally{setFillBusy(false);}
  }
  if(entry.kind==='stamps'){
   state.stamps=(direction==='undo'?entry.before:entry.after).map(s=>({...s}));
@@ -130,15 +144,15 @@ function applyHistory(entry,direction){
  }
  const inverse={kind:'snapshot',value:clone(state)};restore(entry.value);return inverse;
 }
-function undo(){
- settleEndedStroke();if(stroke||!undoStack.length)return;
- const entry=undoStack.pop();redoStack.push(applyHistory(entry,'undo'));dirty=true;refreshHistory();status('Son hərəkət geri alındı.');
+async function undo(){
+ settleEndedStroke();if(fillBusy||stroke||!undoStack.length)return;
+ const entry=undoStack.pop();try{redoStack.push(await applyHistory(entry,'undo'));dirty=true;status('Son hərəkət geri alındı.');}catch(ex){undoStack.push(entry);status(ex.message||'Tarixçə bərpa edilə bilmədi.',true);}refreshHistory();
 }
-function redo(){
- settleEndedStroke();if(stroke||!redoStack.length)return;
- const entry=redoStack.pop();undoStack.push(applyHistory(entry,'redo'));dirty=true;refreshHistory();status('Hərəkət bərpa edildi.');
+async function redo(){
+ settleEndedStroke();if(fillBusy||stroke||!redoStack.length)return;
+ const entry=redoStack.pop();try{undoStack.push(await applyHistory(entry,'redo'));dirty=true;status('Hərəkət bərpa edildi.');}catch(ex){redoStack.push(entry);status(ex.message||'Tarixçə bərpa edilə bilmədi.',true);}refreshHistory();
 }
-let pointerRect=null,latestCursor=null,frameId=0,cursorKey='',spaceHeld=false,pan=null,gesture=null;
+let pointerRect=null,latestCursor=null,frameId=0,cursorKey='',spaceHeld=false,pan=null,gesture=null,touchFill=null;
 const touches=new Map();
 window.addEventListener('scroll',()=>{pointerRect=null;cursorKey='';},true);
 function pointer(e){
@@ -149,12 +163,58 @@ function pointer(e){
 function showCursor(pos){
  if(pan||gesture||spaceHeld){hideCursor();return;}
  const imp=stampChoice&&state.imports.find(i=>i.id===stampChoice.sheet);
- const n=imp&&tool!=='erase'?imp.size:brushSize*TILE,scale=zoom;
- const center=imp&&tool!=='erase'?[(Math.floor(pos.px/n)+0.5)*n,(Math.floor(pos.py/n)+0.5)*n]:[(pos.x+(brushSize%2?0:0.5))*TILE,(pos.y+(brushSize%2?0:0.5))*TILE];
+ const n=imp&&tool!=='erase'?imp.size:tool==='fill'||pickNext?TILE:brushSize*TILE,scale=zoom;
+ const center=imp&&tool!=='erase'?[(Math.floor(pos.px/n)+0.5)*n,(Math.floor(pos.py/n)+0.5)*n]:[(pos.x+(tool==='fill'||pickNext||brushSize%2?0:0.5))*TILE,(pos.y+(tool==='fill'||pickNext||brushSize%2?0:0.5))*TILE];
  const key=[center[0],center[1],n,scale,viewX,viewY,!!imp&&tool!=='erase',Math.floor(pos.px/TILE),Math.floor(pos.py/TILE)].join(':');if(key===cursorKey)return;cursorKey=key;
  const p=renderer.worldToScreen(center[0]-n/2,center[1]-n/2);
- const el=$('cursor');el.style.width=n*scale+'px';el.style.height=n*scale+'px';el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.borderRadius=imp&&tool!=='erase'?'1px':'50%';el.style.display='block';
+ const el=$('cursor');el.style.width=n*scale+'px';el.style.height=n*scale+'px';el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.borderRadius=imp&&tool!=='erase'||tool==='fill'||pickNext?'1px':'50%';el.style.display='block';
  $('coordinates').textContent=Math.min(state.w-1,Math.floor(pos.px/TILE))+', '+Math.min(state.h-1,Math.floor(pos.py/TILE));
+}
+function pickMaterial(pos){
+ material=state.vertices[pos.y*(state.w+1)+pos.x];stampChoice=null;setTool('paint');refreshSelection();
+ status('Seçildi: '+MATERIALS.find(m=>m.id===material).name);
+}
+const yieldFill=()=>new Promise(r=>setTimeout(r,0));
+async function applyFillCommit(delta,direction,source){
+ if(delta.indices.length<=4096){
+  applyFloodFill(state,delta,direction,{source});
+  const points=Array.from(delta.indices,n=>[n%(state.w+1),Math.floor(n/(state.w+1))]);
+  renderer.invalidateCells(cellCache.update(points)).render();
+ }else{
+  // Prepare the next derived cache without replacing the visible world or
+  // allocating a world canvas. Input remains responsive during preparation.
+  const current=state,next={...current,vertices:current.vertices.slice()};
+  applyFloodFill(next,delta,direction,{source});
+  const prepared=createCellCache(next,engine,{defer:true});
+  await prepared.rebuildAsync({yieldTask:yieldFill});
+  if(state!==current)throw Error('Doldurma zamanı xəritə dəyişib.');
+  const previous=cellCache;state=next;cellCache=prepared;cameraDirty=false;renderer.setState(state);
+  try{await renderer.prepareVisible({yieldTask:yieldFill});renderer.render();}
+  catch(ex){state=current;cellCache=previous;renderer.setState(state).render();throw ex;}
+ }
+ cameraDirty=false;
+}
+function setFillBusy(value){
+ fillBusy=value;
+ for(const id of ['new-map','load-json','save-json','export-png','import-png'])$(id).disabled=value;
+ refreshHistory();if(!value&&resizePending){resizePending=false;resizeViewport();}
+}
+async function fillAt(pos){
+ if(fillBusy||stroke)return;
+ setFillBusy(true);status('Sahə yoxlanır və doldurulur…');const target=material,current=state;
+ // Yield before planning so progress paints; subsequent batches yield to input/render.
+ try{
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+  const result=await planFloodFill(current,pos.x,pos.y,target,engine,{yieldTask:yieldFill});
+  if(state!==current)throw Error('Doldurma zamanı xəritə dəyişib.');
+  if(result.status==='ready'){
+   await applyFillCommit(result.delta,'redo',result.source);
+   pushHistory({kind:'fill',delta:result.delta});status('Sahə dolduruldu: '+result.delta.indices.length+' nöqtə.');
+  }else if(result.status==='blocked')status('Hazır material keçidi yoxdur. Sahə dəyişdirilmədi.',true);
+  else if(result.status==='limit')status('Sahə '+result.limit+' nöqtə həddindən böyükdür. Kiçik hissələrə böl.',true);
+  else status('Sahə artıq bu materialdadır.');
+ }catch(ex){status(ex.message||'Sahə doldurula bilmədi.',true);}
+ finally{setFillBusy(false);}
 }
 function stampAt(px,py,choice){
  const s=choice,imp=state.imports.find(i=>i.id===s?.sheet);if(!imp)return false;
@@ -198,7 +258,7 @@ function requestFrame(){if(!frameId)frameId=requestAnimationFrame(()=>{
  frameId=0;pointerRect=null;
  if(latestCursor){showCursor(latestCursor);latestCursor=null;}
  drainStroke();
- if(cameraDirty){renderer.render();cameraDirty=false;}
+ if(cameraDirty&&!fillBusy){renderer.render();cameraDirty=false;}
  if(stroke?.queue.length)requestFrame();else if(stroke?.ended)finalizeStroke();
 });}
 function queueSample(p){
@@ -236,7 +296,7 @@ function touchPair(){
  return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}:null;
 }
 function startGesture(){
- cancelForGesture();hideCursor();
+ touchFill=null;cancelForGesture();hideCursor();
  const p=touchPair(),r=canvas.getBoundingClientRect();
  gesture={distance:p.d,zoom,anchor:renderer.screenToWorld(p.x-r.left,p.y-r.top)};
  canvas.classList.add('panning');requestFrame();
@@ -249,13 +309,17 @@ canvas.addEventListener('pointerdown',e=>{
  }
  if(e.button!==0&&e.button!==1)return;
  settleEndedStroke();if(stroke)return;e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointerRect=null;
+ if(fillBusy)return;
  if(spaceHeld||e.button===1){pan={pointerId:e.pointerId,x:e.clientX,y:e.clientY};hideCursor();canvas.classList.add('panning');return;}
- const p=pointer(e),mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');
+ const p=pointer(e);if(e.altKey||pickNext){pickMaterial(p);return;}
+ if(tool==='fill'||e.shiftKey&&!stampChoice&&tool==='paint'){if(e.pointerType==='touch')touchFill={pointerId:e.pointerId,pos:p,x:e.clientX,y:e.clientY};else void fillAt(p);return;}
+ const mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');
  stroke={changed:false,blocked:0,pointerId:e.pointerId,last:null,queue:[p],mode,choice:stampChoice?{...stampChoice}:null,material,width:brushSize,delta:new Map(),beforeStamps:mode.startsWith('stamp')?state.stamps.map(s=>({...s})):null};
  latestCursor=p;requestFrame();
 });
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'&&touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(touchFill?.pointerId===e.pointerId&&Math.hypot(e.clientX-touchFill.x,e.clientY-touchFill.y)>12)touchFill=null;
  if(gesture){
   const p=touchPair();if(p)zoomAround(gesture.zoom*p.d/gesture.distance,p.x,p.y,gesture.anchor);
   return;
@@ -272,6 +336,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 function releasePointer(e){
  if(e.pointerType==='touch'||touches.has(e.pointerId))touches.delete(e.pointerId);
+ if(touchFill?.pointerId===e.pointerId){const pos=touchFill.pos;touchFill=null;if(e.type==='pointerup'&&!gesture)void fillAt(pos);return;}
  if(gesture){if(!touches.size){gesture=null;canvas.classList.remove('panning');}return;}
  if(pan?.pointerId===e.pointerId){pan=null;canvas.classList.toggle('panning',spaceHeld);return;}
  finishStroke(e);
@@ -280,13 +345,13 @@ canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('poi
 canvas.addEventListener('pointerleave',()=>{if(!stroke)hideCursor();});
 canvas.addEventListener('wheel',e=>{if(stroke&&!stroke.ended)return;e.preventDefault();settleEndedStroke();stepZoom(e.deltaY<0?1:-1,e.clientX,e.clientY);},{passive:false});
 window.addEventListener('blur',()=>{spaceHeld=false;pan=null;canvas.classList.remove('panning');});
-$('paint').onclick=()=>setTool('paint');$('erase').onclick=()=>setTool('erase');$('undo').onclick=undo;$('redo').onclick=redo;
+$('paint').onclick=()=>setTool('paint');$('erase').onclick=()=>setTool('erase');$('fill').onclick=()=>setTool('fill');$('undo').onclick=undo;$('redo').onclick=redo;
 $('brush-size').oninput=e=>{brushSize=Number(e.target.value);$('brush-value').textContent=brushSize;};
 $('zoom-in').onclick=()=>{settleEndedStroke();stepZoom(1);};$('zoom-out').onclick=()=>{settleEndedStroke();stepZoom(-1);};
 $('toggle-grid').onclick=()=>{grid=!grid;$('grid-overlay').style.display=grid?'block':'none';$('toggle-grid').setAttribute('aria-pressed',String(grid));};
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 $('export-png').onclick=()=>{
- settleEndedStroke();if(stroke)return;
+ settleEndedStroke();if(stroke||fillBusy)return;
  try{
   const full=pngExportInfo(state).allowed,x=Math.max(0,Math.floor(viewX)),y=Math.max(0,Math.floor(viewY));
   const width=Math.min(4096,worldWidth()-x,Math.max(1,Math.ceil(viewX+cssW/zoom)-x)),height=Math.min(4096,worldHeight()-y,Math.max(1,Math.ceil(viewY+cssH/zoom)-y));
@@ -294,7 +359,7 @@ $('export-png').onclick=()=>{
   out.toBlob(b=>{const w=out.width,h=out.height;out.width=0;out.height=0;if(b){download(b,full?'rural-craft-map.png':'rural-craft-region-'+x+'-'+y+'.png');status(full?'Native PNG ixrac edildi.':'Sahə ('+x+', '+y+') · '+w+'×'+h+'px ixrac edildi. Bütün xəritə JSON formatındadır.');}else status('PNG ixracı alınmadı.',true);},'image/png');
  }catch(ex){status(ex.message||'PNG ixracı alınmadı.',true);}
 };
-$('save-json').onclick=()=>{settleEndedStroke();download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
+$('save-json').onclick=()=>{settleEndedStroke();if(stroke||fillBusy)return;download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
 $('load-json').onclick=()=>{settleEndedStroke();$('json-file').click();};
 $('json-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -341,6 +406,8 @@ document.addEventListener('keydown',e=>{
  else if(ctrl&&e.key.toLowerCase()==='s'){e.preventDefault();$('save-json').click();}
  else if(!ctrl&&e.key.toLowerCase()==='b')setTool('paint');
  else if(!ctrl&&e.key.toLowerCase()==='e')setTool('erase');
+ else if(!ctrl&&e.key.toLowerCase()==='f')setTool('fill');
+ else if(!ctrl&&e.key.toLowerCase()==='i'){pickNext=true;hideCursor();status('Material götür · Xəritədə seç.');}
  else if(!ctrl&&e.key.toLowerCase()==='g')$('toggle-grid').click();
  else if(e.code==='Space'){e.preventDefault();spaceHeld=true;hideCursor();canvas.classList.add('panning');}
 });

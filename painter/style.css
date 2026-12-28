@@ -223,7 +223,7 @@ dialog p{margin:0 0 20px;color:var(--muted)}
   .studio{order:1;flex:1;min-height:0;grid-template-rows:52px minmax(0,1fr) 32px}
   .tool span{display:none}.tool{min-height:44px;min-width:38px;padding:4px}
   .tools{padding:0 4px;gap:2px}.toolgroup{gap:2px}
-  .tool.icon{width:33px;min-width:33px}.size{gap:3px}.size input{width:44px}
+  .tool.icon{width:29px;min-width:29px}.toolgroup .tool{min-width:34px}.toolgroup .tool.icon{min-width:29px}.size{gap:3px}.size input{width:39px}
   .size output{min-width:18px;padding:4px 2px}#zoom-value{min-width:34px}.grid-button{display:none}
   .separator{margin:0 2px}.viewport{padding:10px}.status{font-size:10px;padding:0 7px}
 }

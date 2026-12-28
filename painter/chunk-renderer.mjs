@@ -89,9 +89,25 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c.canvas,l,t,r-l,b-t);
   ctx.save();ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();ctx.setTransform(s,0,0,s,-view.x*s,-view.y*s);ctx.imageSmoothingEnabled=false;drawOverlay(ctx,c);ctx.restore();counters.rendered++;
  }
+ function visibleRange(){return {
+  loX:Math.max(0,Math.floor(view.x/step)),loY:Math.max(0,Math.floor(view.y/step)),
+  hiX:Math.min(cols-1,Math.ceil((view.x+canvas.width/s)/step)-1),hiY:Math.min(rows-1,Math.ceil((view.y+canvas.height/s)/step)-1),
+ };}
+ // Cold visible chunks can be prepared in bounded batches without touching the
+ // displayed viewport. The actual atomic frame is still composited by render().
+ async function prepareVisible({batchChunks=2,yieldTask=async()=>{}}={}){
+  needState();if(!Number.isInteger(batchChunks)||batchChunks<1||batchChunks>4)throw new RangeError('Invalid chunk preparation batch');
+  const {loX,loY,hiX,hiY}=visibleRange();let count=0,cost=0;
+  for(let cy=loY;cy<=hiY;cy++)for(let cx=loX;cx<=hiX;cx++){const b=box(cx,cy);cost+=b.width*b.height*4;}
+  if(cost>cacheBytes)return false; // do not thrash a cache that cannot hold the view
+  for(let cy=loY;cy<=hiY;cy++)for(let cx=loX;cx<=hiX;cx++){
+   getChunk(cx,cy);if(++count%batchChunks===0)await yieldTask();
+  }
+  return true;
+ }
  function render(){needState();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
   if(full){ctx.clearRect(0,0,canvas.width,canvas.height);}
-  const loX=Math.max(0,Math.floor(view.x/step)),loY=Math.max(0,Math.floor(view.y/step)),hiX=Math.min(cols-1,Math.ceil((view.x+canvas.width/s)/step)-1),hiY=Math.min(rows-1,Math.ceil((view.y+canvas.height/s)/step)-1);
+  const {loX,loY,hiX,hiY}=visibleRange();
   for(let cy=loY;cy<=hiY;cy++)for(let cx=loX;cx<=hiX;cx++){const id=key(cx,cy);if(full||dirty.has(id)){redrawChunk(cx,cy);dirty.delete(id);}}
   // Only retain dirty markers for already cached chunks, since misses always rebuild.
   for(const id of dirty.keys())if(!cache.has(id))dirty.delete(id);
@@ -108,5 +124,5 @@ export function createChunkRenderer({canvas,resolveCell,drawTile,drawStamp=()=>{
  function exportFull(){needState();return exportRegion({x:0,y:0,width:worldWidth(),height:worldHeight()});}
  function getStats(){return {...counters,cacheBytes:bytes,cacheChunks:cache.size,cacheLimit:cacheBytes,viewportBytes:canvas.width*canvas.height*4,viewportWidth:canvas.width,viewportHeight:canvas.height,dirtyChunks:dirty.size,view:{...view}};}
  function dispose(){clearCache();stampIndex=null;state=null;full=true;}
- const api={setState,resize,setView,render,invalidateCells,invalidateVertices,invalidateStamps,screenToWorld,worldToScreen,panBy,zoomAt,fit,exportRegion,exportFull,getStats,dispose};return api;
+ const api={setState,resize,setView,prepareVisible,render,invalidateCells,invalidateVertices,invalidateStamps,screenToWorld,worldToScreen,panBy,zoomAt,fit,exportRegion,exportFull,getStats,dispose};return api;
 }
