@@ -112,11 +112,12 @@ export function stampHitIndex(p,px,py){
  return p.stamps.findLastIndex(s=>{const a=p.imports.find(i=>i.id===s.sheet);return a&&px>=s.x&&px<s.x+a.size&&py>=s.y&&py<s.y+a.size;});
 }
 export function beginEraseTarget(p,px,py){return stampHitIndex(p,px,py)>=0?'stamp':'terrain';}
-export function eraseStampSegment(p,a,b){
+export function eraseStampSegment(p,a,b,includeStart=true){
  // Min supported stamp is 8px; interpolate so a fast drag cannot skip its full width.
  // Never calls terrain paint, including when the stamp has already been erased.
- const steps=Math.max(1,Math.ceil(Math.hypot(b.px-a.px,b.py-a.py)/4));let changed=0;
- for(let k=0;k<=steps;k++){const x=a.px+(b.px-a.px)*k/steps,y=a.py+(b.py-a.py)*k/steps,i=stampHitIndex(p,x,y);if(i>=0){p.stamps.splice(i,1);changed++;}}
+ const steps=Math.ceil(Math.hypot(b.px-a.px,b.py-a.py)/4);let changed=0;
+ // A click has exactly one sample; subsequent move skips its already processed start.
+ for(let k=includeStart?0:1;k<=steps;k++){const f=steps?k/steps:0,x=a.px+(b.px-a.px)*f,y=a.py+(b.py-a.py)*f,i=stampHitIndex(p,x,y);if(i>=0){p.stamps.splice(i,1);changed++;}}
  return changed;
 }
 export function importProject(data,engine){

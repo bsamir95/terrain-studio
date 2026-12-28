@@ -73,3 +73,11 @@ test('Stamp erase target is locked: empty continuation never modifies underlying
  assert.equal(eraseStampSegment(p,{px:205,py:163},{px:250,py:170}),0);
  assert.deepEqual(p.vertices,before);assert.equal(p.stamps.length,0);buildCells(p,engine);
 });
+
+test('A single click erases exactly the top overlapping stamp, repeated stationary move does not erase others',()=>{
+ const p=blank(8,8);p.imports=[{id:'a',size:16},{id:'b',size:16}];p.stamps=[{sheet:'a',tile:0,x:32,y:32},{sheet:'b',tile:0,x:32,y:32}];
+ const pos={px:36,py:36};
+ assert.equal(eraseStampSegment(p,pos,pos,true),1);
+ assert.equal(p.stamps.length,1);assert.equal(p.stamps[0].sheet,'a');
+ assert.equal(eraseStampSegment(p,pos,pos,false),0);assert.equal(p.stamps.length,1);
+});

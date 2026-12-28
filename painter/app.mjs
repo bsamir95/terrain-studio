@@ -86,7 +86,7 @@ function strokeStep(pos){
   for(let k=0;k<=steps;k++)if(stampAt(last.px+(pos.px-last.px)*k/steps,last.py+(pos.py-last.py)*k/steps,stroke.choice)){stroke.changed=true;redraw=true;}
  }else if(stroke.mode==='stamp-erase'){
   // Lock to the layer that was hit on pointerdown. Empty space cannot fall back to terrain.
-  if(eraseStampSegment(state,last,pos)){stroke.changed=true;redraw=true;}
+  if(eraseStampSegment(state,last,pos,!stroke.last)){stroke.changed=true;redraw=true;}
  }else{
   const points=pointsBetween([last.x,last.y],[pos.x,pos.y]),unique=new Map();
   for(const [x,y] of points)for(const q of brushPoints(state,x,y,stroke.width))unique.set(q.join(','),q);
