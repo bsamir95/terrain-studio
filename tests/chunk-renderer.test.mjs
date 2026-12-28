@@ -30,3 +30,16 @@ test('incremental stamp replacement redraws narrow dirty regions, no terrain pat
  const tmp={tag:'tmp',x:501,y:501,w:8,h:8};r.invalidateStampChanges([{stamp:tmp,added:true},{stamp:tmp,added:false}]).render();draws=[];
  r.exportRegion({x:500,y:500,width:64,height:64});assert.deepEqual(draws,['last','replacement']);
 });
+test('Optional motion uses only visible footprint; disabled and repeat ticks do no work',()=>{
+ const {r}=setup(64,64,{resolveCell:()=>({atlas:'river',tile:1})});
+ let calls=0;
+ const selector={isAnimated:()=>true,selectFrame:(_,time)=>({phase:Math.floor(time/120)}),planVisibleUpdates:(v,a,b)=>({updates:a===null||b===null||Math.floor(a/120)!==Math.floor(b/120)?v:[]})};
+ r.resize(320,320).setView({x:0,y:0,zoom:1}).render();
+ r.setWaterMotion({selector,drawFrame:()=>calls++}).render();assert.equal(calls,0);
+ const start=r.getStats();r.advanceWaterMotion(0);assert.equal(calls,100);
+ assert.equal(r.getStats().tilesResolved,start.tilesResolved);assert.ok(r.getStats().motion.scratchBytes<=1024*1024);
+ r.advanceWaterMotion(119);assert.equal(calls,100);r.advanceWaterMotion(120);assert.equal(calls,200);
+ r.advanceWaterMotion(null);assert.equal(calls,200);
+ r.fit().render();const before=r.getStats();const p=r.advanceWaterMotion(0);assert.equal(p.limited,true);assert.equal(before.motion.scans,r.getStats().motion.scans);
+ r.setWaterMotion(null).render();assert.equal(r.getStats().motion.scratchBytes,0);
+});
