@@ -1,5 +1,6 @@
 import {TILE,MATERIALS,MAX_MAP,makeResolver,blank,clone,starter,createCellCache,paint,brushPoints,pointsBetween,importProject,serialize,pngExportInfo,applyTerrainDelta,planFloodFill,applyFloodFill,beginEraseTarget,eraseStampSegment} from './core.mjs';
 import {createChunkRenderer} from './chunk-renderer.mjs';
+import {buildTiledFiles,encodeStoreZip} from './tiled-export.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('map'),viewport=$('viewport');
 const manifest=await fetch('./assets/terrain.json').then(r=>{if(!r.ok)throw Error('Atlas yüklənmədi');return r.json();});
@@ -9,7 +10,7 @@ const images=new Map(await Promise.all([...manifest.atlases,...(manifest.triads?
 let state=starter(engine),undoStack=[],redoStack=[],material=window.innerWidth<=660?'soil':'river',tool='paint',brushSize=2,zoom=1,grid=false,stampChoice=null,sheetImages=new Map(),stroke=null,dirty=false;
 const zoomLevels=[0.25,0.375,0.45,0.5,0.75,1,1.5,2,3,4];
 const viewportLimit=MAX_MAP; // 256 is a bounded pilot, not a full-map raster.
-let cellCache=createCellCache(state,engine),cameraDirty=false,fillBusy=false,pickNext=false,resizePending=false;
+let cellCache=createCellCache(state,engine),cameraDirty=false,fillBusy=false,exportBusy=false,pickNext=false,resizePending=false;
 const worldWidth=()=>state.w*TILE,worldHeight=()=>state.h*TILE;
 const renderer=createChunkRenderer({
  canvas,resolveCell:(_p,x,y)=>cellCache.get(x,y),
@@ -22,13 +23,13 @@ const renderer=createChunkRenderer({
 renderer.setState(state);
 const describe=()=>fillBusy?'Doldurulur…':pickNext?'Material götür':tool==='erase'?'Silgi':tool==='fill'?'Doldur':stampChoice?'Tile yerləşdir':MATERIALS.find(m=>m.id===material).name;
 function status(note='',warning=false){const el=$('status'),message=note||describe()+(window.innerWidth<=660?' · 2 barmaqla gəz':' · Space: gəz · Alt: material seç');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',warning);}
-function refreshHistory(){const u=$('undo'),r=$('redo');u.disabled=fillBusy||!undoStack.length;r.disabled=fillBusy||!redoStack.length;}
+function refreshHistory(){const u=$('undo'),r=$('redo');u.disabled=fillBusy||exportBusy||!undoStack.length;r.disabled=fillBusy||exportBusy||!redoStack.length;}
 function drawTile(c,atlas,tid,x,y,w=32,h=32){const a=engine.byId.get(atlas),im=images.get(atlas);c.imageSmoothingEnabled=false;c.drawImage(im,(tid%a.columns)*TILE,Math.floor(tid/a.columns)*TILE,TILE,TILE,x,y,w,h);}
 function refreshMapMetadata(){
  $('dimensions').textContent=state.w+' × '+state.h+' · '+TILE+'px';refreshHistory();
- const full=pngExportInfo(state).allowed,b=$('export-png');
- b.querySelector('span').textContent=full?'PNG ixrac':'PNG sahə';
- b.title=full?'Bütün xəritəni native PNG ixrac et':'Xəritə 4096px həddindən böyükdür. Hazırda görünən hissəni native PNG ixrac et; bütöv layihəni JSON ilə saxla.';
+ const full=pngExportInfo(state).allowed;
+ $('export-native').textContent=full?'PNG · bütün xəritə':'PNG · görünən sahə';
+ $('export-note').textContent=full?'Native PNG və ya Tiled xəritəsi. JSON redaktə edilə bilən mənbədir.':'4096px-dən böyük xəritədə PNG görünən sahəni verir. Tiled ZIP bütün xəritəni, JSON isə redaktə edilən mənbəni saxlayır.';
 }
 function availableSize(){
  const style=getComputedStyle(viewport);
@@ -145,11 +146,11 @@ async function applyHistory(entry,direction){
  const inverse={kind:'snapshot',value:clone(state)};restore(entry.value);return inverse;
 }
 async function undo(){
- settleEndedStroke();if(fillBusy||stroke||!undoStack.length)return;
+ settleEndedStroke();if(fillBusy||exportBusy||stroke||!undoStack.length)return;
  const entry=undoStack.pop();try{redoStack.push(await applyHistory(entry,'undo'));dirty=true;status('Son hərəkət geri alındı.');}catch(ex){undoStack.push(entry);status(ex.message||'Tarixçə bərpa edilə bilmədi.',true);}refreshHistory();
 }
 async function redo(){
- settleEndedStroke();if(fillBusy||stroke||!redoStack.length)return;
+ settleEndedStroke();if(fillBusy||exportBusy||stroke||!redoStack.length)return;
  const entry=redoStack.pop();try{undoStack.push(await applyHistory(entry,'redo'));dirty=true;status('Hərəkət bərpa edildi.');}catch(ex){redoStack.push(entry);status(ex.message||'Tarixçə bərpa edilə bilmədi.',true);}refreshHistory();
 }
 let pointerRect=null,latestCursor=null,frameId=0,cursorKey='',spaceHeld=false,pan=null,gesture=null,touchFill=null;
@@ -194,13 +195,15 @@ async function applyFillCommit(delta,direction,source){
  }
  cameraDirty=false;
 }
+function refreshBusyActions(){
+ for(const id of ['new-map','load-json','save-json','export-png','import-png'])$(id).disabled=fillBusy||exportBusy;
+ refreshHistory();
+}
 function setFillBusy(value){
- fillBusy=value;
- for(const id of ['new-map','load-json','save-json','export-png','import-png'])$(id).disabled=value;
- refreshHistory();if(!value&&resizePending){resizePending=false;resizeViewport();}
+ fillBusy=value;refreshBusyActions();if(!value&&resizePending){resizePending=false;resizeViewport();}
 }
 async function fillAt(pos){
- if(fillBusy||stroke)return;
+ if(fillBusy||exportBusy||stroke)return;
  setFillBusy(true);status('Sahə yoxlanır və doldurulur…');const target=material,current=state;
  // Yield before planning so progress paints; subsequent batches yield to input/render.
  try{
@@ -309,7 +312,7 @@ canvas.addEventListener('pointerdown',e=>{
  }
  if(e.button!==0&&e.button!==1)return;
  settleEndedStroke();if(stroke)return;e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);pointerRect=null;
- if(fillBusy)return;
+ if(fillBusy||exportBusy)return;
  if(spaceHeld||e.button===1){pan={pointerId:e.pointerId,x:e.clientX,y:e.clientY};hideCursor();canvas.classList.add('panning');return;}
  const p=pointer(e);if(e.altKey||pickNext){pickMaterial(p);return;}
  if(tool==='fill'||e.shiftKey&&!stampChoice&&tool==='paint'){if(e.pointerType==='touch')touchFill={pointerId:e.pointerId,pos:p,x:e.clientX,y:e.clientY};else void fillAt(p);return;}
@@ -350,16 +353,31 @@ $('brush-size').oninput=e=>{brushSize=Number(e.target.value);$('brush-value').te
 $('zoom-in').onclick=()=>{settleEndedStroke();stepZoom(1);};$('zoom-out').onclick=()=>{settleEndedStroke();stepZoom(-1);};
 $('toggle-grid').onclick=()=>{grid=!grid;$('grid-overlay').style.display=grid?'block':'none';$('toggle-grid').setAttribute('aria-pressed',String(grid));};
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
-$('export-png').onclick=()=>{
- settleEndedStroke();if(stroke||fillBusy)return;
+function exportPng(){
+ settleEndedStroke();if(stroke||fillBusy||exportBusy)return;
  try{
   const full=pngExportInfo(state).allowed,x=Math.max(0,Math.floor(viewX)),y=Math.max(0,Math.floor(viewY));
   const width=Math.min(4096,worldWidth()-x,Math.max(1,Math.ceil(viewX+cssW/zoom)-x)),height=Math.min(4096,worldHeight()-y,Math.max(1,Math.ceil(viewY+cssH/zoom)-y));
   const out=full?renderer.exportFull():renderer.exportRegion({x,y,width,height});
   out.toBlob(b=>{const w=out.width,h=out.height;out.width=0;out.height=0;if(b){download(b,full?'rural-craft-map.png':'rural-craft-region-'+x+'-'+y+'.png');status(full?'Native PNG ixrac edildi.':'Sahə ('+x+', '+y+') · '+w+'×'+h+'px ixrac edildi. Bütün xəritə JSON formatındadır.');}else status('PNG ixracı alınmadı.',true);},'image/png');
  }catch(ex){status(ex.message||'PNG ixracı alınmadı.',true);}
-};
-$('save-json').onclick=()=>{settleEndedStroke();if(stroke||fillBusy)return;download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
+}
+async function exportTiled(){
+ settleEndedStroke();if(stroke||fillBusy||exportBusy)return;
+ exportBusy=true;refreshBusyActions();status('Tiled paketi hazırlanır…');
+ try{
+  const snapshot=clone(state);
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+  const files=await buildTiledFiles(snapshot,engine,manifest);
+  const zip=encodeStoreZip(files);
+  download(new Blob([zip],{type:'application/zip'}),'rural-craft-tiled.zip');
+  status('Bütün xəritə Tiled ZIP kimi ixrac edildi. ZIP-i aç və map.tmj faylını Tiled-də seç.');
+ }catch(ex){status(ex.message||'Tiled ixracı alınmadı.',true);}
+ finally{exportBusy=false;refreshBusyActions();}
+}
+$('export-png').onclick=()=>{settleEndedStroke();if(!stroke&&!fillBusy&&!exportBusy){refreshMapMetadata();$('export-dialog').returnValue='';$('export-dialog').showModal();}};
+$('export-dialog').addEventListener('close',()=>{const choice=$('export-dialog').returnValue;if(choice==='png')exportPng();else if(choice==='tiled')void exportTiled();});
+$('save-json').onclick=()=>{settleEndedStroke();if(stroke||fillBusy||exportBusy)return;download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
 $('load-json').onclick=()=>{settleEndedStroke();$('json-file').click();};
 $('json-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -371,7 +389,7 @@ $('json-file').onchange=async e=>{
   pushSnapshot(clone(state));restore(p,{fit:true});$('map-name').textContent='Açılmış xəritə';dirty=false;status('Layihə açıldı.');
  }catch(ex){status(ex.message||'Layihə açıla bilmədi.',true);}
 };
-$('new-map').onclick=()=>{settleEndedStroke();$('new-dialog').showModal();};
+$('new-map').onclick=()=>{settleEndedStroke();if(stroke||fillBusy||exportBusy)return;$('new-dialog').returnValue='';$('new-dialog').showModal();};
 $('new-dialog').addEventListener('close',()=>{if($('new-dialog').returnValue==='create'){pushSnapshot(clone(state));restore(blank(Number($('new-width').value),Number($('new-height').value),2048,{maxSize:viewportLimit,packId:engine.packId}),{fit:true});$('map-name').textContent='Yeni xəritə';status('Boş xəritə hazırdır.');}});
 $('import-png').onclick=()=>{settleEndedStroke();$('png-file').click();};
 $('png-file').onchange=async e=>{

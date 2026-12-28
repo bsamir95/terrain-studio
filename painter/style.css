@@ -193,6 +193,7 @@ dialog p{margin:0 0 20px;color:var(--muted)}
 .dialog-sizes{display:flex;gap:15px}
 .dialog-sizes label{display:flex;flex-direction:column;gap:3px;color:var(--muted)}
 .dialog-sizes input{width:125px}
+.export-options{display:grid;gap:9px}.export-options button{text-align:left;white-space:normal}
 .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 @media(max-width:980px){

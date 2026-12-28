@@ -1,11 +1,12 @@
 // Real app acceptance. Requires Playwright and a Chromium executable.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {makeResolver,starter,serialize,importProject,blank,paint,brushPoints} from '../painter/core.mjs';
+import {buildTiledFiles,encodeStoreZip} from '../painter/tiled-export.mjs';
 
 const root=fileURLToPath(new URL('../painter/',import.meta.url));
 const mime={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.png':'image/png'};
@@ -45,8 +46,20 @@ const buildRef=async(page,data,region,png)=>{
  },{data,region,png:png.toString('base64')});
 };
 async function download(page,id){
- const promise=page.waitForEvent('download',{timeout:60000});await page.locator(id).click();
+ const promise=page.waitForEvent('download',{timeout:60000});
+ if(id==='#export-png'||id==='#export-tiled'){
+  await page.locator('#export-png').click();await page.locator(id==='#export-png'?'#export-native':'#export-tiled').click();
+ }else await page.locator(id).click();
  const file=await promise;return {bytes:await readFile(await file.path()),name:file.suggestedFilename()};
+}
+async function verifyTiled(page,data){
+ const actual=await download(page,'#export-tiled');assert.equal(actual.name,'rural-craft-tiled.zip');
+ const expected=await buildTiledFiles(importProject(data,engine,{maxSize:256}),engine,manifest,{
+  readAsset:async path=>readFile(resolve(root,path)),
+  readImported:imp=>Buffer.from(imp.url.slice(22),'base64'),
+ });
+ const zip=encodeStoreZip(expected);assert.equal(sha(actual.bytes),sha(zip),'UI ZIP matches independently built exact archive');
+ return {actual,files:expected.size,hash:sha(zip)};
 }
 async function save(page){const f=await download(page,'#save-json');return {data:JSON.parse(f.bytes),hash:sha(f.bytes),bytes:f.bytes};}
 async function load(page,bytes){await page.locator('#json-file').setInputFiles({name:'roundtrip.json',mimeType:'application/json',buffer:bytes});await page.waitForFunction(()=>document.querySelector('#status').textContent==='Layihə açıldı.');}
@@ -108,8 +121,9 @@ try{
   else{const match=/rural-craft-region-(\d+)-(\d+)\.png/.exec(png.name);assert.ok(match,png.name);region.x=Number(match[1]);region.y=Number(match[2]);assert.ok(size.width<4096&&size.height<4096);}
   const ref=await buildRef(page,edited.data,region,png.bytes);
   assert.deepEqual(ref.actual,ref.reference);assert.equal(ref.actualHash,ref.referenceHash,'export pixel-exact reference');
+  const tiled=await verifyTiled(page,edited.data);
   await load(page,edited.bytes);assert.equal((await save(page)).hash,edited.hash,'save/reopen V2 exact');
-  report.checks.push({case:n+'×'+n,json:edited.hash,initial,after:await viewportInfo(page),coordsBefore,coordsAfter,panBefore,panAfter,region,rgba:ref.actualHash});
+  report.checks.push({case:n+'×'+n,json:edited.hash,initial,after:await viewportInfo(page),coordsBefore,coordsAfter,panBefore,panAfter,region,rgba:ref.actualHash,tiled:{files:tiled.files,hash:tiled.hash,bytes:tiled.actual.bytes.length}});
  }
  await load(page,legacy.bytes);assert.equal((await save(page)).hash,legacy.hash,'V1 re-open exact');
  // Real imported transparent PNG tile, separate stamp history and locked erase target.
@@ -126,10 +140,17 @@ try{
  const stamped=await save(page);assert.equal(stamped.data.stamps.length,2);assert.deepEqual(stamped.data.vertices,legacy.data.vertices);
  const stampExport=await download(page,'#export-png'),stampRef=await buildRef(page,stamped.data,{width:768,height:576},stampExport.bytes);
  assert.equal(stampRef.actualHash,stampRef.referenceHash,'transparent stamps render exact native PNG');
+ const stampTiled=await verifyTiled(page,stamped.data);
+ if(process.env.TILED_UI_ARTIFACTS){
+  await mkdir(process.env.TILED_UI_ARTIFACTS,{recursive:true});
+  await writeFile(resolve(process.env.TILED_UI_ARTIFACTS,'ui-stamps.zip'),stampTiled.actual.bytes);
+  await writeFile(resolve(process.env.TILED_UI_ARTIFACTS,'ui-stamps-native.png'),stampExport.bytes);
+  await writeFile(resolve(process.env.TILED_UI_ARTIFACTS,'ui-stamps.json'),JSON.stringify(stamped.data));
+ }
  await page.locator('#erase').click();await page.mouse.move(p1.x,p1.y);await page.mouse.down();await page.mouse.move(p2.x+40,p2.y,{steps:8});await page.mouse.up();await page.waitForTimeout(100);
  const erased=await save(page);assert.equal(erased.data.stamps.length,0);assert.deepEqual(erased.data.vertices,stamped.data.vertices,'stamp erase does not change water/grass underneath');
  await undoRedo(page,stamped,erased);
- report.checks.push({case:'Transparent imported stamps, exact alpha composite and locked erase',stampsBefore:2,stampsAfter:0,jsonBefore:stamped.hash,jsonAfter:erased.hash,rgba:stampRef.actualHash});
+ report.checks.push({case:'Transparent imported stamps, exact alpha composite and locked erase',stampsBefore:2,stampsAfter:0,jsonBefore:stamped.hash,jsonAfter:erased.hash,rgba:stampRef.actualHash,tiled:{files:stampTiled.files,hash:stampTiled.hash,bytes:stampTiled.actual.bytes.length}});
  await page.close();
  // Mobile native touch: two fingers pan/zoom without leaving a phantom brush mark.
  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,acceptDownloads:true});
