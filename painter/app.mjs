@@ -59,8 +59,8 @@ function refreshSelection(){
 function setTool(t){tool=t;$('paint').classList.toggle('selected',t==='paint');$('erase').classList.toggle('selected',t==='erase');$('paint').setAttribute('aria-pressed',String(t==='paint'));$('erase').setAttribute('aria-pressed',String(t==='erase'));status();}
 function pushHistory(before){undoStack.push(before);if(undoStack.length>50)undoStack.shift();redoStack=[];dirty=true;}
 function restore(p){state=p;stampChoice=null;refreshImportList();refreshSelection();drawMap();status();}
-function undo(){if(stroke||!undoStack.length)return;redoStack.push(clone(state));restore(undoStack.pop());status('Son hərəkət geri alındı.');}
-function redo(){if(stroke||!redoStack.length)return;undoStack.push(clone(state));restore(redoStack.pop());status('Hərəkət bərpa edildi.');}
+function undo(){settleEndedStroke();if(stroke||!undoStack.length)return;redoStack.push(clone(state));restore(undoStack.pop());status('Son hərəkət geri alındı.');}
+function redo(){settleEndedStroke();if(stroke||!redoStack.length)return;undoStack.push(clone(state));restore(redoStack.pop());status('Hərəkət bərpa edildi.');}
 let pointerRect=null,latestCursor=null,frameId=0,cursorKey='';
 window.addEventListener('resize',()=>{pointerRect=null;cursorKey='';});
 window.addEventListener('scroll',()=>{pointerRect=null;cursorKey='';},true);
@@ -107,7 +107,7 @@ function drainStroke(flush=false){
  while(stroke.queue.length&&(flush||performance.now()-start<6))strokeStep(stroke.queue.shift(),cells);
  drawTerrainUpdates(cells);strokeStatus();
 }
-function requestFrame(){if(!frameId)frameId=requestAnimationFrame(()=>{frameId=0;pointerRect=null;if(latestCursor){showCursor(latestCursor);latestCursor=null;}drainStroke();if(stroke?.queue.length)requestFrame();});}
+function requestFrame(){if(!frameId)frameId=requestAnimationFrame(()=>{frameId=0;pointerRect=null;if(latestCursor){showCursor(latestCursor);latestCursor=null;}drainStroke();if(stroke?.queue.length)requestFrame();else if(stroke?.ended)finalizeStroke();});}
 function queueSample(p){
  const last=stroke.queue.at(-1)??stroke.last;
  // Keep all terrain samples in event order: a partially accepted proposal can
@@ -116,14 +116,22 @@ function queueSample(p){
  if(last&&stroke.mode.startsWith('stamp')&&last.px===p.px&&last.py===p.py)return;
  stroke.queue.push(p);
 }
-function finishStroke(e){
- if(!stroke||e&&e.pointerId!==stroke.pointerId)return;
- drainStroke(true);
+function finalizeStroke(){
+ if(!stroke||stroke.queue.length)return;
  if(stroke.changed)pushHistory(stroke.before);
  const blocked=stroke.blocked;stroke=null;refreshHistory();status(blocked?'Uyğun olmayan keçid dəyişmədi. Arada ot saxla.':'',!!blocked);
 }
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0||stroke)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);pointerRect=null;const p=pointer(e);const mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');stroke={before:clone(state),changed:false,blocked:0,pointerId:e.pointerId,last:null,queue:[p],mode,choice:stampChoice?{...stampChoice}:null,material,width:brushSize};latestCursor=p;requestFrame();});
-canvas.addEventListener('pointermove',e=>{const p=pointer(e);latestCursor=p;if(stroke&&stroke.pointerId===e.pointerId){const samples=e.getCoalescedEvents?.()??[];for(const sample of samples)queueSample(pointer(sample));const tail=samples.at?.(-1);if(!tail||tail.clientX!==e.clientX||tail.clientY!==e.clientY)queueSample(p);}requestFrame();});
+function finishStroke(e){
+ if(!stroke||stroke.ended||e&&e.pointerId!==stroke.pointerId)return;
+ stroke.ended=true;drainStroke();
+ if(stroke.queue.length)requestFrame();else finalizeStroke();
+}
+// A user-requested save/undo/new edit waits for queued edits to be applied.
+// This is an explicit consistency boundary, not work on ordinary pointermove.
+function settleEndedStroke(){if(stroke?.ended){drainStroke(true);finalizeStroke();}}
+
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;settleEndedStroke();if(stroke)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);pointerRect=null;const p=pointer(e);const mode=tool==='erase'?(beginEraseTarget(state,p.px,p.py)==='stamp'?'stamp-erase':'terrain-erase'):(stampChoice?'stamp-paint':'terrain-paint');stroke={before:clone(state),changed:false,blocked:0,pointerId:e.pointerId,last:null,queue:[p],mode,choice:stampChoice?{...stampChoice}:null,material,width:brushSize};latestCursor=p;requestFrame();});
+canvas.addEventListener('pointermove',e=>{const p=pointer(e);latestCursor=p;if(stroke&&!stroke.ended&&stroke.pointerId===e.pointerId){const samples=e.getCoalescedEvents?.()??[];for(const sample of samples)queueSample(pointer(sample));const tail=samples.at?.(-1);if(!tail||tail.clientX!==e.clientX||tail.clientY!==e.clientY)queueSample(p);}requestFrame();});
 canvas.addEventListener('pointerup',finishStroke);canvas.addEventListener('pointercancel',finishStroke);canvas.addEventListener('lostpointercapture',finishStroke);
 canvas.addEventListener('pointerleave',()=>{if(!stroke){latestCursor=null;cursorKey='';$('cursor').style.display='none';}});
 $('paint').onclick=()=>setTool('paint');$('erase').onclick=()=>setTool('erase');$('undo').onclick=undo;$('redo').onclick=redo;
@@ -131,9 +139,9 @@ $('brush-size').oninput=e=>{brushSize=Number(e.target.value);$('brush-value').te
 $('zoom-in').onclick=()=>setZoom(zoomLevels.indexOf(zoom)+1);$('zoom-out').onclick=()=>setZoom(zoomLevels.indexOf(zoom)-1);
 $('toggle-grid').onclick=()=>{grid=!grid;$('grid-overlay').style.display=grid?'block':'none';$('toggle-grid').setAttribute('aria-pressed',String(grid));};
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
-$('export-png').onclick=()=>canvas.toBlob(b=>{if(b){download(b,'rural-craft-map.png');status('Native PNG ixrac edildi.');}},'image/png');
-$('save-json').onclick=()=>{download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
-$('load-json').onclick=()=>$('json-file').click();
+$('export-png').onclick=()=>{settleEndedStroke();canvas.toBlob(b=>{if(b){download(b,'rural-craft-map.png');status('Native PNG ixrac edildi.');}},'image/png');};
+$('save-json').onclick=()=>{settleEndedStroke();download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
+$('load-json').onclick=()=>{settleEndedStroke();$('json-file').click();};
 $('json-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
@@ -144,9 +152,9 @@ $('json-file').onchange=async e=>{
   pushHistory(clone(state));restore(p);$('map-name').textContent='Açılmış xəritə';dirty=false;status('Layihə açıldı.');fitInitial();
  }catch(ex){status(ex.message||'Layihə açıla bilmədi.',true);}
 };
-$('new-map').onclick=()=>$('new-dialog').showModal();
+$('new-map').onclick=()=>{settleEndedStroke();$('new-dialog').showModal();};
 $('new-dialog').addEventListener('close',()=>{if($('new-dialog').returnValue==='create'){pushHistory(clone(state));restore(blank(Number($('new-width').value),Number($('new-height').value)));$('map-name').textContent='Yeni xəritə';fitInitial();status('Boş xəritə hazırdır.');}});
-$('import-png').onclick=()=>$('png-file').click();
+$('import-png').onclick=()=>{settleEndedStroke();$('png-file').click();};
 $('png-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
