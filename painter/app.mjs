@@ -29,10 +29,12 @@ let state=starter(engine),undoStack=[],redoStack=[],material=window.innerWidth<=
 const zoomLevels=[0.25,0.375,0.45,0.5,0.75,1,1.5,2,3,4];
 const viewportLimit=MAX_MAP; // 256 is a bounded pilot, not a full-map raster.
 let cellCache=createCellCache(state,engine),cameraDirty=false,fillBusy=false,exportBusy=false,pickNext=false,resizePending=false;
+// During season preparation only the offscreen chunk builder sees the proposed profile.
+let stagedSeason=null;
 const worldWidth=()=>state.w*TILE,worldHeight=()=>state.h*TILE;
 const renderer=createChunkRenderer({
- canvas,resolveCell:(_p,x,y)=>cellCache.get(x,y),
- drawTile:(c,q,x,y,w,h)=>drawTile(c,q.atlas,q.tile,x,y,w,h),
+ canvas,resolveCell:(_p,x,y)=>(stagedSeason?.cache??cellCache).get(x,y),
+ drawTile:(c,q,x,y,w,h)=>drawTile(c,q.atlas,q.tile,x,y,w,h,stagedSeason?.profile??activeProfile),
  drawStamp:(c,s,p)=>{
   const imp=p.imports.find(i=>i.id===s.sheet),im=imp&&sheetImages.get(imp.url);if(!imp||!im)return;
   const cols=imp.width/imp.size;c.imageSmoothingEnabled=false;c.drawImage(im,(s.tile%cols)*imp.size,Math.floor(s.tile/cols)*imp.size,imp.size,imp.size,s.x,s.y,imp.size,imp.size);
@@ -103,7 +105,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseWater(
 const describe=()=>fillBusy?'Doldurulur…':pickNext?'Material götür':tool==='erase'?'Silgi':tool==='fill'?'Doldur':stampChoice?'Tile yerləşdir':(MATERIALS.find(m=>m.id===material)?.name??material);
 function status(note='',warning=false){const el=$('status'),message=note||describe()+(window.innerWidth<=660?' · 2 barmaqla gəz':' · Space: gəz · Alt: material seç');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',warning);}
 function refreshHistory(){const u=$('undo'),r=$('redo');u.disabled=fillBusy||exportBusy||!undoStack.length;r.disabled=fillBusy||exportBusy||!redoStack.length;}
-function drawTile(c,atlas,tid,x,y,w=32,h=32){const a=engine.byId.get(atlas),im=images.get(atlas);c.imageSmoothingEnabled=false;c.drawImage(im,(tid%a.columns)*TILE,Math.floor(tid/a.columns)*TILE,TILE,TILE,x,y,w,h);}
+function drawTile(c,atlas,tid,x,y,w=32,h=32,profile=activeProfile){const a=profile.engine.byId.get(atlas),im=profile.images.get(atlas);c.imageSmoothingEnabled=false;c.drawImage(im,(tid%a.columns)*TILE,Math.floor(tid/a.columns)*TILE,TILE,TILE,x,y,w,h);}
 function refreshMapMetadata(){
  $('dimensions').textContent=state.w+' × '+state.h+' · '+TILE+'px';refreshHistory();
  $('pack-label').textContent=engine.packId===LEGACY_PACK_ID?'V3 · 32px':'TS04 · 32px';
@@ -492,17 +494,27 @@ $('json-file').onchange=async e=>{
 };
 $('season-select').addEventListener('change',async()=>{
  const season=$('season-select').value;if(season===activeProfile.season)return;
- settleEndedStroke();if(stroke||fillBusy||exportBusy){$('season-select').value=activeProfile.season;return;}
- exportBusy=true;refreshBusyActions();pauseWater();
+ settleEndedStroke();if(stroke||pan||gesture||fillBusy||exportBusy){$('season-select').value=activeProfile.season;return;}
+ // Use the existing preparation lock: it also defers viewport resize/zoom.
+ setFillBusy(true);status('Fəsil hazırlanır…');
  try{
   const next=await loadProfile(engine.packId,season);
   const p=clone(state);if(season==='summer')delete p.season;else p.season=season;
   const prepared=createCellCache(p,next.engine,{defer:true}); // verify every cell before atomic swap
   await prepared.rebuildAsync({yieldTask:yieldFill});
   const x=viewX,y=viewY;
-  activateProfile(next);state=p;cellCache=prepared;renderer.setState(state);resizeCanvas();setCamera(x,y);renderer.render();cameraDirty=false;dirty=true;refreshMapMetadata();status('Fəsil dəyişdi. Tile dekorları öz rəngində qalır; redaktə tarixçəsi yeni fəsil üçün sıfırlandı.');
+  // Warm the selected season's native visible chunks without touching the
+  // displayed canvas or replacing the editor's active map/profile/history.
+  // Keep the same bounded LRU: old offscreen chunks can be safely rebuilt.
+  stagedSeason={profile:next,cache:prepared};
+  try{
+   renderer.setState(p);cameraDirty=false;
+   await renderer.prepareVisible({batchChunks:1,yieldTask:yieldFill});
+  }catch(ex){stagedSeason=null;renderer.setState(state).render();throw ex;}
+  activateProfile(next);state=p;cellCache=prepared;stagedSeason=null;
+  resizeCanvas();setCamera(x,y);renderer.render();cameraDirty=false;dirty=true;refreshMapMetadata();status('Fəsil dəyişdi. Tile dekorları öz rəngində qalır; redaktə tarixçəsi yeni fəsil üçün sıfırlandı.');
  }catch(ex){$('season-select').value=activeProfile.season;status('Bu xəritədə seçilən fəslə uyğun olmayan keçid var. Əvvəlki fəsil və xəritə dəyişmədi.',true);}
- finally{exportBusy=false;refreshBusyActions();scheduleWater();}
+ finally{stagedSeason=null;setFillBusy(false);}
 });
 $('new-map').onclick=()=>{settleEndedStroke();if(stroke||fillBusy||exportBusy)return;$('new-dialog').returnValue='';$('new-pack').value=engine.packId;$('new-dialog').showModal();};
 $('new-dialog').addEventListener('close',async()=>{
