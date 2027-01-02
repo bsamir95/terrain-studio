@@ -1,13 +1,30 @@
-import {TILE,MATERIALS,MAX_MAP,makeResolver,blank,clone,starter,createCellCache,paint,brushPoints,pointsBetween,importProject,serialize,pngExportInfo,applyTerrainDelta,planFloodFill,applyFloodFill,beginEraseTarget,eraseStampSegment} from './core.mjs';
+import {TILE,LEGACY_PACK_ID,MAX_MAP,blank,clone,starter,createCellCache,paint,brushPoints,pointsBetween,importProject,serialize,pngExportInfo,applyTerrainDelta,planFloodFill,applyFloodFill,beginEraseTarget,eraseStampSegment} from './core.mjs';
 import {createChunkRenderer} from './chunk-renderer.mjs';
 import {buildTiledFiles,encodeStoreZip} from './tiled-export.mjs';
 import {createWaterMotion} from './water-motion.mjs';
+import {TS04_PACK_ID,profiles,packProfile,seasonalProfile,seasons} from './pack-profiles.mjs';
 const $=id=>document.getElementById(id);
 const canvas=$('map'),viewport=$('viewport');
-const manifest=await fetch('./assets/terrain.json').then(r=>{if(!r.ok)throw Error('Atlas yüklənmədi');return r.json();});
-const engine=makeResolver(manifest);
 async function loadImage(src){const im=new Image();im.src=src;await im.decode();return im;}
-const images=new Map(await Promise.all([...manifest.atlases,...(manifest.triads??[])].map(async a=>[a.id,await loadImage(a.image)])));
+const profileCache=new Map();let compactRegistry=null;
+async function getRegistry(){
+ if(!compactRegistry)compactRegistry=await fetch('./assets/ts04/app-registry.json').then(r=>{if(!r.ok)throw Error('Mövzu registry yüklənmədi');return r.json();});
+ return compactRegistry;
+}
+async function loadProfile(id,season='summer'){
+ if(!profiles[id]||!Object.hasOwn(seasons,season)||(id===LEGACY_PACK_ID&&season!=='summer'))throw Error('Bu xəritənin tileset paketi və ya fəsli hazırda dəstəklənmir.');
+ const k=id+':'+season;
+ if(!profileCache.has(k))profileCache.set(k,(async()=>{
+  const raw=await fetch('./'+profiles[id].manifest).then(r=>{if(!r.ok)throw Error('Atlas yüklənmədi');return r.json();});
+  const base=packProfile(raw,id),p=season==='summer'?{...base,season}:seasonalProfile(base,await getRegistry(),season);
+  const images=new Map(await Promise.all([...p.manifest.atlases,...(p.manifest.triads??[])].filter(a=>!p.manifest.unavailableAtlasIds?.includes(a.id)).map(async a=>[a.id,await loadImage(a.image)])));
+  return {...p,images};
+ })().catch(err=>{profileCache.delete(k);throw err;}));
+ return profileCache.get(k);
+}
+const requested=new URLSearchParams(location.search).get('pack')==='legacy'?LEGACY_PACK_ID:TS04_PACK_ID;
+let activeProfile=await loadProfile(requested),{manifest,engine,images}=activeProfile;
+let MATERIALS=engine.materials;
 let state=starter(engine),undoStack=[],redoStack=[],material=window.innerWidth<=660?'soil':'river',tool='paint',brushSize=2,zoom=1,grid=false,stampChoice=null,sheetImages=new Map(),stroke=null,dirty=false;
 const zoomLevels=[0.25,0.375,0.45,0.5,0.75,1,1.5,2,3,4];
 const viewportLimit=MAX_MAP; // 256 is a bounded pilot, not a full-map raster.
@@ -52,13 +69,13 @@ function scheduleWater(){
  },120);
 }
 async function toggleWater(){
- if(waterLoading)return;settleEndedStroke();if(stroke||fillBusy||exportBusy)return;
+ if(waterLoading||activeProfile.season!=='summer')return;settleEndedStroke();if(stroke||fillBusy||exportBusy)return;
  if(waterEnabled){
   cancelWaterTimer();waterEnabled=false;waterNeedsStatic=false;waterLimited=false;
   renderer.setWaterMotion(null).render();waterButton.setAttribute('aria-pressed','false');waterButton.title='Su animasiyasını göstər';
   status('Su önizləməsi söndürüldü.');return;
  }
- waterLoading=true;waterButton.disabled=true;status('Su önizləməsi hazırlanır…');
+ const motionProfile=activeProfile;waterLoading=true;waterButton.disabled=true;status('Su önizləməsi hazırlanır…');
  try{
   const motionManifest=await fetch('./assets/water-motion/manifest.json').then(r=>{if(!r.ok)throw Error('Su manifesti yüklənmədi.');return r.json();});
   const selector=createWaterMotion(motionManifest),motionImages=new Map();let decoded=0;
@@ -71,23 +88,26 @@ async function toggleWater(){
   }
   // Never enable a cold renderer in the middle of a brush gesture.
   while(stroke||pan||gesture||fillBusy||exportBusy)await new Promise(r=>setTimeout(r,100));
+  if(activeProfile!==motionProfile||activeProfile.season!=='summer')return;
   renderer.setWaterMotion({selector,maxCells:512,drawFrame:(c,f,x,y,w,h)=>{
    const im=motionImages.get(f.atlas);c.imageSmoothingEnabled=false;c.drawImage(im,f.tile%f.columns*TILE,Math.floor(f.tile/f.columns)*TILE,TILE,TILE,x,y,w,h);
   }}).render();
   cameraDirty=false;waterEnabled=true;waterButton.setAttribute('aria-pressed','true');waterButton.title='Su animasiyası önizləməsini söndür';
   status('Su önizləməsi aktivdir. PNG və Tiled ixracı dəyişmir.');scheduleWater();
  }catch(ex){renderer.setWaterMotion(null).render();waterEnabled=false;waterButton.setAttribute('aria-pressed','false');status(ex.message||'Su önizləməsi mümkün olmadı.',true);}
- finally{waterLoading=false;waterButton.disabled=false;}
+ finally{waterLoading=false;waterButton.disabled=activeProfile.season!=='summer';}
 }
 waterButton.onclick=()=>void toggleWater();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseWater(true);else scheduleWater();});
 
-const describe=()=>fillBusy?'Doldurulur…':pickNext?'Material götür':tool==='erase'?'Silgi':tool==='fill'?'Doldur':stampChoice?'Tile yerləşdir':MATERIALS.find(m=>m.id===material).name;
+const describe=()=>fillBusy?'Doldurulur…':pickNext?'Material götür':tool==='erase'?'Silgi':tool==='fill'?'Doldur':stampChoice?'Tile yerləşdir':(MATERIALS.find(m=>m.id===material)?.name??material);
 function status(note='',warning=false){const el=$('status'),message=note||describe()+(window.innerWidth<=660?' · 2 barmaqla gəz':' · Space: gəz · Alt: material seç');if(el.textContent!==message)el.textContent=message;el.classList.toggle('warn',warning);}
 function refreshHistory(){const u=$('undo'),r=$('redo');u.disabled=fillBusy||exportBusy||!undoStack.length;r.disabled=fillBusy||exportBusy||!redoStack.length;}
 function drawTile(c,atlas,tid,x,y,w=32,h=32){const a=engine.byId.get(atlas),im=images.get(atlas);c.imageSmoothingEnabled=false;c.drawImage(im,(tid%a.columns)*TILE,Math.floor(tid/a.columns)*TILE,TILE,TILE,x,y,w,h);}
 function refreshMapMetadata(){
  $('dimensions').textContent=state.w+' × '+state.h+' · '+TILE+'px';refreshHistory();
+ $('pack-label').textContent=engine.packId===LEGACY_PACK_ID?'V3 · 32px':'TS04 · 32px';
+ $('pack-label').title=profiles[engine.packId].name;
  const full=pngExportInfo(state).allowed;
  $('export-native').textContent=full?'PNG · bütün xəritə':'PNG · görünən sahə';
  $('export-note').textContent=full?'Native PNG və ya Tiled xəritəsi. JSON redaktə edilə bilən mənbədir.':'4096px-dən böyük xəritədə PNG görünən sahəni verir. Tiled ZIP bütün xəritəni, JSON isə redaktə edilən mənbəni saxlayır.';
@@ -158,9 +178,11 @@ function palette(){
   for(const m of MATERIALS.filter(m=>m.group===g)){
    const b=document.createElement('button');b.className='material';b.dataset.material=m.id;b.setAttribute('aria-label',m.name);b.setAttribute('aria-pressed','false');
    const c=document.createElement('canvas');c.width=64;c.height=32;const x=c.getContext('2d');const a=engine.byId.get(m.atlas);
+   if(!images.has(m.atlas)){b.disabled=true;b.title='Bu səthin seçilmiş fəsli hələ yoxdur. Yay seç.';const span=document.createElement('span');span.textContent=m.name+' · yay';b.append(c,span);items.append(b);continue;}
    const shore=m.id==='lake'?'lake-bank':m.id==='sea'?'sea-bank':m.id==='river'||m.id==='river-shallow'?m.atlas:null;
-   if(shore){const b=engine.byId.get(shore);drawTile(x,shore,b.masks[6][2],0,0);drawTile(x,m.atlas,a.masks[m.mask][5],32,0);}
-   else {drawTile(x,m.atlas,a.masks[m.mask][2],0,0);drawTile(x,m.atlas,a.masks[m.mask][5],32,0);}
+   if(shore&&engine.byId.has(shore)){const b=engine.byId.get(shore);drawTile(x,shore,b.masks[6][2%b.masks[6].length],0,0);drawTile(x,m.atlas,a.masks[m.mask][5%a.masks[m.mask].length],32,0);}
+   else {drawTile(x,m.atlas,a.masks[m.mask][2%a.masks[m.mask].length],0,0);drawTile(x,m.atlas,a.masks[m.mask][5%a.masks[m.mask].length],32,0);}
+   if(m.note)b.title=m.note;
    const span=document.createElement('span');span.textContent=m.name;b.append(c,span);b.onclick=()=>{material=m.id;stampChoice=null;setTool(tool==='fill'?'fill':'paint');refreshSelection();status();};items.append(b);
   }
   div.append(section);
@@ -235,19 +257,19 @@ function showCursor(pos){
 }
 function pickMaterial(pos){
  material=state.vertices[pos.y*(state.w+1)+pos.x];stampChoice=null;setTool('paint');refreshSelection();
- status('Seçildi: '+MATERIALS.find(m=>m.id===material).name);
+ status('Seçildi: '+(MATERIALS.find(m=>m.id===material)?.name??material));
 }
 const yieldFill=()=>new Promise(r=>setTimeout(r,0));
 async function applyFillCommit(delta,direction,source){
  if(delta.indices.length<=4096){
-  applyFloodFill(state,delta,direction,{source});
+  applyFloodFill(state,delta,direction,{source,engine});
   const points=Array.from(delta.indices,n=>[n%(state.w+1),Math.floor(n/(state.w+1))]);
   renderer.invalidateCells(cellCache.update(points)).render();
  }else{
   // Prepare the next derived cache without replacing the visible world or
   // allocating a world canvas. Input remains responsive during preparation.
   const current=state,next={...current,vertices:current.vertices.slice()};
-  applyFloodFill(next,delta,direction,{source});
+  applyFloodFill(next,delta,direction,{source,engine});
   const prepared=createCellCache(next,engine,{defer:true});
   await prepared.rebuildAsync({yieldTask:yieldFill});
   if(state!==current)throw Error('Doldurma zamanı xəritə dəyişib.');
@@ -259,6 +281,7 @@ async function applyFillCommit(delta,direction,source){
 }
 function refreshBusyActions(){
  for(const id of ['new-map','load-json','save-json','export-png','import-png'])$(id).disabled=fillBusy||exportBusy;
+ $('season-select').disabled=fillBusy||exportBusy||engine.packId===LEGACY_PACK_ID;$('builtin-add').disabled=fillBusy||exportBusy;
  refreshHistory();
 }
 function setFillBusy(value){
@@ -306,11 +329,12 @@ function strokeStep(pos,batch){
    stroke.changed=true;
    for(const c of result.changes){const prior=stroke.delta.get(c.index);stroke.delta.set(c.index,{...c,before:prior?.before??c.before});}
    for(const q of result.touched)batch.points.set(q[1]*(state.w+1)+q[0],q);
-  }stroke.blocked+=result.blocked;
+  }stroke.blocked+=result.blocked;stroke.blockedAt??=result.blockedAt;
  }
  stroke.last=pos;
 }
-function strokeStatus(){if(stroke.blocked)status(stroke.mode.startsWith('stamp')?'Maksimum 8192 tile yerləşdirilə bilər.':'Bu materialların hazır birləşməsi yoxdur. Arada ot saxla.',true);else status(stroke.mode==='stamp-erase'?'Tile silinir…':stroke.mode==='terrain-erase'?'Sahə silinir…':'Çəkilir…');}
+function blockedMessage(at){return at?(activeProfile.season==='summer'?'Keçid yoxdur: ':'Bu fəsildə keçid yoxdur: ')+at.colors.map(id=>MATERIALS.find(m=>m.id===id)?.name??id).join(' / ')+' · xana '+(at.x+1)+','+(at.y+1)+'. Uyğunsuz hissə dəyişmədi.':'Bu materialların hazır birləşməsi yoxdur. Uyğunsuz hissə dəyişmədi.';}
+function strokeStatus(){if(stroke.blocked)status(stroke.mode.startsWith('stamp')?'Maksimum 8192 tile yerləşdirilə bilər.':blockedMessage(stroke.blockedAt),true);else status(stroke.mode==='stamp-erase'?'Tile silinir…':stroke.mode==='terrain-erase'?'Sahə silinir…':'Çəkilir…');}
 function drainStroke(flush=false){
  if(!stroke)return;
  restoreStaticWater();const batch={points:new Map(),stamps:[]},start=performance.now();
@@ -338,8 +362,8 @@ function finalizeStroke(){
   if(stroke.mode.startsWith('stamp'))pushHistory({kind:'stamps',before:stroke.beforeStamps,after:state.stamps.map(s=>({...s}))});
   else{const changes=[...stroke.delta.values()].filter(c=>c.before!==c.after);if(changes.length)pushHistory({kind:'terrain',changes});}
  }
- const blocked=stroke.blocked,mode=stroke.mode;stroke=null;refreshHistory();
- status(blocked?(mode.startsWith('stamp')?'Maksimum 8192 tile yerləşdirilə bilər.':'Uyğun olmayan keçid dəyişmədi. Arada ot saxla.'):'',!!blocked);scheduleWater();
+ const blocked=stroke.blocked,mode=stroke.mode,blockedAt=stroke.blockedAt;stroke=null;refreshHistory();
+ status(blocked?(mode.startsWith('stamp')?'Maksimum 8192 tile yerləşdirilə bilər.':blockedMessage(blockedAt)):'',!!blocked);scheduleWater();
 }
 function finishStroke(e){
  if(!stroke||stroke.ended||e&&e.pointerId!==stroke.pointerId)return;
@@ -441,18 +465,85 @@ $('export-png').onclick=()=>{settleEndedStroke();if(!stroke&&!fillBusy&&!exportB
 $('export-dialog').addEventListener('close',()=>{const choice=$('export-dialog').returnValue;if(choice==='png')exportPng();else if(choice==='tiled')void exportTiled();});
 $('save-json').onclick=()=>{settleEndedStroke();if(stroke||fillBusy||exportBusy)return;download(new Blob([serialize(state)],{type:'application/json'}),'rural-craft-map.json');dirty=false;status('Layihə saxlanıldı.');};
 $('load-json').onclick=()=>{settleEndedStroke();$('json-file').click();};
+function activateProfile(next){
+ if(next.id===engine.packId&&next.season===activeProfile.season)return false;
+ cancelWaterTimer();waterEnabled=false;waterNeedsStatic=false;waterLimited=false;
+ renderer.setWaterMotion(null);waterButton.setAttribute('aria-pressed','false');
+ activeProfile=next;({manifest,engine,images}=next);MATERIALS=engine.materials;
+ for(const k of profileCache.keys())if(!k.endsWith(':summer')&&k!==next.id+':'+next.season)profileCache.delete(k);
+ $('season-select').value=next.season;$('season-select').disabled=next.id===LEGACY_PACK_ID;waterButton.disabled=next.season!=='summer';
+ if(next.season!=='summer')waterButton.title='Su animasiyası yalnız yay atlasına uyğundur.';
+ if(!engine.materialIds.has(material)||!images.has(MATERIALS.find(m=>m.id===material)?.atlas))material='grass';
+ undoStack=[];redoStack=[];stampChoice=null;palette();void refreshBuiltins();return true;
+}
 $('json-file').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
+ const f=e.target.files[0];e.target.value='';if(!f||fillBusy||exportBusy||stroke)return;
+ exportBusy=true;refreshBusyActions();pauseWater();
  try{
   if(f.size>96e6)throw Error('Layihə faylı çox böyükdür.');
-  const p=importProject(JSON.parse(await f.text()),engine,{maxSize:viewportLimit}),loaded=new Map();
+  const data=JSON.parse(await f.text()),packId=data.packId??LEGACY_PACK_ID;
+  const next=await loadProfile(packId,data.season??'summer'),p=importProject(data,next.engine,{maxSize:viewportLimit}),loaded=new Map();
   for(const i of p.imports){const im=await loadImage(i.url);if(im.width!==i.width||im.height!==i.height)throw Error('PNG ölçüsü uyğun deyil.');loaded.set(i.url,im);}
   for(const [id,im] of loaded)sheetImages.set(id,im);
-  pushSnapshot(clone(state));restore(p,{fit:true});$('map-name').textContent='Açılmış xəritə';dirty=false;status('Layihə açıldı.');
+  if(!activateProfile(next))pushSnapshot(clone(state));
+  restore(p,{fit:true});$('map-name').textContent='Açılmış xəritə';dirty=false;status('Layihə açıldı.');
  }catch(ex){status(ex.message||'Layihə açıla bilmədi.',true);}
+ finally{exportBusy=false;refreshBusyActions();scheduleWater();}
 };
-$('new-map').onclick=()=>{settleEndedStroke();if(stroke||fillBusy||exportBusy)return;$('new-dialog').returnValue='';$('new-dialog').showModal();};
-$('new-dialog').addEventListener('close',()=>{if($('new-dialog').returnValue==='create'){pushSnapshot(clone(state));restore(blank(Number($('new-width').value),Number($('new-height').value),2048,{maxSize:viewportLimit,packId:engine.packId}),{fit:true});$('map-name').textContent='Yeni xəritə';status('Boş xəritə hazırdır.');}});
+$('season-select').addEventListener('change',async()=>{
+ const season=$('season-select').value;if(season===activeProfile.season)return;
+ settleEndedStroke();if(stroke||fillBusy||exportBusy){$('season-select').value=activeProfile.season;return;}
+ exportBusy=true;refreshBusyActions();pauseWater();
+ try{
+  const next=await loadProfile(engine.packId,season);
+  const p=clone(state);if(season==='summer')delete p.season;else p.season=season;
+  const prepared=createCellCache(p,next.engine,{defer:true}); // verify every cell before atomic swap
+  await prepared.rebuildAsync({yieldTask:yieldFill});
+  const x=viewX,y=viewY;
+  activateProfile(next);state=p;cellCache=prepared;renderer.setState(state);resizeCanvas();setCamera(x,y);renderer.render();cameraDirty=false;dirty=true;refreshMapMetadata();status('Fəsil dəyişdi. Tile dekorları öz rəngində qalır; redaktə tarixçəsi yeni fəsil üçün sıfırlandı.');
+ }catch(ex){$('season-select').value=activeProfile.season;status('Bu xəritədə seçilən fəslə uyğun olmayan keçid var. Əvvəlki fəsil və xəritə dəyişmədi.',true);}
+ finally{exportBusy=false;refreshBusyActions();scheduleWater();}
+});
+$('new-map').onclick=()=>{settleEndedStroke();if(stroke||fillBusy||exportBusy)return;$('new-dialog').returnValue='';$('new-pack').value=engine.packId;$('new-dialog').showModal();};
+$('new-dialog').addEventListener('close',async()=>{
+ if($('new-dialog').returnValue!=='create')return;
+ exportBusy=true;refreshBusyActions();pauseWater();
+ try{
+  const next=await loadProfile($('new-pack').value,'summer'),p=blank(Number($('new-width').value),Number($('new-height').value),2048,{maxSize:viewportLimit,packId:next.id});
+  if(!activateProfile(next))pushSnapshot(clone(state));
+  restore(p,{fit:true});$('map-name').textContent='Yeni xəritə';status('Boş xəritə hazırdır.');
+ }catch(ex){status(ex.message||'Yeni xəritə açıla bilmədi.',true);}
+ finally{exportBusy=false;refreshBusyActions();scheduleWater();}
+});
+const detailLabels={
+ 'flagstone-path-narrow':'Dar daş cığır', 'flagstone-path-wide':'Enli daş cığır', 'flagstone-path-tapers':'Yol en keçidləri', 'flagstone-stepping':'Addım daşları', 'flagstone-stepping-contact':'Addım daşları · kölgə',
+ 'forest-edge-overlays':'Meşə kənarı', 'tall-grass-stamps':'Hündür və biçilmiş otlar', 'wetland-reeds-sedges':'Bataqlıq bitkiləri', 'rocky-shore-ford-stones':'Dayaz keçid daşları',
+ 'grass-decor-stamps':'Ot detalları', 'spring-accents':'Yaz çiçəkləri', 'autumn-accents':'Payız yarpaqları', 'winter-light-snowbank':'Az qar kənarı', 'grass-snowbank-light':'Az qar', 'grass-snowbank-heavy':'Çox qar'
+};
+async function refreshBuiltins(){
+ const details=$('builtin-panel');details.hidden=engine.packId===LEGACY_PACK_ID;if(details.hidden)return;
+ const r=await getRegistry(),selected=$('builtin-select').value;$('builtin-select').replaceChildren();
+ for(const s of r.optional){if(!detailLabels[s.id])continue;const o=document.createElement('option');o.value=s.id;o.textContent=detailLabels[s.id];$('builtin-select').append(o);}
+ if([...$('builtin-select').options].some(o=>o.value===selected))$('builtin-select').value=selected;
+}
+$('builtin-add').onclick=async()=>{
+ settleEndedStroke();if(stroke||fillBusy||exportBusy||engine.packId===LEGACY_PACK_ID)return;
+ const id=$('builtin-select').value;
+ exportBusy=true;refreshBusyActions();pauseWater();
+ try{
+  const r=await getRegistry(),entry=r.optional.find(s=>s.id===id);
+  if(!entry||!detailLabels[id])throw Error('Hazır detal yoxdur.');
+  const sheetId='builtin-'+id,old=state.imports.find(s=>s.id===sheetId);
+  if(old){$('import-panel').open=true;refreshImportList(sheetId);status('Detal seçildi.');return;}
+  if(state.imports.length>=8)throw Error('Bir layihədə ən çox 8 tileset.');
+  const blob=await fetch('./assets/ts04/'+entry.image).then(r=>{if(!r.ok)throw Error('Detal yüklənmədi.');return r.blob();});
+  const url=await new Promise((resolve,reject)=>{const rdr=new FileReader();rdr.onload=()=>resolve(rdr.result);rdr.onerror=reject;rdr.readAsDataURL(blob);}),im=await loadImage(url);
+  const cols=im.width/32,rows=im.height/32;if(im.width%32||im.height%32||cols!==entry.columns||cols*rows!==entry.tileCount)throw Error('Detal ölçüsü uyğun deyil.');
+  pushSnapshot(clone(state));state.imports.push({id:sheetId,name:detailLabels[id],size:32,width:im.width,height:im.height,url});sheetImages.set(url,im);
+  $('import-panel').open=true;refreshImportList(sheetId);stampChoice={sheet:sheetId,tile:0};setTool('paint');refreshSelection();renderer.invalidateStamps().render();status('Hazır detal əlavə edildi. Tile seç və xəritədə yerləşdir.');
+ }catch(ex){status(ex.message||'Hazır detal əlavə olunmadı.',true);}
+ finally{exportBusy=false;refreshBusyActions();scheduleWater();}
+};
 $('import-png').onclick=()=>{settleEndedStroke();$('png-file').click();};
 $('png-file').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -492,5 +583,5 @@ document.addEventListener('keydown',e=>{
  else if(e.code==='Space'){e.preventDefault();spaceHeld=true;hideCursor();canvas.classList.add('panning');}
 });
 document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;if(!pan&&!gesture)canvas.classList.remove('panning');}});
-palette();fitInitial();status();
+$('season-select').value=activeProfile.season;$('season-select').disabled=engine.packId===LEGACY_PACK_ID;palette();fitInitial();status();void refreshBuiltins();
 new ResizeObserver(()=>resizeViewport()).observe(viewport);

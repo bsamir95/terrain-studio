@@ -1,0 +1,337 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.90",
+  "name": "tall-grass-stamps",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 16,
+  "columns": 8,
+  "image": "tall-grass-stamps.png",
+  "imagewidth": 256,
+  "imageheight": 64,
+  "margin": 0,
+  "spacing": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "cut"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "cut"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "cut"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "cut"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "tall"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "understory"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "understory"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "understory"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "properties": [
+        {
+          "name": "anchorX",
+          "type": "int",
+          "value": 16
+        },
+        {
+          "name": "anchorY",
+          "type": "int",
+          "value": 26
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "understory"
+        }
+      ]
+    }
+  ]
+}

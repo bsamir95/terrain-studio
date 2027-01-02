@@ -1,0 +1,12 @@
+{
+  "type": "tileset",
+  "name": "south-stone-stair-33px",
+  "tilewidth": 64,
+  "tileheight": 65,
+  "tilecount": 1,
+  "columns": 1,
+  "image": "south-stone-stair-33px.png",
+  "imagewidth": 64,
+  "imageheight": 65,
+  "objectalignment": "bottomleft"
+}

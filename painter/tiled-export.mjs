@@ -44,9 +44,15 @@ export async function buildTiledFiles(state,engine,manifest,{readAsset=defaultAs
  const files=new Map(),sets=[],atlasGids=new Map(),stampGids=new Map();let total=0,firstgid=1;
  const add=(name,b)=>{const bytes=asBytes(b);if(files.has(name)||total+bytes.length>maxBytes)throw Error('Tiled paketi yaddaş həddini keçir.');total+=bytes.length;files.set(name,bytes);};
  function tileset(stem,bytes,descriptor){const {tilecount}=descriptor;if(!Number.isSafeInteger(tilecount)||tilecount<1||firstgid+tilecount>=0x10000000)throw Error('Tile sayı yanlışdır.');add('tilesets/'+stem+'.png',bytes);add('tilesets/'+stem+'.tsj',json(descriptor));sets.push({firstgid,source:'tilesets/'+stem+'.tsj'});const result={firstgid,tilecount};firstgid+=tilecount;return result;}
- for(const [i,a] of [...manifest.atlases,...(manifest.triads??[])].entries()){
+ const atlases=[...manifest.atlases,...(manifest.triads??[])];
+ // New authored bundles pin GIDs, including interleaved triads. Legacy order remains exact.
+ const fixed=atlases.some(a=>a.firstgid!==undefined);
+ if(fixed){if(atlases.some(a=>!Number.isInteger(a.firstgid)||a.firstgid<1))throw Error('Atlas GID registry natamamdır.');atlases.sort((a,b)=>a.firstgid-b.firstgid);}
+ for(const [i,a] of atlases.entries()){
+  if(fixed&&a.firstgid!==firstgid)throw Error('Atlas GID registry uyğun deyil.');
+  if(manifest.unavailableAtlasIds?.includes(a.id)){if(!fixed||!Number.isInteger(a.tileCount)||a.tileCount<1)throw Error('Mövsüm GID registry uyğun deyil.');firstgid+=a.tileCount;continue;}
   if(!validId(a.id)||atlasGids.has(a.id)||!engine.byId.has(a.id)||typeof a.image!=='string')throw Error('Atlas ID yanlışdır.');
-  const bytes=asBytes(await readAsset(a.image)),{width,height}=pngSize(bytes);if(width%TILE||height%TILE||width/TILE!==a.columns)throw Error('Atlas raster ölçüsü yanlışdır.');
+  const bytes=asBytes(await readAsset(a.image)),{width,height}=pngSize(bytes);if(width%TILE||height%TILE||width/TILE!==a.columns||(a.tileCount!==undefined&&a.tileCount!==width/TILE*(height/TILE)))throw Error('Atlas raster ölçüsü yanlışdır.');
   const stem='terrain-'+String(i+1).padStart(2,'0')+'-'+a.id,wangsets=[wangSet(a,width/TILE*(height/TILE))];
   atlasGids.set(a.id,tileset(stem,bytes,tsj({name:a.id,image:stem+'.png',size:TILE,width,height,wangsets})));
  }
@@ -63,7 +69,7 @@ export async function buildTiledFiles(state,engine,manifest,{readAsset=defaultAs
  for(let y=0;y<state.h;y++)for(let x=0;x<state.w;x++){const q=engine.resolve(cellColors(state,x,y),x,y,state.seed);if(!q)throw Error('Uyğun olmayan tile.');data[y*state.w+x]=localGid(atlasGids.get(q.atlas),q.tile);}
  const objects=(state.stamps??[]).map((s,i)=>{const entry=stampGids.get(s.sheet),gid=localGid(entry,s.tile),size=entry.size;if(!Number.isInteger(s.x)||!Number.isInteger(s.y)||s.x<0||s.y<0||s.x+size>state.w*TILE||s.y+size>state.h*TILE)throw Error('Tile obyekti xəritə xaricindədir.');return {id:i+1,name:'',type:'',gid,x:s.x,y:s.y+size,width:size,height:size,rotation:0,visible:true};});
  const map={type:'map',version:'1.10',tiledversion:'1.10.2',orientation:'orthogonal',renderorder:'right-down',infinite:false,width:state.w,height:state.h,tilewidth:TILE,tileheight:TILE,nextlayerid:3,nextobjectid:objects.length+1,
-  layers:[{id:1,name:'Terrain',type:'tilelayer',x:0,y:0,width:state.w,height:state.h,visible:true,opacity:1,data},{id:2,name:'Imported tiles',type:'objectgroup',draworder:'index',x:0,y:0,visible:true,opacity:1,objects}],tilesets:sets,properties:[{name:'ruralCraftPack',type:'string',value:engine.packId??LEGACY_PACK_ID},{name:'ruralCraftSeed',type:'string',value:String(state.seed)}]};
+  layers:[{id:1,name:'Terrain',type:'tilelayer',x:0,y:0,width:state.w,height:state.h,visible:true,opacity:1,data},{id:2,name:'Imported tiles',type:'objectgroup',draworder:'index',x:0,y:0,visible:true,opacity:1,objects}],tilesets:sets,properties:[{name:'ruralCraftPack',type:'string',value:engine.packId??LEGACY_PACK_ID},{name:'ruralCraftSeed',type:'string',value:String(state.seed)},...(state.season?[{name:'ruralCraftSeason',type:'string',value:state.season}]:[])]};
  add('map.tmj',json(map));return files;
 }
 const CRC_TABLE=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let b=0;b<8;b++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});

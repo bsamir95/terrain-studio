@@ -1,0 +1,661 @@
+{
+  "sourceElevationZipSha256": "7523cf05fcc7579f137633fd0a2370e6a6ff8678a3571a011f50969ddd996873",
+  "sourceSeasonalZipSha256": "d1b63b944ca0ee702c3fa08847a0834e1a9538f50758afef76532913cb26c7f3",
+  "atlas": [
+    {
+      "season": "summer",
+      "height": 11,
+      "count": 128,
+      "size": [
+        32,
+        43
+      ],
+      "overhang": 11,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "95aa378521024ee24f0111e87e0eda783447a1b076564a61d435245dad7bd97a",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "summer/earth-cliff-11px.png",
+      "sha256": "78eb82818449e959943811c0dd04b5636b5ceaa89034ba1d20601d40464fd3f1",
+      "changedFacePixels": 31521
+    },
+    {
+      "season": "summer",
+      "height": 22,
+      "count": 128,
+      "size": [
+        32,
+        54
+      ],
+      "overhang": 22,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "ada07eb2bec2711ddec1406f0a346efe88d51ed321f8bc8445e9d3aeea3b2c78",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "summer/earth-cliff-22px.png",
+      "sha256": "8d95f02bcf9f5af262de0214eab275f381c6badbfc65e49b2fd7e7929cb713cb",
+      "changedFacePixels": 65454
+    },
+    {
+      "season": "summer",
+      "height": 33,
+      "count": 128,
+      "size": [
+        32,
+        65
+      ],
+      "overhang": 33,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "89778e9fd20f2d707aa1c5beea3781d77dd8ceec59453ce9637279e75a8a28b7",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "summer/earth-cliff-33px.png",
+      "sha256": "dc809f07145f7ae0652d5822791b4f9312c4554afc6ed0d5e39f961db17f9449",
+      "changedFacePixels": 99400
+    },
+    {
+      "season": "spring",
+      "height": 11,
+      "count": 128,
+      "size": [
+        32,
+        43
+      ],
+      "overhang": 11,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "094549e50daea017fab2f11534410622d33e7d43937a70fbad8ee2960e6f2fe2",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "spring/earth-cliff-11px.png",
+      "sha256": "1a1fd9cb9966707d08db8304aabb65bb12ad022c99b0a27933022646b9b9cee9",
+      "changedFacePixels": 31521
+    },
+    {
+      "season": "spring",
+      "height": 22,
+      "count": 128,
+      "size": [
+        32,
+        54
+      ],
+      "overhang": 22,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "e4a4b3963ee532248ff27911c66804c5387cf1a46ed6b9057f390b15ea2afe56",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "spring/earth-cliff-22px.png",
+      "sha256": "6f38e89bc9a2fd15619932d6655071b84601c16450fc0b06f84ec5320a8123d7",
+      "changedFacePixels": 65454
+    },
+    {
+      "season": "spring",
+      "height": 33,
+      "count": 128,
+      "size": [
+        32,
+        65
+      ],
+      "overhang": 33,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "281af7beeeeb4196d5c94c23ef9ff0dfa06d793f91b6e918d608136dabb6acc1",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "spring/earth-cliff-33px.png",
+      "sha256": "b3207fcc308a580ca79a9900490689493f2edf5f63c6200380c6969356fd64ed",
+      "changedFacePixels": 99400
+    },
+    {
+      "season": "autumn",
+      "height": 11,
+      "count": 128,
+      "size": [
+        32,
+        43
+      ],
+      "overhang": 11,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "7475b59f6c00a880284785b549be74bf5fb498050034f0bb945d824242af09d2",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "autumn/earth-cliff-11px.png",
+      "sha256": "94bf3bb68702a855da22bcefa56f28ce60b022cde2b4f46709c95075e8f469db",
+      "changedFacePixels": 31521
+    },
+    {
+      "season": "autumn",
+      "height": 22,
+      "count": 128,
+      "size": [
+        32,
+        54
+      ],
+      "overhang": 22,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "bf528e6268025a5092a5b9a7af4e4bfada23cfb3f0447980e9574d2a6643e9ee",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "autumn/earth-cliff-22px.png",
+      "sha256": "fdf959b9da451d816eac03b6e9bc53b29c2b2500541dac3cb566dafb6e62d658",
+      "changedFacePixels": 65454
+    },
+    {
+      "season": "autumn",
+      "height": 33,
+      "count": 128,
+      "size": [
+        32,
+        65
+      ],
+      "overhang": 33,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "a12e360705791988a3317b76773af4762e755bdb58569203da55ccfea49c3b05",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "autumn/earth-cliff-33px.png",
+      "sha256": "add95205a79d0d5d5b95bef58fbfd199318383ed3720cd328081c44a37d5fecb",
+      "changedFacePixels": 99400
+    },
+    {
+      "season": "winter-light",
+      "height": 11,
+      "count": 128,
+      "size": [
+        32,
+        43
+      ],
+      "overhang": 11,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "ac4bbba5301cc9a38d153a348d2c150182bdfef77c2cfefcf3609555989e1c83",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "winter-light/earth-cliff-11px.png",
+      "sha256": "01ff48997bb03d8ceba9175ad78be88f8a843bd665ec4f6ba94cb81141a0a294",
+      "changedFacePixels": 31521
+    },
+    {
+      "season": "winter-light",
+      "height": 22,
+      "count": 128,
+      "size": [
+        32,
+        54
+      ],
+      "overhang": 22,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "8c9e3dfdb77e8c5d42ca2a5d041bb0859744da669b23f7dcccf2d7178ddd6c73",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "winter-light/earth-cliff-22px.png",
+      "sha256": "59206cbd261b0cc17f535d530642993ff10c176020d748ed17f1efac788609ed",
+      "changedFacePixels": 65454
+    },
+    {
+      "season": "winter-light",
+      "height": 33,
+      "count": 128,
+      "size": [
+        32,
+        65
+      ],
+      "overhang": 33,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "38e081f4211db5b5956e973a1a0da2f5269053b1329870ce09fe0bb367cbcbef",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "winter-light/earth-cliff-33px.png",
+      "sha256": "ecbd2fed53deee49ee6f967975e2329bcf3bc7a08313f3d13da8e2117db7d8e6",
+      "changedFacePixels": 99400
+    },
+    {
+      "season": "winter-heavy",
+      "height": 11,
+      "count": 128,
+      "size": [
+        32,
+        43
+      ],
+      "overhang": 11,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "815fba012594ddd31ec32278ebf8f65da8e1d83840e5911939b7fba02328820c",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "winter-heavy/earth-cliff-11px.png",
+      "sha256": "d9bc4af9758922fe329a25466e951ffd17de146f06311f3dc285c103279a3032",
+      "changedFacePixels": 29555
+    },
+    {
+      "season": "winter-heavy",
+      "height": 22,
+      "count": 128,
+      "size": [
+        32,
+        54
+      ],
+      "overhang": 22,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "52a136f0874b2e770a280bcce9bf7477c888fc0b095e60e1ecae3c2f08175e4e",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "winter-heavy/earth-cliff-22px.png",
+      "sha256": "4b765b21a074792438fdea8ed36f362b801c04a009bb98b5a50fe3a78886c7ed",
+      "changedFacePixels": 62849
+    },
+    {
+      "season": "winter-heavy",
+      "height": 33,
+      "count": 128,
+      "size": [
+        32,
+        65
+      ],
+      "overhang": 33,
+      "anchor": [
+        0,
+        0
+      ],
+      "sourceSha256": "d51f38e891eb9a4e4185bee789c8f52a7ad6705861409fe92d449a7b75b5d002",
+      "rgbaAlphaExact": true,
+      "sameTopRGBA": true,
+      "edgeChecks": 8192,
+      "file": "winter-heavy/earth-cliff-33px.png",
+      "sha256": "a6a3b1b2a77f241b0bb0b48546c4d6776573b732f418f4eb1f15c583c386ff5e",
+      "changedFacePixels": 96586
+    }
+  ],
+  "modules": [
+    {
+      "season": "summer",
+      "height": 11,
+      "name": "south-stone-stair-11px",
+      "file": "summer/south-stone-stair-11px.png",
+      "sha256": "d59f3cf4131b3a2c145b110189683aeac03b2e23fe965ea6291e8ea7a74de0b5",
+      "sourceSha256": "0e805ea900924fc65b763ea489ea3c00d421e98b45b40078fc036cc4769ca9e6",
+      "portalPixelsExact": 1065,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "summer",
+      "height": 11,
+      "name": "south-earth-ramp-11px",
+      "file": "summer/south-earth-ramp-11px.png",
+      "sha256": "126fd24a736f031a02dbcb59ee55db5f1e01c01d5dbebc28a26b8365d834e1bf",
+      "sourceSha256": "c4e3fb531879bb05998581391b360d62429add347e305a23dc073716153c9a66",
+      "portalPixelsExact": 970,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "summer",
+      "height": 22,
+      "name": "south-earth-ramp-22px",
+      "file": "summer/south-earth-ramp-22px.png",
+      "sha256": "b0eeb565c7aaa0cf68a47ab01b7901e6a06c1e1eba4aa8c50da191a0d2dd51a6",
+      "sourceSha256": "a4cb42066d9b91d98350202b36d6712de1201bf472027f87766f6cc48237424b",
+      "portalPixelsExact": 1308,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "summer",
+      "height": 22,
+      "name": "front-stair-64x54",
+      "file": "summer/front-stair-64x54.png",
+      "sha256": "61a6f7b5635423d9a630d4eb9480df7e053f70e3982d8782258ea264cf118483",
+      "sourceSha256": "4e681e1e62137c63b97f72fd92285dbfadc8e36095c61cfe39938af72219bceb",
+      "portalPixelsExact": 1629,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "summer",
+      "height": 33,
+      "name": "south-stone-stair-33px",
+      "file": "summer/south-stone-stair-33px.png",
+      "sha256": "6d571895883b31c7d8586e8c07f5217b8bdf2800c23ecaaaec15dc5b4069bc61",
+      "sourceSha256": "30b9b3f7049cccc75b37277da625c727b900b8c7d82765902dd6adadf883257d",
+      "portalPixelsExact": 1688,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "summer",
+      "height": 33,
+      "name": "south-cave-33px",
+      "file": "summer/south-cave-33px.png",
+      "sha256": "961295d04d85f0a34da55f04ae83147f0edeb1ce35999f901ffc8c55e6778550",
+      "sourceSha256": "6d97d516e79de72b0c3a37fb4e69c9c7154d521d2faf09e3c06856fdacc7862d",
+      "portalPixelsExact": 1287,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "spring",
+      "height": 11,
+      "name": "south-stone-stair-11px",
+      "file": "spring/south-stone-stair-11px.png",
+      "sha256": "5e658bf7ea303677699624672fb5f5e521b5c331a682b42c3793116d83d5bddb",
+      "sourceSha256": "97713c1913f6ceb0ef7f8e6e8ac4f3da3944778710caa18420a305e7e683f7a5",
+      "portalPixelsExact": 1065,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "spring",
+      "height": 11,
+      "name": "south-earth-ramp-11px",
+      "file": "spring/south-earth-ramp-11px.png",
+      "sha256": "2e6d85932324539d23accfda00702a87fcdcb666b21143da7941cfe17023e99a",
+      "sourceSha256": "11565e36492e20fa8d3d1f5c1b5fe0b81d5b3518367d54a2fe16598c2a4a31af",
+      "portalPixelsExact": 970,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "spring",
+      "height": 22,
+      "name": "south-earth-ramp-22px",
+      "file": "spring/south-earth-ramp-22px.png",
+      "sha256": "00d08277c9912e6e85465975bf3e85bc2af1d6d4e741815f1bf08e963db9c39c",
+      "sourceSha256": "2a08734509ef9326adfda42fe598e7552b297b69faeda1bd8d49e756afeb7813",
+      "portalPixelsExact": 1308,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "spring",
+      "height": 22,
+      "name": "front-stair-64x54",
+      "file": "spring/front-stair-64x54.png",
+      "sha256": "7a20d4eb6ccc7dd997372e0c7e4b83a93cc5d5f9f7102e73662ce7a50fc2c530",
+      "sourceSha256": "93ed78daae5f8e7bd8cdaf7fb569838dd3e7d4399a7236244bb72bfd84c75f01",
+      "portalPixelsExact": 1629,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "spring",
+      "height": 33,
+      "name": "south-stone-stair-33px",
+      "file": "spring/south-stone-stair-33px.png",
+      "sha256": "672a03bcd078ca837b6ed8f3400bb546f8435f9e19c586859ff9e3412d0b75cb",
+      "sourceSha256": "12ca3a30d239e9d627eef28ccdee1e44d9a0fdd6b8a26c8d356550df35365682",
+      "portalPixelsExact": 1688,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "spring",
+      "height": 33,
+      "name": "south-cave-33px",
+      "file": "spring/south-cave-33px.png",
+      "sha256": "923d3d789fe8ecf4cecc864bd4d765bf92377469dd0888b5616db5d7085ca563",
+      "sourceSha256": "eebf600e51a9a214830ae1bd6e2dff3f4bbe6892c63f75c0f76ee0f15e56505a",
+      "portalPixelsExact": 1287,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "autumn",
+      "height": 11,
+      "name": "south-stone-stair-11px",
+      "file": "autumn/south-stone-stair-11px.png",
+      "sha256": "6a6f7c37b93831d6da4e37307b9f855fa23e8890c8d37cacbd8b512bef71454d",
+      "sourceSha256": "44c0f5b960a4c3e62bb10163b6de6f7fda5bbddb5d9eb805454fa31374055733",
+      "portalPixelsExact": 1065,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "autumn",
+      "height": 11,
+      "name": "south-earth-ramp-11px",
+      "file": "autumn/south-earth-ramp-11px.png",
+      "sha256": "caf7e2754a4cde3fa40cbb7becb77adda4466a70865f68bce3a0a061a46f7431",
+      "sourceSha256": "fbaa7d34a6cde0e0ce0893e85db8fbe5a1af95c09d450403632c5e24e95a15e9",
+      "portalPixelsExact": 966,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "autumn",
+      "height": 22,
+      "name": "south-earth-ramp-22px",
+      "file": "autumn/south-earth-ramp-22px.png",
+      "sha256": "71ae7bed3c469d13e6e3d16b1f3da60e2aec0a75621270e46714b860187fc0f6",
+      "sourceSha256": "88dbce73be3c994acbc609879f3fd6bb7d332aed6bce511ac58ffbdfba6a0a73",
+      "portalPixelsExact": 1302,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "autumn",
+      "height": 22,
+      "name": "front-stair-64x54",
+      "file": "autumn/front-stair-64x54.png",
+      "sha256": "2579b82d92640af25d5f4bb307ada61429b8e66e724b22f8765d1706e1dbf664",
+      "sourceSha256": "d3856476405756abfca14d02e29b8f761b8da733bde22a9f6a9023c05f342f8f",
+      "portalPixelsExact": 1629,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "autumn",
+      "height": 33,
+      "name": "south-stone-stair-33px",
+      "file": "autumn/south-stone-stair-33px.png",
+      "sha256": "219df17b361cf3a364aba48dc3f735a872ebe2a981cdb8709b4949cd4f1a6dd7",
+      "sourceSha256": "f12a0bd9c3bc841cd2638d0ed54c9b70492694909882bbf81488b969412e307b",
+      "portalPixelsExact": 1688,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "autumn",
+      "height": 33,
+      "name": "south-cave-33px",
+      "file": "autumn/south-cave-33px.png",
+      "sha256": "64119f2c4744d1db21879d1b59085027f5fa98e059dc2a5584df11e687e9d821",
+      "sourceSha256": "bdbb882be2551c8da0a99a7e5a51da94a335d22830119d552c33e540b0e01927",
+      "portalPixelsExact": 1287,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-light",
+      "height": 11,
+      "name": "south-stone-stair-11px",
+      "file": "winter-light/south-stone-stair-11px.png",
+      "sha256": "038bd23df42224a4dacf3a38285a048940ac04b464c260a7c599d7a8d872c48a",
+      "sourceSha256": "f33ee1d12c2e6485f34c5350190b0daba76f7e8154e4d2342923305f692b9619",
+      "portalPixelsExact": 1065,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-light",
+      "height": 11,
+      "name": "south-earth-ramp-11px",
+      "file": "winter-light/south-earth-ramp-11px.png",
+      "sha256": "2cfd5720d3d39be0fc3b34f791e859e45a2ef623571002f1b849a0e89d37a15a",
+      "sourceSha256": "035dd7675fd473437d1897507d7cf84af43d0e468102d9a2485431c124a137c1",
+      "portalPixelsExact": 966,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-light",
+      "height": 22,
+      "name": "south-earth-ramp-22px",
+      "file": "winter-light/south-earth-ramp-22px.png",
+      "sha256": "37b57272f248df79a10c3b04f1d0e1e3393f08a1f91fea045ac2d861953c12cd",
+      "sourceSha256": "8c94532813507aa4a9af14ee729095fe499ce10335521da4feab1c91b73d32b0",
+      "portalPixelsExact": 1302,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-light",
+      "height": 22,
+      "name": "front-stair-64x54",
+      "file": "winter-light/front-stair-64x54.png",
+      "sha256": "4d7dedeb0a47d1e8cbad3bddf24d9067fdbc14e33d1ce587da927800cd9a2d58",
+      "sourceSha256": "ce239769fb8e1dccb29fa52622fcdd5f0c9b1fcb16583a8609eb440bb9b18c4a",
+      "portalPixelsExact": 1629,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-light",
+      "height": 33,
+      "name": "south-stone-stair-33px",
+      "file": "winter-light/south-stone-stair-33px.png",
+      "sha256": "147f6b42fe2e4d4a0caa14a94afc869f3648478f5157b1a1a1fa0b0621a83432",
+      "sourceSha256": "2fc90f9386ee2a9d5f62edbb696e34d31ecea4beed514af4fe9f4834c3ec2d46",
+      "portalPixelsExact": 1688,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-light",
+      "height": 33,
+      "name": "south-cave-33px",
+      "file": "winter-light/south-cave-33px.png",
+      "sha256": "5859ef52f7aac899e6c46acceebb4edd46beedc3436e7e6e11657c0119f01080",
+      "sourceSha256": "a438fc87753835e7fc765e2b7d403ec35d13d42b985408560934eb69d27b7591",
+      "portalPixelsExact": 1287,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-heavy",
+      "height": 11,
+      "name": "south-stone-stair-11px",
+      "file": "winter-heavy/south-stone-stair-11px.png",
+      "sha256": "c26b997460621346349056f769cc5b22ded33b00ba089abfedd090821b339506",
+      "sourceSha256": "1bef30df85f9d188f015e9ba3459f58ea208abe2f477035cd09437264f45632f",
+      "portalPixelsExact": 1057,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-heavy",
+      "height": 11,
+      "name": "south-earth-ramp-11px",
+      "file": "winter-heavy/south-earth-ramp-11px.png",
+      "sha256": "b2aa33f2b6171cd80cc6f9f7152503bd0dab89169e7a2e35b513078994af7aa4",
+      "sourceSha256": "25819adf7f41d2556626ce6ca17c5195170cb9f0f96e73dc3a8cd1a254322470",
+      "portalPixelsExact": 967,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-heavy",
+      "height": 22,
+      "name": "south-earth-ramp-22px",
+      "file": "winter-heavy/south-earth-ramp-22px.png",
+      "sha256": "54506e8f970fe464e80103157956077a810a91b95e13414351ac400a5aff74f2",
+      "sourceSha256": "875df47e2ff006ccecf714bcfd31c475e640f49d41545eea314dd04195edc5ca",
+      "portalPixelsExact": 1305,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-heavy",
+      "height": 22,
+      "name": "front-stair-64x54",
+      "file": "winter-heavy/front-stair-64x54.png",
+      "sha256": "0a6d5427e20340a581874c5f73b2694ba2cca3da62cc168692a584adfb8bdeda",
+      "sourceSha256": "313edbd654c4fd400d6210a401a548b66ffd8b75b5f1abce94ad392eaebe87a3",
+      "portalPixelsExact": 1625,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-heavy",
+      "height": 33,
+      "name": "south-stone-stair-33px",
+      "file": "winter-heavy/south-stone-stair-33px.png",
+      "sha256": "0d13cd34abff09f51af16a814a3c54a11f2abe81da60f23386dde4c485328dc7",
+      "sourceSha256": "eea5c58d5d66787c094225a6b5ba9fcaa650269e4d0b7ac05cf11f94fbc13f5f",
+      "portalPixelsExact": 1679,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    },
+    {
+      "season": "winter-heavy",
+      "height": 33,
+      "name": "south-cave-33px",
+      "file": "winter-heavy/south-cave-33px.png",
+      "sha256": "c37e8437f330f65d85fceae815665fcd1efe4cc954e4ceec85911e9fc15727a6",
+      "sourceSha256": "28888c9b0928e809b4bea51e4bb1957d148f9bb271690fab5cab9e386963641e",
+      "portalPixelsExact": 1287,
+      "alphaExact": true,
+      "externalEdgeExact": true
+    }
+  ],
+  "seamChecks": 122880,
+  "sourceAlphaAndTopUnchanged": true,
+  "limits": [
+    "One material family, 3 height steps, 5 seasons, exact old mask geometry.",
+    "Only existing front-facing south entrances; no new navigation or cave logic.",
+    "Static seasonal profiles, no engine physics.",
+    "Context paths represent visual staging, not new autotile asset."
+  ]
+}

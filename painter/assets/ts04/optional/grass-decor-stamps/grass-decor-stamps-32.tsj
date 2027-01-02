@@ -1,0 +1,16 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "name": "Grass accents (offset decoration)",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 6,
+  "columns": 6,
+  "image": "grass-decor-stamps-32.png",
+  "imagewidth": 192,
+  "imageheight": 32,
+  "margin": 0,
+  "spacing": 0,
+  "objectalignment": "bottomleft"
+}

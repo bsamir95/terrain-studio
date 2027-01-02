@@ -97,3 +97,7 @@ The historical World and Material Atlas workspaces are still available through `
 - `painter/assets/` — runtime starter atlases and motion data.
 - `public/`, `engine.mjs`, `native-atlas.mjs` — preserved experimental legacy workspaces.
 - `tests/`, `scripts/` — deterministic tests, browser checks and build utilities.
+
+## TS04 atlas candidate (unpublished)
+
+See [TS04 integration and verified scope (AZ)](docs/ts04/INTEGRATION.az.md). The default painter loads the new native Rural Craft profile; old V3 projects retain their original assets. No engine rewrite or public deployment was made.

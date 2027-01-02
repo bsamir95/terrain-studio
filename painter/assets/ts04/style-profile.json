@@ -1,0 +1,174 @@
+{
+  "schema": "spriteforge.style-profile.v1",
+  "style": {
+    "name": "Rural Craft",
+    "primary": "Detailed native pixel art",
+    "secondary": "Practical rural architecture",
+    "renderer": "pixel",
+    "atmosphere": "Grounded muted woodland",
+    "perspective": "Three-quarter",
+    "lighting": "Upper left",
+    "shadow": "Lower right",
+    "shading": "Clustered",
+    "palette": [
+      "#282127",
+      "#3f2b25",
+      "#573a2d",
+      "#805237",
+      "#a67346",
+      "#cb9562",
+      "#e4bc86",
+      "#6d3930",
+      "#91483c",
+      "#b55f49",
+      "#d17b58",
+      "#e59a73",
+      "#75654e",
+      "#a88d68",
+      "#c6a77c",
+      "#e5c89a",
+      "#f2ddb9",
+      "#41474a",
+      "#626163",
+      "#89807a",
+      "#b1a293",
+      "#d4c3ad",
+      "#343b44",
+      "#4b5660",
+      "#65727a",
+      "#8a9292",
+      "#263d46",
+      "#3e5961",
+      "#5f7f80",
+      "#92aba4",
+      "#374a39",
+      "#516447",
+      "#6f8152",
+      "#98a76a",
+      "#899ba2",
+      "#b6c8c9",
+      "#dce1d6",
+      "#f4f1e3",
+      "#b66e32",
+      "#e3a33f",
+      "#f4d179",
+      "#ffe4aa"
+    ],
+    "locked": true,
+    "tileSize": 32,
+    "pixelScale": 1,
+    "worldScale": 32,
+    "outline": 1,
+    "outlineColor": "#282127",
+    "materials": {
+      "grass": [
+        "#374a39",
+        "#516447",
+        "#6f8152",
+        "#98a76a"
+      ],
+      "leaves": [
+        "#374a39",
+        "#516447",
+        "#6f8152",
+        "#98a76a"
+      ],
+      "bark": [
+        "#3f2b25",
+        "#805237",
+        "#a67346",
+        "#e4bc86"
+      ],
+      "wood": [
+        "#3f2b25",
+        "#805237",
+        "#a67346",
+        "#e4bc86"
+      ],
+      "stone": [
+        "#41474a",
+        "#626163",
+        "#b1a293",
+        "#d4c3ad"
+      ],
+      "brick": [
+        "#6d3930",
+        "#91483c",
+        "#d17b58",
+        "#e59a73"
+      ],
+      "soil": [
+        "#3f2b25",
+        "#805237",
+        "#a67346",
+        "#e4bc86"
+      ],
+      "sand": [
+        "#75654e",
+        "#a88d68",
+        "#e5c89a",
+        "#f2ddb9"
+      ],
+      "water": [
+        "#263d46",
+        "#3e5961",
+        "#5f7f80",
+        "#92aba4"
+      ],
+      "glass": [
+        "#263d46",
+        "#3e5961",
+        "#5f7f80",
+        "#92aba4"
+      ],
+      "metal": [
+        "#343b44",
+        "#4b5660",
+        "#65727a",
+        "#8a9292"
+      ],
+      "fabric": [
+        "#41474a",
+        "#626163",
+        "#b1a293",
+        "#d4c3ad"
+      ],
+      "leather": [
+        "#41474a",
+        "#626163",
+        "#b1a293",
+        "#d4c3ad"
+      ],
+      "snow": [
+        "#899ba2",
+        "#b6c8c9",
+        "#dce1d6",
+        "#f4f1e3"
+      ],
+      "ice": [
+        "#41474a",
+        "#626163",
+        "#b1a293",
+        "#d4c3ad"
+      ],
+      "ceramic": [
+        "#41474a",
+        "#626163",
+        "#b1a293",
+        "#d4c3ad"
+      ],
+      "mud": [
+        "#41474a",
+        "#626163",
+        "#b1a293",
+        "#d4c3ad"
+      ],
+      "marble": [
+        "#41474a",
+        "#626163",
+        "#b1a293",
+        "#d4c3ad"
+      ]
+    }
+  }
+}

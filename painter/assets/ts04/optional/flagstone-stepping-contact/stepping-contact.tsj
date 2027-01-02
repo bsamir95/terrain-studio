@@ -1,0 +1,16 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "name": "stepping-contact",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 8,
+  "columns": 8,
+  "margin": 0,
+  "spacing": 0,
+  "image": "stepping-contact-atlas.png",
+  "imagewidth": 256,
+  "imageheight": 32,
+  "objectalignment": "bottomleft"
+}

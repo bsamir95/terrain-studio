@@ -231,3 +231,10 @@ dialog p{margin:0 0 20px;color:var(--muted)}
   .size output{min-width:18px;padding:4px 2px}#zoom-value{min-width:34px}.grid-button{display:none}
   .separator{margin:0 2px}.viewport{padding:10px}.status{font-size:10px;padding:0 7px}
 }
+/* A single compact seasonal selector; optional detail catalog is collapsed. */
+.season-control,.pack-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted,#b6afa7)}
+.season-control{margin:0 0 10px;padding:0 2px}
+.season-control select,.pack-choice select{min-width:100px;max-width:100%;font:inherit;color:inherit;background:#282625;border:1px solid #5b5048;border-radius:5px;padding:5px 7px}
+.material:disabled{opacity:.45;cursor:not-allowed}
+#builtin-select{min-width:0;flex:1;width:100%}
+#builtin-panel[hidden]{display:none}

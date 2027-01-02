@@ -25,18 +25,21 @@ export const MATERIALS=[
  {id:'sun',name:'Günəşli ot',group:'İşıq variasiyası',atlas:'sun',mask:15},
 ];
 const IDS=new Set(MATERIALS.map(m=>m.id));
+const idsFor=engine=>engine?.materialIds??IDS;
+const codesFor=engine=>engine?.logicalCode??legacyLogicalCode;
 export const key=(a,b)=>[a,b].sort().join('|');
 export function makeResolver(manifest) {
  const packId=manifest.packId??LEGACY_PACK_ID;
  if(!validPackId(packId))throw Error('Tileset paketinin ID-si yanlışdır.');
  const byId=new Map(),pairs=new Map(),pure=new Map(),triads=manifest.triads??[];
+ const validName=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9-]{0,63}$/.test(x);
  for(const a of manifest.atlases){
-  if(!a.masks.every(v=>v.length)) throw Error('Natamam atlas');
+  if(!validName(a.id)||!validName(a.a)||!validName(a.b)||a.a===a.b||byId.has(a.id)||pairs.has(key(a.a,a.b))||!Number.isInteger(a.columns)||a.columns<1||!Array.isArray(a.masks)||a.masks.length!==16||!a.masks.every(v=>Array.isArray(v)&&v.length&&v.every(n=>Number.isInteger(n)&&n>=0)))throw Error('Natamam və ya təkrar atlas');
   byId.set(a.id,a);pairs.set(key(a.a,a.b),a);
   if(!pure.has(a.a))pure.set(a.a,{atlas:a,mask:0});
   if(!pure.has(a.b))pure.set(a.b,{atlas:a,mask:15});
  }
- for(const t of triads){if(Object.keys(t.keys).length!==81)throw Error('Natamam üçmateriallı atlas');byId.set(t.id,t);}
+ for(const t of triads){if(!validName(t.id)||byId.has(t.id)||!Array.isArray(t.materials)||t.materials.length!==3||new Set(t.materials).size!==3||!t.materials.every(validName)||!Number.isInteger(t.columns)||t.columns<1||Object.keys(t.keys??{}).length!==81||Object.entries(t.keys).some(([k,v])=>!/^[012]{4}$/.test(k)||!Array.isArray(v)||!v.length||v.some(n=>!Number.isInteger(n)||n<0)))throw Error('Natamam üçmateriallı atlas');byId.set(t.id,t);}
  const variant=(x,y,seed)=>{let n=Math.imul(x+1,1597334677)^Math.imul(y+1,3812015801)^seed;n=Math.imul(n^(n>>>16),2246822507);return (n^(n>>>13))>>>0;};
  // Eligibility and variant lists depend only on the ordered corner colors;
  // world coordinates/seed only select a variant. Bound cache size for custom atlases.
@@ -52,7 +55,12 @@ export function makeResolver(manifest) {
   descriptors.set(raw,r);return r;
  }
  const resolve=(colors,x,y,seed)=>{const d=descriptor(colors);return d?{atlas:d.atlas,mask:d.mask,tile:d.variants[variant(x,y,seed)%d.variants.length]}:null;};
- return {resolve,byId,packId,supports:colors=>!!descriptor(colors)};
+ const materials=manifest.materials??MATERIALS;
+ if(!Array.isArray(materials)||!materials.length||materials.length>96||materials.some(m=>!validName(m.id)||typeof m.name!=='string'||typeof m.group!=='string'||!byId.get(m.atlas)?.masks?.[m.mask]?.length)||new Set(materials.map(m=>m.id)).size!==materials.length||!materials.some(m=>m.id==='grass'))throw Error('Material kataloqu uyğun deyil.');
+ const materialIds=new Set(materials.map(m=>m.id)),logicalCode=new Map(materials.map((m,i)=>[m.id,i+1]));
+ const physicalIds=[...new Set([...materialIds,...pure.keys(),...triads.flatMap(t=>t.materials)])];
+ if(physicalIds.length>256)throw Error('Fiziki material həddi aşılıb.');
+ return {resolve,byId,packId,materials,materialIds,logicalCode,physicalIds,supports:colors=>!!descriptor(colors)};
 }
 export function blank(w=24,h=18,seed=2048,{maxSize=LEGACY_MAX_MAP,packId=LEGACY_PACK_ID}={}){
  if(!Number.isInteger(maxSize)||maxSize<8||maxSize>MAX_MAP)throw Error('Xəritə həddi yanlışdır.');
@@ -94,7 +102,7 @@ export function dirtyCellIndices(p,points){
   }
  return [...seen].sort((a,b)=>a-b);
 }
-function validNear(p,points,engine){
+function validNear(p,points,engine,fail=null){
  // A modified vertex affects neighboring physical water depth and shores.
  // Cache physical materials only for the current proposal: the next rollback or
  // accepted edit must not reuse stale derived values.
@@ -106,16 +114,16 @@ function validNear(p,points,engine){
  }
  for(const n of dirtyCellIndices(p,points)){
   const x=n%p.w,y=Math.floor(n/p.w);
-  const colors=[at(x,y),at(x+1,y),at(x+1,y+1),at(x,y+1)];if(!(engine.supports?engine.supports(colors):engine.resolve(colors,x,y,p.seed)))return false;
+  const colors=[at(x,y),at(x+1,y),at(x+1,y+1),at(x,y+1)];if(!(engine.supports?engine.supports(colors):engine.resolve(colors,x,y,p.seed))){if(fail)fail({x,y,colors:[...new Set(colors)]});return false;}
  }
  return true;
 }
 // Keep the public string vertex representation compatible with V1. Only the
 // derived render index is compact, never serialized or mixed into undo state.
-const PHYSICAL_IDS=[...IDS,'lake-deep','lake-shallow','sea-deep','sea-shallow'];
-const PHYSICAL_CODE=new Map(PHYSICAL_IDS.map((v,i)=>[v,i]));
+const LEGACY_PHYSICAL_IDS=[...IDS,'lake-deep','lake-shallow','sea-deep','sea-shallow'];
 export function createCellCache(p,engine,{defer=false}={}){
  const w=p.w,h=p.h,physical=new Uint8Array((w+1)*(h+1)),cells=new Uint16Array(w*h);
+ const PHYSICAL_IDS=engine.physicalIds??LEGACY_PHYSICAL_IDS,PHYSICAL_CODE=new Map(PHYSICAL_IDS.map((v,i)=>[v,i]));
  const pool=[],codes=new Map();let seed=p.seed,ready=false;
  function checkDimensions(){
   assertPack(p,engine);
@@ -183,8 +191,8 @@ export function brushPoints(p,x,y,width){
 }
 export function paint(p,points,m,engine){
  assertPack(p,engine);
- if(!IDS.has(m))throw Error('Naməlum material');
- let changed=0,blocked=0,touched=[],changes=[];
+ if(!idsFor(engine).has(m))throw Error('Naməlum material');
+ let changed=0,blocked=0,touched=[],changes=[],blockedAt=null;
  const unique=new Set();
  const edits=points.filter(([x,y])=>{
   if(!Number.isInteger(x)||!Number.isInteger(y)||!inVertex(p,x,y))return false;
@@ -203,8 +211,8 @@ export function paint(p,points,m,engine){
  }
  // Roll back the rejected proposal; then try individual vertices in stable order.
  edits.forEach(([x,y],i)=>p.vertices[index(p,x,y)]=old[i]);
- edits.forEach(([x,y],i)=>{const n=index(p,x,y);p.vertices[n]=m;if(validNear(p,[[x,y]],engine))accept(i);else{p.vertices[n]=old[i];blocked++;}});
- return {changed,blocked,touched,changes};
+ edits.forEach(([x,y],i)=>{const n=index(p,x,y);p.vertices[n]=m;if(validNear(p,[[x,y]],engine,e=>{blockedAt??=e;}))accept(i);else{p.vertices[n]=old[i];blocked++;}});
+ return {changed,blocked,touched,changes,...(blockedAt?{blockedAt}:{})};
 }
 /** Merge repeated per-segment changes into one undoable stroke. */
 export function mergeTerrainDeltas(...deltas){
@@ -222,7 +230,7 @@ export function applyTerrainDelta(p,changes,direction,engine){
  if(direction!=='undo'&&direction!=='redo')throw Error('Tarixçə istiqaməti yanlışdır.');
  const undo=direction==='undo',seen=new Set(),touched=[];
  for(const c of changes){
-  if(!Number.isInteger(c.index)||c.index<0||c.index>=p.vertices.length||seen.has(c.index)||!IDS.has(c.before)||!IDS.has(c.after)||p.vertices[c.index]!==(undo?c.after:c.before))throw Error('Xəritə tarixçəsi uyğun gəlmir.');
+  if(!Number.isInteger(c.index)||c.index<0||c.index>=p.vertices.length||seen.has(c.index)||!idsFor(engine).has(c.before)||!idsFor(engine).has(c.after)||p.vertices[c.index]!==(undo?c.after:c.before))throw Error('Xəritə tarixçəsi uyğun gəlmir.');
   seen.add(c.index);touched.push([c.index%(p.w+1),Math.floor(c.index/(p.w+1))]);
  }
  for(const c of changes)p.vertices[c.index]=undo?c.before:c.after;
@@ -234,8 +242,9 @@ export function applyTerrainDelta(p,changes,direction,engine){
 }
 /** Connected logical-area fill, planned on a snapshot, yielding between bounded batches. */
 export const MAX_FILL_VERTICES=(MAX_MAP+1)**2;
-const logicalCode=new Map(MATERIALS.map((m,i)=>[m.id,i+1]));
-function vertexFingerprint(vertices){
+const legacyLogicalCode=new Map(MATERIALS.map((m,i)=>[m.id,i+1]));
+function vertexFingerprint(vertices,engine){
+ const logicalCode=codesFor(engine);
  let a=2166136261,b=0x9e3779b9;
  for(let i=0;i<vertices.length;i++){
   const c=logicalCode.get(vertices[i])??0;
@@ -246,7 +255,7 @@ function vertexFingerprint(vertices){
 const sameFingerprint=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 export async function planFloodFill(p,x,y,to,engine,{maxVertices=MAX_FILL_VERTICES,batchSize=2048,yieldTask=async()=>{}}={}){
  assertPack(p,engine);
- if(!IDS.has(to)||!Number.isInteger(x)||!Number.isInteger(y)||!inVertex(p,x,y))throw Error('Doldurma materialı və ya nöqtəsi yanlışdır.');
+ if(!idsFor(engine).has(to)||!Number.isInteger(x)||!Number.isInteger(y)||!inVertex(p,x,y))throw Error('Doldurma materialı və ya nöqtəsi yanlışdır.');
  if(!Number.isInteger(maxVertices)||maxVertices<1||maxVertices>MAX_FILL_VERTICES||!Number.isInteger(batchSize)||batchSize<1||batchSize>4096)throw Error('Doldurma həddi yanlışdır.');
  const w=p.w,h=p.h,seed=p.seed,packId=p.packId??LEGACY_PACK_ID,stride=w+1,source=p.vertices.slice(),from=source[index(p,x,y)];
  if(w>MAX_MAP||h>MAX_MAP||source.length!==stride*(h+1))throw Error('Xəritə ölçüsü yanlışdır.');
@@ -281,23 +290,24 @@ export async function planFloodFill(p,x,y,to,engine,{maxVertices=MAX_FILL_VERTIC
   }
   if((i+1)%batchSize===0)await yieldTask();
  }
- const delta={w,h,seed,packId,indices:queue.slice(0,tail),from,to,before:vertexFingerprint(source),after:vertexFingerprint(next.vertices)};
+ const delta={w,h,seed,packId,indices:queue.slice(0,tail),from,to,before:vertexFingerprint(source,engine),after:vertexFingerprint(next.vertices,engine)};
  return {status:'ready',delta,source};
 }
 /** Apply a validated fill atomically. Exact initial snapshot check, compact history thereafter. */
-export function applyFloodFill(p,delta,direction,{source}={}){
+export function applyFloodFill(p,delta,direction,{source,engine}={}){
+ if(engine)assertPack(p,engine);
  if(direction!=='undo'&&direction!=='redo')throw Error('Tarixçə istiqaməti yanlışdır.');
- if(!delta||p.w!==delta.w||p.h!==delta.h||p.seed!==delta.seed||(p.packId??LEGACY_PACK_ID)!==delta.packId||!(delta.indices instanceof Uint32Array)||!IDS.has(delta.from)||!IDS.has(delta.to))throw Error('Doldurma tarixçəsi uyğun gəlmir.');
+ if(!delta||p.w!==delta.w||p.h!==delta.h||p.seed!==delta.seed||(p.packId??LEGACY_PACK_ID)!==delta.packId||!(delta.indices instanceof Uint32Array)||!idsFor(engine).has(delta.from)||!idsFor(engine).has(delta.to))throw Error('Doldurma tarixçəsi uyğun gəlmir.');
  const undo=direction==='undo',from=undo?delta.to:delta.from,to=undo?delta.from:delta.to,expected=undo?delta.after:delta.before,result=undo?delta.before:delta.after;
  if(source&&(source.length!==p.vertices.length||source.some((v,i)=>v!==p.vertices[i])))throw Error('Doldurma zamanı xəritə dəyişib.');
- if(!sameFingerprint(vertexFingerprint(p.vertices),expected))throw Error('Doldurma tarixçəsi uyğun gəlmir.');
+ if(!sameFingerprint(vertexFingerprint(p.vertices,engine),expected))throw Error('Doldurma tarixçəsi uyğun gəlmir.');
  const seen=new Uint8Array(p.vertices.length);
  for(const n of delta.indices){
   if(n>=p.vertices.length||seen[n]||p.vertices[n]!==from)throw Error('Doldurma tarixçəsi uyğun gəlmir.');
   seen[n]=1;
  }
  for(const n of delta.indices)p.vertices[n]=to;
- if(!sameFingerprint(vertexFingerprint(p.vertices),result)){
+ if(!sameFingerprint(vertexFingerprint(p.vertices,engine),result)){
   for(const n of delta.indices)p.vertices[n]=from;
   throw Error('Doldurma tarixçəsi uyğun gəlmir.');
  }
@@ -341,7 +351,8 @@ export function importProject(data,engine,{maxSize=LEGACY_MAX_MAP}={}){
  if((legacy&&packId!==LEGACY_PACK_ID)||!validPackId(packId))throw Error('Xəritənin tileset paketi yanlışdır.');
  if((engine.packId??LEGACY_PACK_ID)!==packId)throw Error('Xəritənin tileset paketi hazırda yüklənməyib.');
  const p=blank(data.w,data.h,data.seed,{maxSize:limit,packId});
- if(!Number.isSafeInteger(data.seed)||!Array.isArray(data.vertices)||data.vertices.length!==p.vertices.length||!data.vertices.every(v=>IDS.has(v)))throw Error('Xəritə material məlumatı yanlışdır.');
+ if(data.season!==undefined){if(!['summer','spring','autumn','winter-light','winter-heavy'].includes(data.season)||(packId===LEGACY_PACK_ID&&data.season!=='summer')||(data.season!=='summer'&&engine.season!==data.season))throw Error('Mövsüm atlası uyğun deyil.');if(data.season!=='summer')p.season=data.season;}
+ if(!Number.isSafeInteger(data.seed)||!Array.isArray(data.vertices)||data.vertices.length!==p.vertices.length||!data.vertices.every(v=>idsFor(engine).has(v)))throw Error('Xəritə material məlumatı yanlışdır.');
  p.vertices=data.vertices.slice();
  if(!Array.isArray(data.imports)||data.imports.length>8||!Array.isArray(data.stamps)||data.stamps.length>8192)throw Error('İdxal məlumatı yanlışdır.');
  const used=new Set();

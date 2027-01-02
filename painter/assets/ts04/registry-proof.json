@@ -1,0 +1,616 @@
+{
+  "baselineExact": [
+    {
+      "id": "soil",
+      "sha256": "918536f8065fe993e24956df61d470910f9b9f2d35cd56623958e6effb533992",
+      "firstgid": 1
+    },
+    {
+      "id": "gravel",
+      "sha256": "403860e32feb58fdf9b7faa4207dffb17929b0a07212cab0d3228b895b2f6e0f",
+      "firstgid": 129
+    },
+    {
+      "id": "forest",
+      "sha256": "b782d268594487756f4d21365a2e6e6ffc900ad03414b4c4779a4eefc1572550",
+      "firstgid": 257
+    },
+    {
+      "id": "mud",
+      "sha256": "14db2f3cca873b1f733c47bea92a205ae426324998ba9f00760b3858a4a7a953",
+      "firstgid": 385
+    },
+    {
+      "id": "peat",
+      "sha256": "708cfb14b74953ce7f4670120407e9407dc2bf58ac967c0d93125eff95ea2781",
+      "firstgid": 513
+    },
+    {
+      "id": "river",
+      "sha256": "8a2be5b14cda0ada5268ba4f3d5505703d995143a6c7d701c8f8134377c7d875",
+      "firstgid": 641
+    },
+    {
+      "id": "river-shallow",
+      "sha256": "a74015b5b395487b46e9403acdd5b85b8ff7044a8cd0fabf9ae6fd20e42fc909",
+      "firstgid": 769
+    },
+    {
+      "id": "lake-bank",
+      "sha256": "b1552f7bfbdcc8de411f7a36ea1e266a80cbf22525a1b8cab2b0275eba427930",
+      "firstgid": 897
+    },
+    {
+      "id": "lake-depth",
+      "sha256": "eed18372af09782361374c82b56206f071501c9bf39b264ec63d998a531ce33b",
+      "firstgid": 1025
+    },
+    {
+      "id": "sand",
+      "sha256": "88d30e7715f21a92e410db56af6977ccfb985df789120b38940e3418e7c1a8d6",
+      "firstgid": 1153
+    },
+    {
+      "id": "sea-bank",
+      "sha256": "1e3aec35f6e6e3dbcb3217dabc41d2f7e3566e928cabc8c295a6d08156d7314a",
+      "firstgid": 1281
+    },
+    {
+      "id": "sea-depth",
+      "sha256": "f171a95d024a6df32175f6bf22e233032e814385843bf1bfcb97d985afdab09a",
+      "firstgid": 1409
+    },
+    {
+      "id": "shade",
+      "sha256": "69e1965894c90a50f7f04905cc41360307a80bec08e9a3c15eb128d583782b3c",
+      "firstgid": 1537
+    },
+    {
+      "id": "sun",
+      "sha256": "d980f2f4d34bcdf96461d7649c438b05b518c8af1ec1f41b506f5308099bfc8f",
+      "firstgid": 1665
+    },
+    {
+      "id": "grass-soil-river",
+      "sha256": "d6c883747d961df66007b6ef019b77e96966faf01879c84fdd2e631c988d0271",
+      "firstgid": 1793
+    }
+  ],
+  "baseTopologies": [
+    {
+      "id": "soil",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "gravel",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "forest",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "mud",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "peat",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "river",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "river-shallow",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "lake-bank",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "lake-depth",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "sand",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "sea-bank",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "sea-depth",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "shade",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "sun",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "grass-soil-river",
+      "tileCount": 324,
+      "keys": 81,
+      "edges": 1296,
+      "signatureCount": 18
+    },
+    {
+      "id": "grass-cobblestone",
+      "tileCount": 256,
+      "keys": 16,
+      "edges": 1024,
+      "signatureCount": 8
+    },
+    {
+      "id": "soil-cobblestone",
+      "tileCount": 256,
+      "keys": 16,
+      "edges": 1024,
+      "signatureCount": 8
+    },
+    {
+      "id": "grass-soil-cobble-triad",
+      "tileCount": 324,
+      "keys": 81,
+      "edges": 1296,
+      "signatureCount": 18
+    },
+    {
+      "id": "grass-tilled-soil",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "grass-watered-soil",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "tilled-soil-watered-soil",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "grass-tilled-watered-triad",
+      "tileCount": 324,
+      "keys": 81,
+      "edges": 1296,
+      "signatureCount": 18
+    },
+    {
+      "id": "peat-shallow-wetland",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "mud-shallow-wetland",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "gravel-lake-shallow",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    },
+    {
+      "id": "grass-gravel-lake-triad",
+      "tileCount": 324,
+      "keys": 81,
+      "edges": 1296,
+      "signatureCount": 18
+    },
+    {
+      "id": "grass-flagstone",
+      "tileCount": 128,
+      "keys": 16,
+      "edges": 512,
+      "signatureCount": 8
+    }
+  ],
+  "nativePaletteFiles": 217,
+  "crossSourceSignatures": {
+    "distinctMaterialPairs": 134,
+    "conflicts": [],
+    "note": "Only combinations present in base keys are supported. Different signatures explicitly not equivalent."
+  },
+  "summary": {
+    "baseAtlases": 27,
+    "basePairs": 23,
+    "baseTriads": 4,
+    "baseGids": 4496,
+    "optional": 94,
+    "seasonalAtlases": 123
+  },
+  "waterAndWetlandExactStaticMapping": [
+    {
+      "id": "mud-shallow-wetland-quiet",
+      "base": "mud-shallow-wetland",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3552,
+      "animatedTileIds": 111
+    },
+    {
+      "id": "peat-shallow-wetland-quiet",
+      "base": "peat-shallow-wetland",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3616,
+      "animatedTileIds": 113
+    },
+    {
+      "id": "water-river-bank-deep-w",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3200,
+      "animatedTileIds": 100
+    },
+    {
+      "id": "water-river-bank-shallow-nw",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3104,
+      "animatedTileIds": 97
+    },
+    {
+      "id": "water-river-bank-shallow-ne",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3104,
+      "animatedTileIds": 97
+    },
+    {
+      "id": "water-river-bank-deep-s",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3136,
+      "animatedTileIds": 98
+    },
+    {
+      "id": "water-river-bank-shallow-n",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3072,
+      "animatedTileIds": 96
+    },
+    {
+      "id": "water-river-bank-deep-ne",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3136,
+      "animatedTileIds": 98
+    },
+    {
+      "id": "water-sea-depth-animated",
+      "base": "sea-depth",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3200,
+      "animatedTileIds": 100
+    },
+    {
+      "id": "water-river-bank-shallow-s",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3072,
+      "animatedTileIds": 96
+    },
+    {
+      "id": "water-river-bank-shallow-se",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3104,
+      "animatedTileIds": 97
+    },
+    {
+      "id": "water-river-bank-deep-sw",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3136,
+      "animatedTileIds": 98
+    },
+    {
+      "id": "water-river-bank-shallow-e",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3200,
+      "animatedTileIds": 100
+    },
+    {
+      "id": "water-water-depth-animated",
+      "base": "lake-depth",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3424,
+      "animatedTileIds": 107
+    },
+    {
+      "id": "water-river-bank-deep-se",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3040,
+      "animatedTileIds": 95
+    },
+    {
+      "id": "water-lake-bank-normal",
+      "base": "lake-bank",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3360,
+      "animatedTileIds": 105
+    },
+    {
+      "id": "water-sea-bank-normal",
+      "base": "sea-bank",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3360,
+      "animatedTileIds": 105
+    },
+    {
+      "id": "water-river-bank-shallow-w",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3200,
+      "animatedTileIds": 100
+    },
+    {
+      "id": "water-river-bank-deep-n",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3136,
+      "animatedTileIds": 98
+    },
+    {
+      "id": "water-river-bank-deep-calm",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3232,
+      "animatedTileIds": 101
+    },
+    {
+      "id": "water-river-bank-shallow-sw",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3104,
+      "animatedTileIds": 97
+    },
+    {
+      "id": "water-river-bank-shallow-calm",
+      "base": "river-shallow",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3232,
+      "animatedTileIds": 101
+    },
+    {
+      "id": "water-river-bank-deep-e",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3200,
+      "animatedTileIds": 100
+    },
+    {
+      "id": "water-river-bank-deep-nw",
+      "base": "river",
+      "exactStaticPixels": 131072,
+      "animatedEdgeChecks": 3040,
+      "animatedTileIds": 95
+    }
+  ],
+  "registryFixtureReplay": {
+    "TS01": {
+      "cells": 1536,
+      "nativePixels": 1572864,
+      "mismatch": 0,
+      "sourceFixture": "static/map.tmj"
+    },
+    "TS02": {
+      "cells": 2560,
+      "nativePixels": 2621440,
+      "mismatch": 0,
+      "sourceFixture": "world/world-map.tmj"
+    }
+  },
+  "seasonalCrossMaterialSignatures": {
+    "spring": {
+      "atlases": 24,
+      "edges": 15664,
+      "signatureCount": 124,
+      "conflicts": 0
+    },
+    "autumn": {
+      "atlases": 24,
+      "edges": 15664,
+      "signatureCount": 124,
+      "conflicts": 0
+    },
+    "winter-light": {
+      "atlases": 24,
+      "edges": 15664,
+      "signatureCount": 124,
+      "conflicts": 0
+    },
+    "winter-heavy": {
+      "atlases": 24,
+      "edges": 15664,
+      "signatureCount": 124,
+      "conflicts": 0
+    }
+  },
+  "rockElevationNativeRecords": [
+    {
+      "id": "summer-rock-cliff-11px",
+      "dimensions": [
+        512,
+        344
+      ],
+      "sha256": "95aa378521024ee24f0111e87e0eda783447a1b076564a61d435245dad7bd97a"
+    },
+    {
+      "id": "summer-rock-cliff-22px",
+      "dimensions": [
+        512,
+        432
+      ],
+      "sha256": "ada07eb2bec2711ddec1406f0a346efe88d51ed321f8bc8445e9d3aeea3b2c78"
+    },
+    {
+      "id": "summer-rock-cliff-33px",
+      "dimensions": [
+        512,
+        520
+      ],
+      "sha256": "89778e9fd20f2d707aa1c5beea3781d77dd8ceec59453ce9637279e75a8a28b7"
+    },
+    {
+      "id": "spring-rock-cliff-11px",
+      "dimensions": [
+        512,
+        344
+      ],
+      "sha256": "094549e50daea017fab2f11534410622d33e7d43937a70fbad8ee2960e6f2fe2"
+    },
+    {
+      "id": "spring-rock-cliff-22px",
+      "dimensions": [
+        512,
+        432
+      ],
+      "sha256": "e4a4b3963ee532248ff27911c66804c5387cf1a46ed6b9057f390b15ea2afe56"
+    },
+    {
+      "id": "spring-rock-cliff-33px",
+      "dimensions": [
+        512,
+        520
+      ],
+      "sha256": "281af7beeeeb4196d5c94c23ef9ff0dfa06d793f91b6e918d608136dabb6acc1"
+    },
+    {
+      "id": "autumn-rock-cliff-11px",
+      "dimensions": [
+        512,
+        344
+      ],
+      "sha256": "7475b59f6c00a880284785b549be74bf5fb498050034f0bb945d824242af09d2"
+    },
+    {
+      "id": "autumn-rock-cliff-22px",
+      "dimensions": [
+        512,
+        432
+      ],
+      "sha256": "bf528e6268025a5092a5b9a7af4e4bfada23cfb3f0447980e9574d2a6643e9ee"
+    },
+    {
+      "id": "autumn-rock-cliff-33px",
+      "dimensions": [
+        512,
+        520
+      ],
+      "sha256": "a12e360705791988a3317b76773af4762e755bdb58569203da55ccfea49c3b05"
+    },
+    {
+      "id": "winter-light-rock-cliff-11px",
+      "dimensions": [
+        512,
+        344
+      ],
+      "sha256": "ac4bbba5301cc9a38d153a348d2c150182bdfef77c2cfefcf3609555989e1c83"
+    },
+    {
+      "id": "winter-light-rock-cliff-22px",
+      "dimensions": [
+        512,
+        432
+      ],
+      "sha256": "8c9e3dfdb77e8c5d42ca2a5d041bb0859744da669b23f7dcccf2d7178ddd6c73"
+    },
+    {
+      "id": "winter-light-rock-cliff-33px",
+      "dimensions": [
+        512,
+        520
+      ],
+      "sha256": "38e081f4211db5b5956e973a1a0da2f5269053b1329870ce09fe0bb367cbcbef"
+    },
+    {
+      "id": "winter-heavy-rock-cliff-11px",
+      "dimensions": [
+        512,
+        344
+      ],
+      "sha256": "815fba012594ddd31ec32278ebf8f65da8e1d83840e5911939b7fba02328820c"
+    },
+    {
+      "id": "winter-heavy-rock-cliff-22px",
+      "dimensions": [
+        512,
+        432
+      ],
+      "sha256": "52a136f0874b2e770a280bcce9bf7477c888fc0b095e60e1ecae3c2f08175e4e"
+    },
+    {
+      "id": "winter-heavy-rock-cliff-33px",
+      "dimensions": [
+        512,
+        520
+      ],
+      "sha256": "d51f38e891eb9a4e4185bee789c8f52a7ad6705861409fe92d449a7b75b5d002"
+    }
+  ]
+}

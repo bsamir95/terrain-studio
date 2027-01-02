@@ -1,0 +1,15 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.0",
+  "name": "Rocky shore / ford stones",
+  "tilewidth": 32,
+  "tileheight": 32,
+  "tilecount": 4,
+  "columns": 4,
+  "margin": 0,
+  "spacing": 0,
+  "image": "rocky-shore-ford-stones.png",
+  "imagewidth": 128,
+  "imageheight": 32
+}

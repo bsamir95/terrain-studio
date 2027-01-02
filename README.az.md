@@ -97,3 +97,7 @@ V4 fokus testləri Windows-da Node.js 24 ilə təkrar yoxlanıb: 44/44 keçib. G
 - `painter/assets/` — daxili başlanğıc atlasları və animasiya məlumatları.
 - `public/`, `engine.mjs`, `native-atlas.mjs` — qorunan əvvəlki eksperimental rejimlər.
 - `tests/`, `scripts/` — sınaqlar, brauzer yoxlamaları, build.
+
+## TS04 atlas namizədi
+
+Yeni native Rural Craft atlas dəsti, 18 material, konkret keçidlərlə smart brush, fəsillər və ayrıca hazır dekor sheet-ləri üçün [inteqrasiya və məhdudiyyətlər](docs/ts04/INTEGRATION.az.md). Mövcud V3 layihələri eyni əvvəlki atlasla açılır. Namizəd ayrıca branch-dədir.

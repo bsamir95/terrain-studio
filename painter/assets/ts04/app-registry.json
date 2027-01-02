@@ -1,0 +1,690 @@
+{
+  "packId": "rural-craft-ts04-registry-v1",
+  "seasons": {
+    "summer": {
+      "atlasImages": {
+        "soil": {
+          "image": "tilesets/soil.png",
+          "sha256": "918536f8065fe993e24956df61d470910f9b9f2d35cd56623958e6effb533992"
+        },
+        "gravel": {
+          "image": "tilesets/gravel.png",
+          "sha256": "403860e32feb58fdf9b7faa4207dffb17929b0a07212cab0d3228b895b2f6e0f"
+        },
+        "forest": {
+          "image": "tilesets/forest.png",
+          "sha256": "b782d268594487756f4d21365a2e6e6ffc900ad03414b4c4779a4eefc1572550"
+        },
+        "mud": {
+          "image": "tilesets/mud.png",
+          "sha256": "14db2f3cca873b1f733c47bea92a205ae426324998ba9f00760b3858a4a7a953"
+        },
+        "peat": {
+          "image": "tilesets/peat.png",
+          "sha256": "708cfb14b74953ce7f4670120407e9407dc2bf58ac967c0d93125eff95ea2781"
+        },
+        "river": {
+          "image": "tilesets/river.png",
+          "sha256": "8a2be5b14cda0ada5268ba4f3d5505703d995143a6c7d701c8f8134377c7d875"
+        },
+        "river-shallow": {
+          "image": "tilesets/river-shallow.png",
+          "sha256": "a74015b5b395487b46e9403acdd5b85b8ff7044a8cd0fabf9ae6fd20e42fc909"
+        },
+        "lake-bank": {
+          "image": "tilesets/lake-bank.png",
+          "sha256": "b1552f7bfbdcc8de411f7a36ea1e266a80cbf22525a1b8cab2b0275eba427930"
+        },
+        "lake-depth": {
+          "image": "tilesets/lake-depth.png",
+          "sha256": "eed18372af09782361374c82b56206f071501c9bf39b264ec63d998a531ce33b"
+        },
+        "sand": {
+          "image": "tilesets/sand.png",
+          "sha256": "88d30e7715f21a92e410db56af6977ccfb985df789120b38940e3418e7c1a8d6"
+        },
+        "sea-bank": {
+          "image": "tilesets/sea-bank.png",
+          "sha256": "1e3aec35f6e6e3dbcb3217dabc41d2f7e3566e928cabc8c295a6d08156d7314a"
+        },
+        "sea-depth": {
+          "image": "tilesets/sea-depth.png",
+          "sha256": "f171a95d024a6df32175f6bf22e233032e814385843bf1bfcb97d985afdab09a"
+        },
+        "shade": {
+          "image": "tilesets/shade.png",
+          "sha256": "69e1965894c90a50f7f04905cc41360307a80bec08e9a3c15eb128d583782b3c"
+        },
+        "sun": {
+          "image": "tilesets/sun.png",
+          "sha256": "d980f2f4d34bcdf96461d7649c438b05b518c8af1ec1f41b506f5308099bfc8f"
+        },
+        "grass-soil-river": {
+          "image": "tilesets/grass-soil-river.png",
+          "sha256": "d6c883747d961df66007b6ef019b77e96966faf01879c84fdd2e631c988d0271"
+        },
+        "grass-cobblestone": {
+          "image": "tilesets/grass-cobblestone.png",
+          "sha256": "ddf11b41a48b1e49c2f4e2e96719510a6527a739f19c563d979b04f6ffc0c60e"
+        },
+        "soil-cobblestone": {
+          "image": "tilesets/soil-cobblestone.png",
+          "sha256": "25a8783b95875dfa198768d6506b8725134b679f81f224e010824276c981d646"
+        },
+        "grass-soil-cobble-triad": {
+          "image": "tilesets/grass-soil-cobble-triad.png",
+          "sha256": "35633b892555e6ad4dd6b6d47d8b3a78a49d38588f85218a9dff9df7edea6bbf"
+        },
+        "grass-tilled-soil": {
+          "image": "tilesets/grass-tilled-soil.png",
+          "sha256": "1efde425ec877094440103ae6241398fe2b86edacb28fe15834327abe3fe3de8"
+        },
+        "grass-watered-soil": {
+          "image": "tilesets/grass-watered-soil.png",
+          "sha256": "82b62bc3ab40ed2532b37a75284a31c6b65533b79bb8082ca006118f4b3aa775"
+        },
+        "tilled-soil-watered-soil": {
+          "image": "tilesets/tilled-soil-watered-soil.png",
+          "sha256": "5b25e1c71e05fdac24a649199834b719c3a77ebc133ea7791fa648c60ab79bae"
+        },
+        "grass-tilled-watered-triad": {
+          "image": "tilesets/grass-tilled-watered-triad.png",
+          "sha256": "2250a921ea54c84d9d8c8c63f28c458bb13f47e452ad72dbd6c58327619b11a4"
+        },
+        "peat-shallow-wetland": {
+          "image": "tilesets/peat-shallow-wetland.png",
+          "sha256": "3a5e98f120c1341b648e1679c4240155d60205b055be9c3f9f29334ae5a210d4"
+        },
+        "mud-shallow-wetland": {
+          "image": "tilesets/mud-shallow-wetland.png",
+          "sha256": "1643c4978a9b37139cdd46ead07afbb38c990cbc6b8a57541a14c6ef53c5bace"
+        },
+        "gravel-lake-shallow": {
+          "image": "tilesets/gravel-lake-shallow.png",
+          "sha256": "54c4f2cec970abb4d32cba557610d1fa30ff21469c1f764b4b5996f8738ce2df"
+        },
+        "grass-gravel-lake-triad": {
+          "image": "tilesets/grass-gravel-lake-triad.png",
+          "sha256": "8c026141ae0bf8ea0f1d9a3bd6d2f29b2e978734fe4059d4872bef793c0608c9"
+        },
+        "grass-flagstone": {
+          "image": "tilesets/grass-flagstone.png",
+          "sha256": "2fbc9693e0d93c861205ef39b2451bb49ad8bd531414730eaeab7d828ec66f1e"
+        }
+      },
+      "unsupportedAtlasIds": []
+    },
+    "spring": {
+      "atlasImages": {
+        "soil": {
+          "image": "seasons/spring/tilesets/soil.png",
+          "sha256": "3b199add8207c181fb4c00db485af5ab76c2bedd9ae115a12c927aacc1a0fc2f"
+        },
+        "gravel": {
+          "image": "seasons/spring/tilesets/gravel.png",
+          "sha256": "68fe4424baba8d1b7f4daf5be186556723eb8d1f0a519ac4a7a7dcbad034e6db"
+        },
+        "forest": {
+          "image": "seasons/spring/tilesets/forest.png",
+          "sha256": "7c8932e24c6fbee98f26169c37b2efc7940d264a41ceb9743a7822c74e0fce6f"
+        },
+        "mud": {
+          "image": "seasons/spring/tilesets/mud.png",
+          "sha256": "19278a51771737cde771fafff1ebd0dd908bb5f2fbac43c028f1a9553eb21da0"
+        },
+        "peat": {
+          "image": "seasons/spring/tilesets/peat.png",
+          "sha256": "d44b85708e21ce95dbed247e1256cf5f4cd617d720310ccc02e6302440ac26bc"
+        },
+        "river": {
+          "image": "seasons/spring/tilesets/river.png",
+          "sha256": "34d22f886654ab6dca675d8eb029a209667404560891631a082fe2e72367b88b"
+        },
+        "river-shallow": {
+          "image": "seasons/spring/tilesets/river-shallow.png",
+          "sha256": "b766b33eaafb7f753712ffdbfedde26b0bc16bdbd7c043e7824054a68df7ac14"
+        },
+        "lake-bank": {
+          "image": "seasons/spring/tilesets/lake-bank.png",
+          "sha256": "210b46f6b5a0b8d7a8cd706894304e523801e7e4bb5aca21812bdbcf7caa24f5"
+        },
+        "lake-depth": {
+          "image": "seasons/spring/tilesets/lake-depth.png",
+          "sha256": "eed18372af09782361374c82b56206f071501c9bf39b264ec63d998a531ce33b"
+        },
+        "sand": {
+          "image": "seasons/spring/tilesets/sand.png",
+          "sha256": "c10fbe47b718e125c802cbb7831279037602d2f4b74bc22d9fb6a943546a1de5"
+        },
+        "sea-bank": {
+          "image": "seasons/spring/tilesets/sea-bank.png",
+          "sha256": "1e3aec35f6e6e3dbcb3217dabc41d2f7e3566e928cabc8c295a6d08156d7314a"
+        },
+        "sea-depth": {
+          "image": "seasons/spring/tilesets/sea-depth.png",
+          "sha256": "f171a95d024a6df32175f6bf22e233032e814385843bf1bfcb97d985afdab09a"
+        },
+        "shade": {
+          "image": "seasons/spring/tilesets/shade.png",
+          "sha256": "2f6cb2bd97c3221cd66567f0c800a72f0ccc34bc4119a324f5177480095d6a87"
+        },
+        "sun": {
+          "image": "seasons/spring/tilesets/sun.png",
+          "sha256": "13d423e151a8e7eedd6584fa1173d13703ebaebe22ac40158a280c2e98a731b2"
+        },
+        "grass-soil-river": {
+          "image": "seasons/spring/tilesets/grass-soil-river.png",
+          "sha256": "e5514827c3ef2f6ee04e2937b4285558db0a8dcdf8ccdc37b2824c544ea7b9de"
+        },
+        "grass-cobblestone": {
+          "image": "seasons/spring/tilesets/grass-cobblestone.png",
+          "sha256": "223f9f77398088c5e19d3ce3d52eea4df582d93ebc3b55484bc9d46624ea4d77"
+        },
+        "soil-cobblestone": {
+          "image": "seasons/spring/tilesets/soil-cobblestone.png",
+          "sha256": "25a8783b95875dfa198768d6506b8725134b679f81f224e010824276c981d646"
+        },
+        "grass-soil-cobble-triad": {
+          "image": "seasons/spring/tilesets/grass-soil-cobble-triad.png",
+          "sha256": "41fd93d3460665f3ea81eb850e80f428366d0ff004567f2a866290498c32282b"
+        },
+        "grass-tilled-soil": {
+          "image": "seasons/spring/tilesets/grass-tilled-soil.png",
+          "sha256": "0f63b63fca940f2f6d9bb28527ebc26b5814d7a5c7a12f0d5800ebbe753a0a60"
+        },
+        "grass-watered-soil": {
+          "image": "seasons/spring/tilesets/grass-watered-soil.png",
+          "sha256": "6eafdc52f06bc1b0975ff87dea9b8f6f4a7cdd1baa04a5518fcd9d4216c7385c"
+        },
+        "tilled-soil-watered-soil": {
+          "image": "seasons/spring/tilesets/tilled-soil-watered-soil.png",
+          "sha256": "5b25e1c71e05fdac24a649199834b719c3a77ebc133ea7791fa648c60ab79bae"
+        },
+        "grass-tilled-watered-triad": {
+          "image": "seasons/spring/tilesets/grass-tilled-watered-triad.png",
+          "sha256": "b9ef23c694aa80509453b92507c4170a8312a8cea75ac2b76c882bac43e2f1e0"
+        },
+        "peat-shallow-wetland": {
+          "image": "seasons/spring/tilesets/peat-shallow-wetland.png",
+          "sha256": "4bbcc1468d3b785032b99eef83027f3092f0210ec8561b7ace7973f8efc699ba"
+        },
+        "mud-shallow-wetland": {
+          "image": "seasons/spring/tilesets/mud-shallow-wetland.png",
+          "sha256": "1643c4978a9b37139cdd46ead07afbb38c990cbc6b8a57541a14c6ef53c5bace"
+        }
+      },
+      "unsupportedAtlasIds": [
+        "gravel-lake-shallow",
+        "grass-gravel-lake-triad",
+        "grass-flagstone"
+      ]
+    },
+    "autumn": {
+      "atlasImages": {
+        "soil": {
+          "image": "seasons/autumn/tilesets/soil.png",
+          "sha256": "992140af934646571fbfdb0c201bd273d0325942cbad30f2eaa39de0d5c274cf"
+        },
+        "gravel": {
+          "image": "seasons/autumn/tilesets/gravel.png",
+          "sha256": "67a702453fbf6cba5756a38b5f9fa3b868770ede084dd77a64af06cc3cc56709"
+        },
+        "forest": {
+          "image": "seasons/autumn/tilesets/forest.png",
+          "sha256": "2616402cb69fe64fcbd846ab1cc098a7ec046bdfa8d893e43ae21c07be6643a0"
+        },
+        "mud": {
+          "image": "seasons/autumn/tilesets/mud.png",
+          "sha256": "f000daff3b41c821910df2ea8e61b3bbeab33c0f06733527001aaa5492efcf9c"
+        },
+        "peat": {
+          "image": "seasons/autumn/tilesets/peat.png",
+          "sha256": "1285567fb9a4b642d11d1283e1f3c41d9f5b8372a4c596510b3a6aa07f59c49d"
+        },
+        "river": {
+          "image": "seasons/autumn/tilesets/river.png",
+          "sha256": "1620fb485bcdccb5ab32e9624b36b44086e6a0c3acc39c88117070578797c849"
+        },
+        "river-shallow": {
+          "image": "seasons/autumn/tilesets/river-shallow.png",
+          "sha256": "a665e8e4b7efcfc6f5d0acdff24a775eebed59c5e0003ed9c926b8151aa4001d"
+        },
+        "lake-bank": {
+          "image": "seasons/autumn/tilesets/lake-bank.png",
+          "sha256": "09c00bcf86ca256faa8f2ea7b659ccf686ae01fc610f7b1925a7b54b5fd6cc88"
+        },
+        "lake-depth": {
+          "image": "seasons/autumn/tilesets/lake-depth.png",
+          "sha256": "eed18372af09782361374c82b56206f071501c9bf39b264ec63d998a531ce33b"
+        },
+        "sand": {
+          "image": "seasons/autumn/tilesets/sand.png",
+          "sha256": "026cfa9a655d6fdff9472d0a871186c8fe67955a80be87e9203f13e434cca062"
+        },
+        "sea-bank": {
+          "image": "seasons/autumn/tilesets/sea-bank.png",
+          "sha256": "1e3aec35f6e6e3dbcb3217dabc41d2f7e3566e928cabc8c295a6d08156d7314a"
+        },
+        "sea-depth": {
+          "image": "seasons/autumn/tilesets/sea-depth.png",
+          "sha256": "f171a95d024a6df32175f6bf22e233032e814385843bf1bfcb97d985afdab09a"
+        },
+        "shade": {
+          "image": "seasons/autumn/tilesets/shade.png",
+          "sha256": "52f36f25244e14d31b2ed2df137fda42148713f6cc6944b6513552c1532933a6"
+        },
+        "sun": {
+          "image": "seasons/autumn/tilesets/sun.png",
+          "sha256": "a0fb97d6b2a0110e19500d65a0dfbbf0b528dc45176913fd060bf43547309ba4"
+        },
+        "grass-soil-river": {
+          "image": "seasons/autumn/tilesets/grass-soil-river.png",
+          "sha256": "992e546cd2a15e36aae19f24e78a834fa6c1fbcd447c992a0b99ae91fbf2e1ea"
+        },
+        "grass-cobblestone": {
+          "image": "seasons/autumn/tilesets/grass-cobblestone.png",
+          "sha256": "305b1f1fdb1c004dc355edbb459d4683bc189b1d1bc06b195cacab67e9f38f4b"
+        },
+        "soil-cobblestone": {
+          "image": "seasons/autumn/tilesets/soil-cobblestone.png",
+          "sha256": "25a8783b95875dfa198768d6506b8725134b679f81f224e010824276c981d646"
+        },
+        "grass-soil-cobble-triad": {
+          "image": "seasons/autumn/tilesets/grass-soil-cobble-triad.png",
+          "sha256": "9356f272fdfb1b7ae575e636ce2d03421c775a80437aa7c4e7ee034f15f8f05a"
+        },
+        "grass-tilled-soil": {
+          "image": "seasons/autumn/tilesets/grass-tilled-soil.png",
+          "sha256": "a029719d5d5e12ead09d2f36c2b60dc2a3fa99807649845bfd43d120e937355a"
+        },
+        "grass-watered-soil": {
+          "image": "seasons/autumn/tilesets/grass-watered-soil.png",
+          "sha256": "ab8fc2adde74dfcbafc1b9874902f790ccc892d6e1eb5f3498d2d35401533958"
+        },
+        "tilled-soil-watered-soil": {
+          "image": "seasons/autumn/tilesets/tilled-soil-watered-soil.png",
+          "sha256": "5b25e1c71e05fdac24a649199834b719c3a77ebc133ea7791fa648c60ab79bae"
+        },
+        "grass-tilled-watered-triad": {
+          "image": "seasons/autumn/tilesets/grass-tilled-watered-triad.png",
+          "sha256": "be0209bb3f57746d215599f38f5e6705c200aa3b4d1c7afa0ad7ca8af30a78ff"
+        },
+        "peat-shallow-wetland": {
+          "image": "seasons/autumn/tilesets/peat-shallow-wetland.png",
+          "sha256": "482e07ab7606739d1202068e7ff0a562d88a4ba971d86ab4b360075214ce9b14"
+        },
+        "mud-shallow-wetland": {
+          "image": "seasons/autumn/tilesets/mud-shallow-wetland.png",
+          "sha256": "1643c4978a9b37139cdd46ead07afbb38c990cbc6b8a57541a14c6ef53c5bace"
+        }
+      },
+      "unsupportedAtlasIds": [
+        "gravel-lake-shallow",
+        "grass-gravel-lake-triad",
+        "grass-flagstone"
+      ]
+    },
+    "winter-light": {
+      "atlasImages": {
+        "soil": {
+          "image": "seasons/winter-light/tilesets/soil.png",
+          "sha256": "d565d0e97ffa9e895fdf90eab3edd764e08402db206c209a2b3c1229bea0b759"
+        },
+        "gravel": {
+          "image": "seasons/winter-light/tilesets/gravel.png",
+          "sha256": "6ff810643a7bd7198c964147d52b0541854eded79e095da1ee8176d8538991d8"
+        },
+        "forest": {
+          "image": "seasons/winter-light/tilesets/forest.png",
+          "sha256": "6e1d4813c595b080d264fbe61e150934e233b362018ada8062aba508a055d002"
+        },
+        "mud": {
+          "image": "seasons/winter-light/tilesets/mud.png",
+          "sha256": "74e6d475a44d8a91adef06714c9f7bb14952e979bdea831ad0f7ab90acbbdc5c"
+        },
+        "peat": {
+          "image": "seasons/winter-light/tilesets/peat.png",
+          "sha256": "e045dd9fb16e8ed97843f1fc4ecb9e9a8aab2f92dcf6c78e56f74406694cf284"
+        },
+        "river": {
+          "image": "seasons/winter-light/tilesets/river.png",
+          "sha256": "4fb8d7cff91ea59eb52edba70489d659109c557c640d616c7f33f2c38a3fa5af"
+        },
+        "river-shallow": {
+          "image": "seasons/winter-light/tilesets/river-shallow.png",
+          "sha256": "d6147cb7d8bdf19e637703b9df060293183e5b5c18023007d43a8bdc3f1ee117"
+        },
+        "lake-bank": {
+          "image": "seasons/winter-light/tilesets/lake-bank.png",
+          "sha256": "33fc7ce6af3724e4b554670183fcddb34b4c38e184a175ccbbe61152aff956a7"
+        },
+        "lake-depth": {
+          "image": "seasons/winter-light/tilesets/lake-depth.png",
+          "sha256": "eed18372af09782361374c82b56206f071501c9bf39b264ec63d998a531ce33b"
+        },
+        "sand": {
+          "image": "seasons/winter-light/tilesets/sand.png",
+          "sha256": "c1c620ae5337d5bde1466cf5f79c874e1802c4551ecdc7dd61f06e9d3b530371"
+        },
+        "sea-bank": {
+          "image": "seasons/winter-light/tilesets/sea-bank.png",
+          "sha256": "1e3aec35f6e6e3dbcb3217dabc41d2f7e3566e928cabc8c295a6d08156d7314a"
+        },
+        "sea-depth": {
+          "image": "seasons/winter-light/tilesets/sea-depth.png",
+          "sha256": "f171a95d024a6df32175f6bf22e233032e814385843bf1bfcb97d985afdab09a"
+        },
+        "shade": {
+          "image": "seasons/winter-light/tilesets/shade.png",
+          "sha256": "79bf9a868cf658fb9803b72f4b9e29e221daec2fc19f733e67ed9a83d1cb9ae4"
+        },
+        "sun": {
+          "image": "seasons/winter-light/tilesets/sun.png",
+          "sha256": "3c50095a590002e171813535c5da6b79a1a000f65783e6f01e3ed35b866532e8"
+        },
+        "grass-soil-river": {
+          "image": "seasons/winter-light/tilesets/grass-soil-river.png",
+          "sha256": "c2d723e18317438b323d6dec26cc2451ab918e1d53a7310c47ebd2c8fa752c1e"
+        },
+        "grass-cobblestone": {
+          "image": "seasons/winter-light/tilesets/grass-cobblestone.png",
+          "sha256": "a3ca3175770b1cb35defda98ba78d21c3372e9451da0a1cb3ce7f115576a8b6c"
+        },
+        "soil-cobblestone": {
+          "image": "seasons/winter-light/tilesets/soil-cobblestone.png",
+          "sha256": "25a8783b95875dfa198768d6506b8725134b679f81f224e010824276c981d646"
+        },
+        "grass-soil-cobble-triad": {
+          "image": "seasons/winter-light/tilesets/grass-soil-cobble-triad.png",
+          "sha256": "1aa1748752762660a58da7adaa956a5b2266d0d39f97f72e4e5a8ae9766952d6"
+        },
+        "grass-tilled-soil": {
+          "image": "seasons/winter-light/tilesets/grass-tilled-soil.png",
+          "sha256": "3bf5acf5cf3226fc83224c5e17f1b2730fdb1de7efdfb534334c8c2cd0036758"
+        },
+        "grass-watered-soil": {
+          "image": "seasons/winter-light/tilesets/grass-watered-soil.png",
+          "sha256": "a0bec038b4300cc24b09cab1cf46d1caee1136a976f5e99513f454cb412ec21e"
+        },
+        "tilled-soil-watered-soil": {
+          "image": "seasons/winter-light/tilesets/tilled-soil-watered-soil.png",
+          "sha256": "5b25e1c71e05fdac24a649199834b719c3a77ebc133ea7791fa648c60ab79bae"
+        },
+        "grass-tilled-watered-triad": {
+          "image": "seasons/winter-light/tilesets/grass-tilled-watered-triad.png",
+          "sha256": "1459e0dd4e166932d16e36e2877edc72c423f288e0da111e8a0de1af6e3de96f"
+        },
+        "peat-shallow-wetland": {
+          "image": "seasons/winter-light/tilesets/peat-shallow-wetland.png",
+          "sha256": "482e07ab7606739d1202068e7ff0a562d88a4ba971d86ab4b360075214ce9b14"
+        },
+        "mud-shallow-wetland": {
+          "image": "seasons/winter-light/tilesets/mud-shallow-wetland.png",
+          "sha256": "1643c4978a9b37139cdd46ead07afbb38c990cbc6b8a57541a14c6ef53c5bace"
+        }
+      },
+      "unsupportedAtlasIds": [
+        "gravel-lake-shallow",
+        "grass-gravel-lake-triad",
+        "grass-flagstone"
+      ]
+    },
+    "winter-heavy": {
+      "atlasImages": {
+        "soil": {
+          "image": "seasons/winter-heavy/tilesets/soil.png",
+          "sha256": "8de6695b23e1db9e14e5a669be335a79a5c911e7b57979aeab9bae746384d4e3"
+        },
+        "gravel": {
+          "image": "seasons/winter-heavy/tilesets/gravel.png",
+          "sha256": "fc0f20a7661a40728f23e8418b6a335b0f41146f0040b6c0d9c889c7d1a3de0d"
+        },
+        "forest": {
+          "image": "seasons/winter-heavy/tilesets/forest.png",
+          "sha256": "6af9798c2508a1ab4c8aef2cf95e545fdaa3f2e012352521d340a26158a7d665"
+        },
+        "mud": {
+          "image": "seasons/winter-heavy/tilesets/mud.png",
+          "sha256": "3d5884a2d5d40c0f6369e0d62807be72b83f839f6e8cc0062231e83d833cd4cc"
+        },
+        "peat": {
+          "image": "seasons/winter-heavy/tilesets/peat.png",
+          "sha256": "6d528669269f85fb7737a7ef3b62bf674f1c103deed42a5b5b08c4d6383ca246"
+        },
+        "river": {
+          "image": "seasons/winter-heavy/tilesets/river.png",
+          "sha256": "f685c18e695271e31b98f4ae8f2f1c216bc9377839c2beec37cf3e40d5ca0ae2"
+        },
+        "river-shallow": {
+          "image": "seasons/winter-heavy/tilesets/river-shallow.png",
+          "sha256": "7680ad78f9b31f8d5e78782836ab37e2c10438dfe1cf5b0c17cb9f3deead2e84"
+        },
+        "lake-bank": {
+          "image": "seasons/winter-heavy/tilesets/lake-bank.png",
+          "sha256": "a3c43960e5267414410bd565343635e26916f9717912c17cee36f8ec725bc5cc"
+        },
+        "lake-depth": {
+          "image": "seasons/winter-heavy/tilesets/lake-depth.png",
+          "sha256": "eed18372af09782361374c82b56206f071501c9bf39b264ec63d998a531ce33b"
+        },
+        "sand": {
+          "image": "seasons/winter-heavy/tilesets/sand.png",
+          "sha256": "723171f37e9c29d788bbbc7bcc00dbe74e03bc12ee4c53010a3f24b1a0f143d0"
+        },
+        "sea-bank": {
+          "image": "seasons/winter-heavy/tilesets/sea-bank.png",
+          "sha256": "e3452aaad0150f3a280e5b392982adb12786c6a32246ef2dff1bb5f3fa6feac8"
+        },
+        "sea-depth": {
+          "image": "seasons/winter-heavy/tilesets/sea-depth.png",
+          "sha256": "f171a95d024a6df32175f6bf22e233032e814385843bf1bfcb97d985afdab09a"
+        },
+        "shade": {
+          "image": "seasons/winter-heavy/tilesets/shade.png",
+          "sha256": "18d8d1a467a1d5cd5cb00e8d58185e934e3be3c5f445c2227a8b08dd722029b3"
+        },
+        "sun": {
+          "image": "seasons/winter-heavy/tilesets/sun.png",
+          "sha256": "e3a032ee5a9b9bc86342c7fa6cab278228efb01c51054c1fde846306c0d8338f"
+        },
+        "grass-soil-river": {
+          "image": "seasons/winter-heavy/tilesets/grass-soil-river.png",
+          "sha256": "38a90ea4fc4227bfd1938e34990d8e8b9e18c654f009e988b46406162725503a"
+        },
+        "grass-cobblestone": {
+          "image": "seasons/winter-heavy/tilesets/grass-cobblestone.png",
+          "sha256": "e74039efac954e4c642eb5bebc08bd5d881c3072b46f186bb9304a883d196a7c"
+        },
+        "soil-cobblestone": {
+          "image": "seasons/winter-heavy/tilesets/soil-cobblestone.png",
+          "sha256": "f2809820e93fa04e4a697b2baad2d3235b314b3b24f0c014fe248e9f6b15c783"
+        },
+        "grass-soil-cobble-triad": {
+          "image": "seasons/winter-heavy/tilesets/grass-soil-cobble-triad.png",
+          "sha256": "142b589c3a6ec7247b143a87f0cd40797bb8c89a89e7e13d4a0a53a8bad60e59"
+        },
+        "grass-tilled-soil": {
+          "image": "seasons/winter-heavy/tilesets/grass-tilled-soil.png",
+          "sha256": "f5fe286d92cf8c4e59c724c3017344ca3ef755f4851ce95b9b5349161aa0e352"
+        },
+        "grass-watered-soil": {
+          "image": "seasons/winter-heavy/tilesets/grass-watered-soil.png",
+          "sha256": "fbb0607780552349786fe6f9a0df430794d463e33a491dc88efec8acbf669129"
+        },
+        "tilled-soil-watered-soil": {
+          "image": "seasons/winter-heavy/tilesets/tilled-soil-watered-soil.png",
+          "sha256": "9c59dbc5365f1530abb269fa4513b239c17ad8044463b7338128dd9407c052d4"
+        },
+        "grass-tilled-watered-triad": {
+          "image": "seasons/winter-heavy/tilesets/grass-tilled-watered-triad.png",
+          "sha256": "05e1acd3dff3d595d241bc1134642fbc05b68db4102191cb0c0f65c92e95bee1"
+        },
+        "peat-shallow-wetland": {
+          "image": "seasons/winter-heavy/tilesets/peat-shallow-wetland.png",
+          "sha256": "3ae37929cb2a15766bad0869d0b77630526586c69967dcea4cc3db92f9084986"
+        },
+        "mud-shallow-wetland": {
+          "image": "seasons/winter-heavy/tilesets/mud-shallow-wetland.png",
+          "sha256": "0cccd73e5661395ed2f2e342c55a642dde7c6133664bbb051eae3c2cbaa9fb2a"
+        }
+      },
+      "unsupportedAtlasIds": [
+        "gravel-lake-shallow",
+        "grass-gravel-lake-triad",
+        "grass-flagstone"
+      ]
+    }
+  },
+  "optional": [
+    {
+      "id": "flagstone-path-narrow",
+      "kind": "stamp",
+      "image": "optional/flagstone-path-narrow/path-narrow-atlas.png",
+      "columns": 16,
+      "tileCount": 64,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "27402582cc039b5c51765fbe9d3e4ff6527ed14eea07237fa371a8d0e98c8b67"
+    },
+    {
+      "id": "flagstone-path-wide",
+      "kind": "stamp",
+      "image": "optional/flagstone-path-wide/path-wide-atlas.png",
+      "columns": 16,
+      "tileCount": 64,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "4b3c40e144082f31a9d1cca97322fc630837ba2a00eeca3583cf1cfa17f5791c"
+    },
+    {
+      "id": "flagstone-path-tapers",
+      "kind": "stamp",
+      "image": "optional/flagstone-path-tapers/path-tapers-atlas.png",
+      "columns": 4,
+      "tileCount": 4,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "f20f5153ee22dd81e5b2e8996599e7220a592d70cd9eb9d756cc6dc5e45a6422"
+    },
+    {
+      "id": "flagstone-stepping",
+      "kind": "stamp",
+      "image": "optional/flagstone-stepping/stepping-atlas.png",
+      "columns": 8,
+      "tileCount": 8,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "ecb91a8096a3fb33bd09a2a698e5eb0dc310ae44f7245479f0f4f0f87a09d06c"
+    },
+    {
+      "id": "flagstone-stepping-contact",
+      "kind": "stamp",
+      "image": "optional/flagstone-stepping-contact/stepping-contact-atlas.png",
+      "columns": 8,
+      "tileCount": 8,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "f96ae9bb74ef3a7407e23a30ad01dc540df592a45646598eebcf3b05f1a3adfb"
+    },
+    {
+      "id": "forest-edge-overlays",
+      "kind": "stamp",
+      "image": "optional/forest-edge-overlays/forest-edge-overlays.png",
+      "columns": 16,
+      "tileCount": 64,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "4a5bc5f14c7b558e14bc16189c0b7cafa882b6f1494eb4f0cac7711012776e2a"
+    },
+    {
+      "id": "tall-grass-stamps",
+      "kind": "stamp",
+      "image": "optional/tall-grass-stamps/tall-grass-stamps.png",
+      "columns": 8,
+      "tileCount": 16,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "d966757e2e0260027eb16d08ea826cefbb7675613cfbb10f1ae6e5b64eed5500"
+    },
+    {
+      "id": "wetland-reeds-sedges",
+      "kind": "stamp",
+      "image": "optional/wetland-reeds-sedges/wetland-reeds-sedges.png",
+      "columns": 8,
+      "tileCount": 8,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "8aa80882f725fd591cb5e5da1c503714581f36d7bcd4bea7544c0597f813b2fc"
+    },
+    {
+      "id": "rocky-shore-ford-stones",
+      "kind": "stamp",
+      "image": "optional/rocky-shore-ford-stones/rocky-shore-ford-stones.png",
+      "columns": 4,
+      "tileCount": 4,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "8074581b6fa49a5ac94e6fd1a5242c920356c4a08f4cf88145252d0907d6f8d5"
+    },
+    {
+      "id": "grass-decor-stamps",
+      "kind": "stamp",
+      "image": "optional/grass-decor-stamps/grass-decor-stamps-32.png",
+      "columns": 6,
+      "tileCount": 6,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "8630f713cf2a8c5309f986866a0dc5f16ec309e86a2e139bab359d28d65552c1"
+    },
+    {
+      "id": "spring-accents",
+      "kind": "stamp",
+      "image": "optional/spring-accents/season-accents.png",
+      "columns": 6,
+      "tileCount": 6,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "e47819315a36597f41b8ac634413ca16e0962bd18259150a69f550fc638b2e66"
+    },
+    {
+      "id": "autumn-accents",
+      "kind": "stamp",
+      "image": "optional/autumn-accents/season-accents.png",
+      "columns": 6,
+      "tileCount": 6,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "91808cbb32d1c756ff50e145e7afaa9c2d5cfea4d7444843ce138b97242ce400"
+    },
+    {
+      "id": "winter-light-snowbank",
+      "kind": "stamp",
+      "image": "optional/winter-light-snowbank/light-snowbank-coverage.png",
+      "columns": 16,
+      "tileCount": 128,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "798e46cc4234a582c4fc837ed63b8a523b29bc4dab9c1ae91450356c3b7ea10c"
+    },
+    {
+      "id": "grass-snowbank-light",
+      "kind": "stamp",
+      "image": "optional/grass-snowbank-light/grass-snowbank-light.png",
+      "columns": 16,
+      "tileCount": 128,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "2335afbe17319eb487a9a21a6ac66ded72cae9f3490883a714fd5f8c734b6a7f"
+    },
+    {
+      "id": "grass-snowbank-heavy",
+      "kind": "stamp",
+      "image": "optional/grass-snowbank-heavy/grass-snowbank-heavy.png",
+      "columns": 16,
+      "tileCount": 128,
+      "tileWidth": 32,
+      "tileHeight": 32,
+      "sha256": "3a1ebbb3362e722d1a5d24d115edaa76af58030e6bb5b03db4f628b0615f8200"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "tileset",
+  "name": "front-stair-64x54",
+  "tilewidth": 64,
+  "tileheight": 54,
+  "tilecount": 1,
+  "columns": 1,
+  "image": "front-stair-64x54.png",
+  "imagewidth": 64,
+  "imageheight": 54,
+  "objectalignment": "bottomleft"
+}
