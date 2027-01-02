@@ -1,53 +1,75 @@
 # Terrain Studio
 
-**A focused 2D pixel-art terrain and map authoring workspace.**
+**A focused 2D pixel-art map authoring workspace.**
 
-[Azərbaycanca](README.az.md) · [Painter technical guide](painter/README.az.md) · [Legacy World and Atlas documentation](docs/legacy-world-atlas.md)
+[Azərbaycanca](README.az.md) · [TS04 integration notes](docs/ts04/INTEGRATION.az.md) · [Painter technical guide](painter/README.az.md)
 
-Terrain Studio is an early, working map editor, not a finished game engine or an AI image generator. The current main workspace is the Rural Craft painter: choose materials, paint a native tile map, import and place your own sprites, save an editable project, and export PNG or Tiled data. It works locally without API keys or a cloud account.
+Terrain Studio is a working map editor in development, built for creating original tile-based environments. Choose native terrain, draw a map, place decorations or import your own PNG tiles, save an editable project, and export PNG or Tiled data. The active Rural Craft workspace uses a consistent 32×32 pixel grid and Q42 palette. No API key or cloud account is required.
 
-![Actual Terrain Studio V4 editor at 1440×900, showing the built-in 24×18 starter map](docs/screenshots/painter-desktop.png)
+![Actual TS04 map editor showing terrain transitions and the material palette](docs/screenshots/ts04-feature-ui.png)
 
-*Actual application capture, not a design mockup. The interface currently uses Azerbaijani labels.*
+*Actual Chromium application capture, not a mockup or generated image. The interface currently uses Azerbaijani labels.*
 
-## What works today
+## What works in TS04
 
 | Area | Current capabilities |
 | --- | --- |
-| Terrain | 32×32 tiles; 14 prepared Corner16 atlases, deterministic variants, grass, soil, forest, gravel, mud, peat, river, lake, sand and sea materials |
-| Transitions | Deep/shallow lake and sea boundaries, genuine 81-key grass–soil–deep-river combinations. Unsupported material combinations are rejected, not silently repaired. |
-| Editing | Brush, eraser, connected-area fill, eyedropper, undo/redo, grid, native zoom and panning |
-| Own artwork | Import up to eight PNG sheets; 8–128px tiles; place transparent stamps in native size and erase without destroying underlying terrain |
-| Large maps | 8–128 cells per axis for routine use; 256×256 experimental maximum; bounded viewport chunks and dirty-region updates |
-| Water | Optional lazy native water animation preview, paused while editing. Static maps and exported pixels are unchanged. |
-| Export | Editable JSON project, native PNG, finite orthogonal Tiled TMJ/TSJ/PNG ZIP with exact tile IDs and imported objects |
+| Terrain | 18 paintable materials; 27 authored atlases (23 Corner16 pairs and 4 explicit triads); 4,496 selectable tile slots, not 4,496 unique designs. Deterministic native variants. |
+| Materials | Grass, forest floor, mud, peat, soil paths, gravel, cobblestone, flagstone, farm soil and watered soil, river, shallow river, lake, shallow wetland water, sand, sea, sunny and shaded grass. |
+| Smart brush | Genuine authored road–plaza, farm–watered soil, gravel–shallow lake and grass–soil–river transitions. Unsupported joins leave affected vertices unchanged and show an explanation. |
+| Editing | Brush, eraser, connected-area fill, eyedropper, undo/redo, grid, native zoom and panning. |
+| Seasons | Summer, spring, autumn, light snow and heavy snow. The selected seasonal atlas is loaded on demand; three newer rocky shore/flagstone atlas IDs have no alternate seasons yet. Unsupported seasonal maps are rejected atomically. |
+| Decoration | 15 built-in 32px sheets for grass, woodland edges, path shapes, wetland plants, stepping stones and seasonal accents; separate editable manual stamps. |
+| Own artwork | Import up to eight PNG sheets per project (including built-in additions), native 8–128px tiles; place or remove stamps without destroying underlying terrain. |
+| Large maps | 8–128 cells per axis for routine use; 256×256 experimental maximum. Bounded viewport chunks and dirty-region updates. |
+| Water | Optional six-family native summer animation preview; paused during editing; static export preserved. |
+| Export | Editable JSON, native PNG, finite orthogonal Tiled TMJ/TSJ/PNG ZIP with stable atlas GIDs and ordered objects. |
+| Compatibility | Legacy V3 projects automatically reopen with their original atlas. Verified old PNG and whole Tiled ZIP are byte-identical to the previous editor. |
+
+### Seasons and decoration
+
+![Actual heavy-snow seasonal map in Terrain Studio](docs/screenshots/season-winter-heavy-ui.png)
+
+![Actual map with placed built-in wetland decoration and its tile selector](docs/screenshots/builtin-stamped-ui.png)
+
+The season changes supported ground artwork without changing the map's logical vertices or seed. Already placed decorations retain their chosen PNG artwork; they do not automatically recolor. The built-in detail sheets are manually placed tiles, not a universal path or forest-wall generator.
 
 ## Run locally
 
-Requirements: **Node.js 24 or newer**, npm and Git. The default painter has no external npm runtime dependencies and needs no engine setup.
+Requirements: **Node.js 24 or newer**, npm and Git. The active painter has no external npm runtime dependencies and does not require the legacy engine setup.
+
+To check out this TS04 branch:
 
 ~~~bash
-git clone https://github.com/bsamir95/terrain-studio.git
+git clone --branch work/ts04-atlas-integration https://github.com/bsamir95/terrain-studio.git
 cd terrain-studio
 npm start
 ~~~
 
-Open [http://127.0.0.1:4174/](http://127.0.0.1:4174/). For another port on PowerShell:
+Open [http://127.0.0.1:4174/](http://127.0.0.1:4174/). To use another port on Windows PowerShell:
 
 ~~~powershell
 $env:PORT = '4198'
 npm start
 ~~~
 
-For a static deployment, run `npm run build:painter`; the build is written to `dist/`. Serve that directory over HTTP, rather than opening its HTML directly.
+For a static build:
 
-## First map
+~~~bash
+npm run build:painter
+~~~
 
-1. The editor opens a real editable starter map. Click **Yeni** (New) for an empty grass map.
-2. Choose a material and paint. Adjust brush size from 1–5. Use the eraser or connected-area fill; invalid terrain combinations are reported without a partial fill.
-3. Open **Öz tilesetin** (Your tileset) to import a PNG grid. Select the proper tile size, choose a tile and place it as a separate stamp.
-4. Use **Saxla** (Save) for the editable JSON source; **Aç** (Open) reloads it, including imported sheets.
-5. Choose **İxrac** (Export) for the native PNG or Tiled ZIP. A PNG is capped at 4096×4096; on larger maps the visible area's native PNG includes its origin in the filename/status. The Tiled ZIP contains the entire logical map.
+Serve the generated **dist/** directory through HTTP. Do not open its HTML directly from the filesystem.
+
+## Create your first map
+
+1. Open the editable starter map, or select **Yeni** (New) to create an empty map. Choose the new Rural Craft profile or the previous V3 profile.
+2. Choose a material, adjust brush width from 1–5 and draw. Use the eraser or area fill when needed. A rejected transition leaves the affected map data unchanged.
+3. Choose **Fəsil** (Season) to change supported terrain artwork. Save JSON before switching profiles or seasons, as the editing history resets.
+4. Open **Hazır detallar** (Built-in details) to add a prepared sheet, or **Öz tilesetin** (Your tileset) to import your own PNG atlas. Select individual tiles and place them independently.
+5. Use **Saxla** (Save) for editable JSON, **Aç** (Open) to reopen it, and **İxrac** (Export) for PNG or Tiled ZIP.
+
+Native PNG export is capped at 4096×4096; larger maps export a native visible region with origin coordinates. Tiled ZIP exports the entire logical map. Unpack the ZIP, open **map.tmj** in Tiled and retain its adjacent **tilesets/** directory. Keep JSON separately for subsequent Terrain Studio editing.
 
 | Shortcut | Action |
 | --- | --- |
@@ -59,45 +81,53 @@ For a static deployment, run `npm run build:painter`; the build is written to `d
 | G | Toggle grid |
 | Ctrl + Z / Ctrl + Y | Undo / redo |
 
-On touch screens, two-finger pan/zoom is supported in the painter. The UI is currently Azerbaijani; this README is an English guide.
+Two-finger pan/zoom is supported in the painter's touch emulation; physical mobile devices have not been independently validated.
 
-## Water preview and export
+## Water preview
 
-Use the wave button at the bottom-right of the canvas to enable the water preview. It is off initially; assets load only when requested. Motion is bounded to 512 visible cells and pauses while editing.
+The wave button at the bottom-right enables the six supported summer water animation families. Assets load on request; motion is capped at 512 visible cells and pauses while editing. Unsupported seasons disable the control. PNG and Tiled export remain static.
 
-![Actual application with optional water preview active](docs/screenshots/water-preview.png)
+[Earlier real water-preview screenshot](docs/screenshots/water-preview.png) · [Export chooser](docs/screenshots/export-dialog.png)
 
-![Actual PNG and Tiled export chooser](docs/screenshots/export-dialog.png)
+## Verification
 
-For Tiled, unpack the ZIP, open `map.tmj` and retain its adjacent `tilesets/` directory. Keep the editor's JSON separately as the editable project source.
+| Verification | Observed result |
+| --- | --- |
+| Full pinned Node.js test suite | **73/73 passed**, 0 failures |
+| Independent real Chromium GUI acceptance | **25/25 scenarios + 5/5 seasonal-control assertions**, no HTTP or page errors |
+| Native Tiled validation | **12 real Tiled rasterizations** matched exported PNG pixels exactly; 7,532 checked Wang neighbors |
+| Performance | **33 browser performance checks** passed. On the tested 8192×8192 logical-map canvas, cobblestone brush p95/max was 16.7/16.8 ms; wetland p95/max 16.8/50.1 ms. Results are device- and scenario-specific. |
+| Seasonal switch optimization | 15 before / 15 after real-browser trials: long tasks fell from **22 to 5**; total long-task duration 2,144 to 312 ms, worst 166 to 80 ms. Rendered pixels remained exact. This is an improvement, not a guarantee of zero pauses or uniformly high FPS. |
+| Static build | Passed |
 
-## Development and verification
+These results are automated functional and performance evidence, not a human usability study. The screenshots show actual application output.
+
+Focused painter tests:
 
 ~~~bash
 npm run test:painter
-node --test tests/premium-chunk-core.test.mjs tests/chunk-renderer.test.mjs tests/premium-fill.test.mjs tests/tiled-export.test.mjs tests/water-motion.test.mjs
+node --test tests/ts04-profile.test.mjs tests/premium-chunk-core.test.mjs tests/chunk-renderer.test.mjs tests/premium-fill.test.mjs tests/tiled-export.test.mjs tests/water-motion.test.mjs
 npm run build:painter
 ~~~
 
-The V4 milestone passed the focused 44-test suite again on Windows with Node.js 24. The TSJ line-ending attribute protects exact byte hashes when cloning on Windows. Screenshots above were captured from the running V4 application in Chrome at 1440×900. They are not AI-generated images.
+The full suite uses the pinned [SpriteForge](https://github.com/bsamir95/spriteforge) SDK recorded in **engine-lock.json**. Run **npm run setup** followed by **npm test** to prepare and test that dependency. The historical World and Material Atlas workspaces remain available through **npm run start:legacy**. See [legacy technical notes](docs/legacy-world-atlas.md), [chunk renderer](painter/CHUNK-RENDERER.az.md), and [water-motion contract](painter/WATER-MOTION.az.md).
 
-The historical World and Material Atlas workspaces are still available through `npm run setup` followed by `npm run start:legacy`. They use the pinned [SpriteForge](https://github.com/bsamir95/spriteforge) SDK from `engine-lock.json`. The full `npm test` and legacy browser tests need that checkout and its dependencies; see the [legacy technical notes](docs/legacy-world-atlas.md). Dedicated [chunk-renderer](painter/CHUNK-RENDERER.az.md) and [water-motion](painter/WATER-MOTION.az.md) notes record their exact contracts.
+## Current boundaries
 
-## Boundaries
-
-- This is an unfinished authoring tool. The painter does not yet author elevation, slopes, physical lighting, automatic collision or navigation.
-- Not all three- or four-material junctions are supported. It does not generate arbitrary assets or tilesets.
-- Water animation is a preview; native PNG and Tiled export are static. Tiled-to-editor round-trip is not implemented.
-- 256-cell maps are an experimental bound, not a guarantee of interactive performance on every computer. Physical mobile devices have not been independently tested.
-- Only the built-in starter atlas data needed by the app ships in this repository. Separate asset packs are not included. The repository is source-visible; no new open-source or asset redistribution license is granted by this README.
+- Terrain Studio is a map editor in development, not a game engine or an AI asset generator.
+- Arbitrary three- and four-material combinations are not supported. The brush uses only authored, verified transitions.
+- A separate native rectangular height-layer module has been tested against Tiled; the **live relief brush**, depth/occlusion editing, slopes, caves and waterfall placement are not integrated into the active painter.
+- The extended 24 directional/wetland/waterfall-source animation records remain asset registry groundwork; only the six existing summer water preview families are active in the editor.
+- Non-summer TS03 rocky-shore and flagstone atlas art is not available yet; decoration seasons are manual.
+- Automatic collision and navigation are not implemented. Tiled-to-editor import is not implemented; JSON is the editable source.
+- The experimental 256-cell limit and browser measurements do not guarantee the same experience on every computer.
+- The source-visible repository includes the runtime atlas data and registry assets used or staged by the editor. Standalone companion asset packages are not bundled as separately licensed products here. This README grants no additional source-code or asset redistribution license.
 
 ## Project structure
 
-- `painter/` — active editor, terrain resolver, viewport renderer, water preview and Tiled export.
-- `painter/assets/` — runtime starter atlases and motion data.
-- `public/`, `engine.mjs`, `native-atlas.mjs` — preserved experimental legacy workspaces.
-- `tests/`, `scripts/` — deterministic tests, browser checks and build utilities.
-
-## TS04 atlas candidate (unpublished)
-
-See [TS04 integration and verified scope (AZ)](docs/ts04/INTEGRATION.az.md). The default painter loads the new native Rural Craft profile; old V3 projects retain their original assets. No engine rewrite or public deployment was made.
+- **painter/** — active editor, registry-backed terrain resolver, viewport renderer, water preview and Tiled export.
+- **painter/assets/ts04/** — native authored atlas registry, seasonal artwork and optional detail assets.
+- **painter/assets/** — previous V3 atlas and water preview data, preserved for backward compatibility.
+- **public/**, **engine.mjs**, **native-atlas.mjs** — preserved experimental legacy workspaces.
+- **tests/**, **scripts/** — verification and build utilities.
+- **docs/** — integration guides and actual screenshots.

@@ -1,103 +1,133 @@
 # Terrain Studio
 
-**2D pixel-art zəmin və xəritə tərtibatı üçün müstəqil redaktor.**
+**2D pixel-art xəritələri hazırlamaq üçün müstəqil redaktor.**
 
-[English](README.md) · [Texniki təlimat](painter/README.az.md) · [World və Atlas arxiv sənədləri](docs/legacy-world-atlas.md)
+[English](README.md) · [TS04 inteqrasiya qeydləri](docs/ts04/INTEGRATION.az.md) · [Texniki təlimat](painter/README.az.md)
 
-Terrain Studio işlək, lakin hələ inkişaf mərhələsində olan xəritə redaktorudur. Hazırkı əsas iş sahəsi Rural Craft xəritə fırçasıdır: material seç, native tile xəritə çək, öz PNG obyektlərini gətir, redaktə olunan layihəni saxla və PNG/Tiled formatında ixrac et. Əsas redaktor API açarı və bulud hesabı tələb etmir.
+Terrain Studio inkişaf mərhələsində olan işlək xəritə redaktorudur. Material seç, native tile-larla xəritə çək, hazır dekorlardan istifadə et və ya öz PNG atlasını gətir, redaktə olunan layihəni saxla, PNG/Tiled formatında ixrac et. Rural Craft iş sahəsi vahid 32×32 piksel şəbəkəsi və Q42 palitrasına əsaslanır. API açarı və bulud hesabı tələb edilmir.
 
-![Terrain Studio V4 tətbiqinin real ekran şəkli, 24×18 başlanğıc xəritəsi](docs/screenshots/painter-desktop.png)
+![TS04 xəritə redaktorunun real görünüşü, material palitrası və keçidlər](docs/screenshots/ts04-feature-ui.png)
 
-*Ekran şəkli faktiki proqramdan çəkilib, maket və ya AI şəkli deyil.*
+*Bu, real Chromium tətbiqindən ekran görüntüsüdür; maket və ya yaradılmış şəkil deyil.*
 
-## Hazır funksiyalar
+## TS04-də işlək funksiyalar
 
-| Bölmə | İmkanlar |
+| Bölmə | Hazır imkanlar |
 | --- | --- |
-| Zəmin | 32×32 tile, 14 hazır Corner16 atlası, deterministik variasiyalar, ot, torpaq, meşə, çınqıl, palçıq, torf, çay, göl, qum və dəniz |
-| Keçidlər | Dayaz/dərin göl və dəniz sərhədləri, ot–torpaq–dərin çay üçün 81 hazır künc kombinasiyası. Dəstəklənməyən kombinasiyalar rədd edilir. |
-| Redaktə | Fırça, silgi, bitişik sahə doldurması, rəng/material götürmə, geri/irəli al, şəbəkə, zoom və pan |
-| Şəxsi tile | Səkkizədək PNG sheet, 8–128px tile ölçüsü, şəffaf stamp yerləşdirməsi, altdakı zəmini pozmadan silmə |
-| Böyük xəritə | Hər ox üzrə 8–128 xana, 256×256 eksperimental maksimum; yalnız görünən sahənin hissə-hissə renderi |
-| Su | İstəyə görə aktivləşən native animasiya önizləməsi, redaktə vaxtı dayanır; saxlanılan və ixrac olunan nəticə statik qalır |
-| İxrac | Redaktə olunan JSON, native PNG, faktiki tile ID-ləri və idxal obyektləri ilə Tiled TMJ/TSJ/PNG ZIP |
+| Zəmin | 18 çəkilə bilən material; 27 hazırlanmış atlas (23 Corner16, 4 konkret üçmateriallı atlas); 4 496 tile seçim yuvası. Bu, unikal dizayn sayı deyil. Deterministik native variasiyalar. |
+| Materiallar | Ot, meşə torpağı, palçıq, torf, torpaq yol, çınqıl, daş döşəmələr, quru və suvarılmış əkin torpağı, çay, dayaz çay, göl, dayaz bataqlıq suyu, qum, dəniz, günəşli və kölgəli ot. |
+| Ağıllı fırça | Torpaq–daş meydan, əkin–suvarılmış torpaq, çınqıl–dayaz göl və ot–torpaq–çay üçün real keçidlər. Dəstəklənməyən keçid xəritə məlumatını pozmur və izahlı xəbərdarlıq göstərir. |
+| Redaktə | Fırça, silgi, bitişik sahənin doldurulması, material götürmə, geri/irəli al, şəbəkə, yaxınlaşdırma və xəritədə gəzmə. |
+| Fəsillər | Yay, yaz, payız, az qar, çox qar. Seçilmiş fəsil atlası ehtiyac olduqda yüklənir; üç yeni qayalı sahil/iri daş atlasının digər fəsilləri hələ yoxdur. Uyğunsuz xəritədə fəsil bütövlükdə dəyişmir. |
+| Dekor | Ot, meşə kənarı, yol formaları, bataqlıq bitkiləri, keçid daşları və fəsil detalları üçün 15 hazır 32px atlas; müstəqil yerləşdirilən və redaktə olunan tile-lar. |
+| Öz artwork-un | Layihə başına səkkizədək PNG atlas (hazır atlaslar daxil), 8–128px native tile; alt zəmini dəyişdirmədən dekor yerləşdirmə və silmə. |
+| Böyük xəritə | Hər ox üzrə 8–128 xana tövsiyə olunur; 256×256 eksperimental maksimumdur. Görünən sahə hissələrə bölünür, dəyişən yerlər yenilənir. |
+| Su | Altı uyğun yay su animasiyası ailəsi; redaktə zamanı dayanır, statik ixracı dəyişmir. |
+| İxrac | Redaktə olunan JSON, native PNG, sabit atlas GID-ləri və obyekt ardıcıllığı ilə Tiled TMJ/TSJ/PNG ZIP. |
+| Uyğunluq | Əvvəlki V3 layihəsi avtomatik öz orijinal atlası ilə açılır. Əvvəlki redaktorun PNG-si və bütün Tiled ZIP-i bayt səviyyəsində eynidir. |
+
+### Fəsillər və dekor
+
+![Çox qar fəsli aktiv olan real Terrain Studio xəritəsi](docs/screenshots/season-winter-heavy-ui.png)
+
+![Hazır bataqlıq dekoru yerləşdirilmiş real xəritə və tile seçimi](docs/screenshots/builtin-stamped-ui.png)
+
+Fəsil dəyişərkən uyğun torpaq artwork-u dəyişir, məntiqi xəritə və toxum eyni qalır. Artıq yerləşdirilmiş dekorlar seçildiyi PNG rəngində qalır; avtomatik mövsüm rənglənməsi yoxdur. Hazır detal atlasları əl ilə yerləşdirilən tile-lardır, universal yol və ya meşə divarı generatoru deyil.
 
 ## Lokal işə salmaq
 
-**Node.js 24+**, npm və Git lazımdır. Əsas fırça üçün əlavə npm runtime asılılığı və ayrıca engine quraşdırılması tələb olunmur.
+**Node.js 24 və ya daha yeni versiya**, npm və Git lazımdır. Aktiv xəritə redaktoru əlavə npm runtime asılılıqları və legacy engine quraşdırılması tələb etmir.
+
+Bu TS04 branch-ini endirmək üçün:
 
 ~~~bash
-git clone https://github.com/bsamir95/terrain-studio.git
+git clone --branch work/ts04-atlas-integration https://github.com/bsamir95/terrain-studio.git
 cd terrain-studio
 npm start
 ~~~
 
-[http://127.0.0.1:4174/](http://127.0.0.1:4174/) ünvanını aç. PowerShell-də portu dəyişmək üçün:
+[http://127.0.0.1:4174/](http://127.0.0.1:4174/) ünvanını aç. Windows PowerShell-də portu dəyişmək üçün:
 
 ~~~powershell
 $env:PORT = '4198'
 npm start
 ~~~
 
-Statik yayımlama üçün `npm run build:painter` əmri `dist/` qovluğunu yaradır. HTML faylını birbaşa deyil, HTTP serveri vasitəsilə aç.
+Statik build:
 
-## İlk xəritə
+~~~bash
+npm run build:painter
+~~~
 
-1. Açılışda redaktə olunan nümunə xəritə göstərilir. **Yeni** ilə boş otlu xəritə yarat.
-2. Material və fırça eni (1–5) seç, çək. Silgi və sahə doldurmasını istifadə et; qanunsuz keçid yaranarsa status bunu göstərir.
-3. **Öz tilesetin** bölməsindən PNG atlas gətir, tile ölçüsü və tile seç, onu ayrıca stamp kimi yerləşdir.
-4. **Saxla** ilə layihənin tam, redaktə edilən JSON mənbəsini saxla; **Aç** ilə geri gətir.
-5. **İxrac** ilə native PNG və ya Tiled ZIP endir. PNG həddi 4096×4096; daha böyük xəritələrin görünən hissəsi native ölçüdə və mənşə koordinatı ilə ixrac edilir. Tiled ZIP bütün məntiqi xəritəni əhatə edir.
+Yaranan **dist/** qovluğunu HTTP serveri ilə aç. HTML faylını birbaşa fayl sistemindən açma.
+
+## İlk xəritəni yarat
+
+1. Nümunə xəritəni aç və ya **Yeni** düyməsi ilə boş sahə yarat. Yeni Rural Craft və əvvəlki V3 profilindən birini seç.
+2. Materialı və fırça enini (1–5) seç, xəritəni çək. Silgi və sahə doldurmasını istifadə et. Rədd edilən keçid mövcud xəritə məlumatını pozmur.
+3. **Fəsil** seçimi ilə uyğun torpaq artwork-unu dəyiş. Profil/fəsil dəyişəndə redaktə tarixçəsi sıfırlandığından əvvəlcə JSON-u saxla.
+4. **Hazır detallar** bölməsindən atlas əlavə et və ya **Öz tilesetin** vasitəsilə PNG atlas gətir. Ayrı tile-ları seçib yerləşdir.
+5. **Saxla** ilə redaktə olunan JSON-u, **Aç** ilə həmin layihəni geri gətir; **İxrac** ilə PNG və ya Tiled ZIP endir.
+
+Native PNG həddi 4096×4096-dır. Böyük xəritələrdə koordinatları göstərilən görünən hissə ixrac edilir; Tiled ZIP bütün məntiqi xəritəni əhatə edir. ZIP-i aç, **map.tmj** faylını Tiled-də aç və qonşu **tilesets/** qovluğunu saxla. Sonradan Terrain Studio-da redaktə üçün JSON ayrıca lazımdır.
 
 | Qısayol | İş |
 | --- | --- |
 | B / E / F | Fırça / silgi / doldurma |
 | Shift + klik | Doldur |
-| Alt + klik | Torpaq materialını götür |
+| Alt + klik | Alt materialı götür |
 | Space + sürüklə / orta siçan | Xəritədə gəz |
-| Siçan təkəri | Kursor ətrafında zoom |
+| Siçan təkəri | Kursor ətrafında yaxınlaşdır |
 | G | Xana şəbəkəsi |
 | Ctrl + Z / Ctrl + Y | Geri / irəli al |
 
-Mobil emulyasiyada iki barmaqla pan və zoom dəstəklənir; fiziki mobil cihaz ayrıca yoxlanmayıb.
+Mobil emulyasiyada iki barmaqla pan və zoom dəstəklənir. Fiziki mobil cihaz ayrıca sınaqdan keçirilməyib.
 
-## Su və ixrac
+## Su önizləməsi
 
-Aşağı sağdakı dalğa düyməsi su animasiyasının önizləməsini açır. Başlanğıcda söndürülüb. Aktivləşdirildikdə maksimum 512 görünən xana animasiya olunur; redaktə zamanı dayanır.
+Aşağı sağdakı dalğa düyməsi altı uyğun yay su animasiyası ailəsini aktivləşdirir. Resurslar yalnız istək olduqda yüklənir, maksimum 512 görünən xana animasiya olunur, redaktə vaxtı dayanır. Dəstəklənməyən fəsillərdə düymə deaktivdir. PNG və Tiled ixracı statik qalır.
 
-![Su önizləməsi açıq olan real tətbiq](docs/screenshots/water-preview.png)
+[Əvvəlki real su önizləməsi](docs/screenshots/water-preview.png) · [İxrac seçimləri](docs/screenshots/export-dialog.png)
 
-![PNG və Tiled ixrac seçimləri](docs/screenshots/export-dialog.png)
+## Sınaq nəticələri
 
-Tiled ZIP-i aç, `map.tmj` faylını Tiled-də aç və qonşu `tilesets/` qovluğunu saxla. Sonradan Terrain Studio-da redaktə üçün JSON mənbəsi ayrıca lazımdır.
+| Yoxlama | Müşahidə edilmiş nəticə |
+| --- | --- |
+| Tam pinned Node.js test dəsti | **73/73 uğurlu**, 0 xəta |
+| Müstəqil real Chromium GUI sınağı | **25/25 ssenari + 5/5 fəsil nəzarəti təsdiqi**, 0 HTTP/səhifə xətası |
+| Native Tiled yoxlaması | **12 real Tiled rasteri** ixrac PNG-si ilə piksel-dəqiq eyni; 7 532 Wang qonşu keçidi yoxlanıb |
+| Performans | **33 brauzer performans yoxlaması** uğurlu. Sınaq edilən 8192×8192 məntiqi xəritədə daş döşəmə fırçası p95/maks. 16.7/16.8 ms, bataqlıq fırçası 16.8/50.1 ms. Nəticə konkret cihaz və ssenariyə aiddir. |
+| Fəsil keçidinin optimallaşdırılması | 15 əvvəl / 15 sonra real brauzer sınağında uzun əməliyyatların sayı **22-dən 5-ə**, ümumi müddəti 2 144-dən 312 ms-ə, ən uzunu 166-dan 80 ms-ə düşüb. Piksel nəticəsi eyni qalıb. Bu, yaxşılaşmadır; bütün hallarda sıfır donma və ya yüksək FPS zəmanəti deyil. |
+| Statik build | Uğurlu |
 
-## Testlər
+Nəticələr avtomatlaşdırılmış funksional və performans sübutlarıdır; real insan sınağı deyil. Ekran şəkilləri faktiki tətbiqdən çəkilib.
+
+Fokus testləri:
 
 ~~~bash
 npm run test:painter
-node --test tests/premium-chunk-core.test.mjs tests/chunk-renderer.test.mjs tests/premium-fill.test.mjs tests/tiled-export.test.mjs tests/water-motion.test.mjs
+node --test tests/ts04-profile.test.mjs tests/premium-chunk-core.test.mjs tests/chunk-renderer.test.mjs tests/premium-fill.test.mjs tests/tiled-export.test.mjs tests/water-motion.test.mjs
 npm run build:painter
 ~~~
 
-V4 fokus testləri Windows-da Node.js 24 ilə təkrar yoxlanıb: 44/44 keçib. Git atributu Windows clone zamanı TSJ fayllarının dəqiq baytlarını qoruyur. Yuxarıdakı üç ekran şəkli V4-ün real Chrome sessiyasından (1440×900) götürülüb.
-
-Əvvəlki World və Material Atlas rejimləri saxlanılıb. Onları `npm run setup` və `npm run start:legacy` ilə açmaq olar. Bu rejimlər `engine-lock.json`-dakı dəqiq [SpriteForge](https://github.com/bsamir95/spriteforge) SDK reviziyasına bağlıdır. Tam `npm test` və legacy brauzer testləri həmin engine və asılılıqları tələb edir. [Ətraflı arxiv sənədi](docs/legacy-world-atlas.md), [chunk-renderer](painter/CHUNK-RENDERER.az.md) və [water-motion](painter/WATER-MOTION.az.md) müqavilələri qorunur.
+Tam test dəsti **engine-lock.json**-da göstərilən dəqiq [SpriteForge](https://github.com/bsamir95/spriteforge) SDK reviziyasından istifadə edir. Bu asılılığı hazırlamaq və yoxlamaq üçün **npm run setup**, sonra **npm test** işlət. Əvvəlki World və Material Atlas rejimləri **npm run start:legacy** ilə açılır. [Arxiv sənədi](docs/legacy-world-atlas.md), [chunk-renderer](painter/CHUNK-RENDERER.az.md) və [water-motion](painter/WATER-MOTION.az.md) müqavilələri qorunur.
 
 ## Mövcud məhdudiyyətlər
 
-- Hazır məhsul və ya oyun mühərriki deyil. Sadə redaktorda hündürlük, rampa, fiziki işıqlandırma, avtomatik collision/nav hələ yoxdur.
-- Bütün üç və dörd materiallı kəsişmələr mümkün deyil. Sərbəst asset generasiyası yoxdur.
-- Su animasiyası önizləmədir; PNG və Tiled ixracı statikdir. Tiled-dən Terrain Studio-ya geri import hələ yoxdur.
-- 256 xana eksperimental maksimumdur; bütün kompüterlərdə eyni sürətə zəmanət verilmir.
-- Repozitoriyada yalnız tətbiqin işləməsi üçün daxili başlanğıc atlasları var. Ayrı asset paketləri daxil edilməyib. Bu sənəd əlavə açıq mənbə və ya assetlərin yenidən yayılması lisenziyası vermir.
+- Terrain Studio inkişaf mərhələsində olan xəritə redaktorudur; oyun mühərriki və ya AI asset generatoru deyil.
+- Sərbəst üç və dörd materiallı kəsişmələr dəstəklənmir. Fırça yalnız hazırlanmış, yoxlanmış keçidlərdən istifadə edir.
+- Ayrıca native düzbucaqlı hündürlük qatı modulu Tiled ilə sınaqdan keçib, amma **canlı relyef fırçası**, dərinlik/örtülmə redaktəsi, yamaclar, mağara və şəlalə yerləşdirilməsi aktiv redaktora qoşulmayıb.
+- Genişləndirilmiş 24 istiqamətli/bataqlıq/şəlalə mənbəli animasiya qeydi registry-dədir; hazırkı redaktorda yalnız əvvəlki altı yay su ailəsinin önizləməsi aktivdir.
+- TS03 qayalı sahil və iri daşın digər fəsilləri hələ hazır deyil; dekor fəsilləri əl ilə seçilir.
+- Avtomatik collision/nav və Tiled-dən redaktora geri import yoxdur. JSON redaktə olunan əsas mənbədir.
+- 256 xana eksperimental maksimumdur; brauzer nəticələri hər kompüterdə eyni sürəti təmin etmir.
+- Repozitoriya redaktorun işləməsi üçün istifadə olunan və növbəti mərhələyə hazırlanmış atlas/registry mənbələrini ehtiva edir. Müstəqil companion asset paketləri burada ayrıca lisenziyalı məhsullar kimi təqdim edilmir. Bu README əlavə açıq mənbə və ya asset yayım lisenziyası vermir.
 
 ## Qovluqlar
 
-- `painter/` — əsas redaktor, terrain resolver, viewport renderer, su önizləməsi və Tiled ixracı.
-- `painter/assets/` — daxili başlanğıc atlasları və animasiya məlumatları.
-- `public/`, `engine.mjs`, `native-atlas.mjs` — qorunan əvvəlki eksperimental rejimlər.
-- `tests/`, `scripts/` — sınaqlar, brauzer yoxlamaları, build.
-
-## TS04 atlas namizədi
-
-Yeni native Rural Craft atlas dəsti, 18 material, konkret keçidlərlə smart brush, fəsillər və ayrıca hazır dekor sheet-ləri üçün [inteqrasiya və məhdudiyyətlər](docs/ts04/INTEGRATION.az.md). Mövcud V3 layihələri eyni əvvəlki atlasla açılır. Namizəd ayrıca branch-dədir.
+- **painter/** — aktiv redaktor, terrain registry/resolver, viewport renderer, su önizləməsi və Tiled ixracı.
+- **painter/assets/ts04/** — native atlas registry, fəsil artwork-u və əlavə detal mənbələri.
+- **painter/assets/** — əvvəlki V3 atlası və su önizləməsi, uyğunluq üçün qorunur.
+- **public/**, **engine.mjs**, **native-atlas.mjs** — qorunan əvvəlki eksperimental rejimlər.
+- **tests/**, **scripts/** — sınaqlar və build.
+- **docs/** — inteqrasiya təlimatları və real ekran şəkilləri.
